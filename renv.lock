@@ -188,36 +188,14 @@
     },
     "RIQITE": {
       "Package": "RIQITE",
-      "Version": "1.0",
+      "Version": "1.0.2",
       "Source": "GitHub",
-      "Title": "Randomization Inference for Quantiles of Individual Treatment Effects",
-      "Authors@R": "c(  person(given = \"Xinran\", family = \"Li\", role = c(\"aut\", \"cre\"), email = \"xinranli@illinois.edu\"), person(\"Luke\", \"Miratrix\",  email = \"luke_miratrix@gse.harvard.edu\", role = c(\"aut\"),  comment = c(ORCID = \"0000-0002-0078-1906\")) )",
-      "Description": "The package performs hypothesis testing and constructs confidence intervals for quantiles of individual treatment effects.",
-      "License": "`use_mit_license()`",
-      "Encoding": "UTF-8",
-      "LazyData": "true",
-      "Imports": [
-        "dplyr",
-        "furrr",
-        "future",
-        "parallel",
-        "tibble",
-        "tidyverse",
-        "coin"
-      ],
-      "Roxygen": "list(markdown = TRUE)",
-      "RoxygenNote": "7.2.3",
-      "Depends": [
-        "R (>= 2.10)"
-      ],
-      "Author": "Xinran Li [aut, cre], Luke Miratrix [aut] (ORCID: <https://orcid.org/0000-0002-0078-1906>)",
-      "Maintainer": "Xinran Li <xinranli@illinois.edu>",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
-      "RemoteUsername": "li-xinran",
+      "RemoteUsername": "jwbowers",
       "RemoteRepo": "RIQITE",
-      "RemoteRef": "main",
-      "RemoteSha": "54a344857a39cfec425326afe8a31445471c263a"
+      "RemoteRef": "9fb3074c022c9937b2207caf4ced769e716065ee",
+      "RemoteSha": "9fb3074c022c9937b2207caf4ced769e716065ee"
     },
     "Rcpp": {
       "Package": "Rcpp",
@@ -1864,6 +1842,11 @@
       "Author": "Jim Hester [aut] (ORCID: <https://orcid.org/0000-0002-2739-7082>), Jennifer Bryan [aut, cre] (ORCID: <https://orcid.org/0000-0002-6983-2759>), Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Jennifer Bryan <jenny@posit.co>",
       "Repository": "https://packagemanager.posit.co/cran/latest"
+    },
+    "gmp": {
+      "Package": "gmp",
+      "Version": "0.7-5.1",
+      "Source": "Repository"
     },
     "googledrive": {
       "Package": "googledrive",

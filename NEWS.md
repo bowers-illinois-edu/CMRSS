@@ -1,3 +1,58 @@
+# CMRSS 0.2.24
+
+## Fixed
+
+- In completely randomized experiments CMRSS now adds rank scores as whole
+  numbers and compares the sums with no tolerance. Since 0.2.21 two test
+  statistics within 1e-9 of each other counted as equal. Two statistics
+  that truly differ can be that close, and the p-value was then too large.
+  With 60 units, outcomes 1 to 60, Stephenson scores with s = 10, the
+  units of ranks 11 and 60 treated, and every assignment listed,
+  `pval_cre()` returned 75/1770 where adding the scores without rounding
+  gives 65/1770. With polynomial scores of degree 10 and the units of
+  ranks 6 and 60 treated it returned 78/1770 where adding the scores
+  without rounding gives 73/1770.
+- The change covers every score that CMRSS builds from a specification
+  such as `list(name = "Stephenson", s = 10)`: Wilcoxon, Stephenson,
+  Polynomial with a whole-number degree, TopCount, and Ramp,
+  with or without `scale = TRUE`, `std = TRUE`, and `divide_by_top`. Each
+  of these scores is a whole number divided by one positive number, and
+  with `scale = TRUE` also shifted by one number. Every assignment has
+  the same number of treated units, so the whole numbers give the same
+  test.
+- The change reaches `comb_p_val_cre()`, `com_conf_quant_larger_cre()`,
+  and `comb_null_dist_cre()` when that function computes its own null
+  distribution.
+- A p-value changes only when two test statistics that differ are within
+  1e-9 of each other. On the
+  `electric_teachers` data, analysed as a completely randomized
+  experiment with Stephenson scores at s = 2, 6, 10, and 30 and 10,000
+  assignments, 0.2.23 and 0.2.24 return the same limits for every
+  quantile.
+- Four cases keep sums in R's ordinary rounded numbers and the 1e-9 rule:
+  scores that a user supplies through `score`, null statistics that a
+  user supplies through `stat.null.mult`, polynomial scores whose degree
+  is not a whole number, and a `Z.perm` whose columns do not all have the
+  same number of treated units as `Z`. `null_dist()`,
+  `null_dist_multiple()`, and `min_stat()` return what they returned
+  before.
+- From one seed CMRSS draws the same assignments as 0.2.23 did, because
+  it still calls `sample.int(n, m)` once for each assignment.
+- Stratified experiments are not changed. There the smallest value of the
+  statistic comes from a solver that works in rounded numbers.
+
+## Changed
+
+- The whole-number arithmetic is RIQITE's (`whole_scores()`,
+  `whole_power()`, `whole_sums()`, `whole_compare()`, `whole_order()`,
+  and a `c()` method). Those functions are not yet in the `main` branch
+  of `li-xinran/RIQITE`. Pull request 2 there asks its maintainers to
+  merge all of them but `whole_power()` and the `c()` method. So CMRSS
+  installs RIQITE from `jwbowers/RIQITE` for now. Every call that CMRSS makes to those
+  functions is in the new file `R/whole_sums.R`.
+- gmp is under `Suggests`. The new tests compute their reference p-values
+  with it and skip themselves where it is not installed.
+
 # CMRSS 0.2.23
 
 ## Added

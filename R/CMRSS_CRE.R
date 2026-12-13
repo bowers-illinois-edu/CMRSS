@@ -352,18 +352,9 @@ min_stat <- function(Z, Y, k, c, method.list = NULL,
     score = rank_score(n, method.list)
   }
 
-  # sort the treated units
-  if(is.null(ind.sort.treat)){
-    ind.sort.treat = sort_treat(Y, Z)
-  }
-
-  # get xi vector
-  xi = rep(c, n)
-  if(k < n){
-    xi[ ind.sort.treat[ ( m + 1 - min(m, n-k) ):m ] ] = Inf
-  }
-
-  stat.min = sum( score[ rank( Y - Z * xi, ties.method = "first" )[Z==1] ] )
+  # The ranks come from the function that the whole-number route uses too
+  # (R/whole_sums.R), so that both routes test one hypothesis.
+  stat.min = sum( score[ treated_ranks_under_hypothesis(Z, Y, k, c, ind.sort.treat) ] )
 
   return(stat.min)
 }
@@ -394,6 +385,21 @@ pval_cre <- function(Z, Y, k, c,
                      nperm = 10^3, Z.perm = NULL, ind.sort.treat = NULL){
   n = length(Z)
   m = sum(Z)
+
+  # Scores that CMRSS builds from a name are added as whole numbers, with no
+  # rounding and no tolerance (R/whole_sums.R). Scores or null statistics
+  # that the caller supplies as ordinary numbers keep the route below.
+  if(is.null(score) && is.null(stat.null)){
+    if(!is.null(Z.perm)){
+      nperm = ncol(Z.perm)
+    }
+    # A numeric vector when the scores have no whole-number form.
+    stat.null = null_stats_cre(n, m, list(method.list), nperm = nperm, Z.perm = Z.perm)[[1]]
+  }
+  if(is_whole_null(stat.null)){
+    stat.min = whole_min_stat(Z, Y, k, c, stat.null$scores, ind.sort.treat = ind.sort.treat)
+    return( whole_share_at_least( stat.null, stat.min ) )
+  }
 
   # get score if score is null #
   if(is.null(score)){
@@ -451,18 +457,16 @@ comb_null_dist_cre = function(n, m, methods.list, Z.perm = NULL, nperm = 10^4, s
 
   H = length(methods.list)
 
+  # Without a supplied null distribution the statistics are added without
+  # rounding where the scores allow it (R/whole_sums.R). null_stats_cre()
+  # returns a list with one element for each statistic. A matrix that the
+  # caller supplies holds ordinary numbers, one row for each statistic.
   if(is.null(stat.null.mult)){
-    stat.null.mult = null_dist_multiple(n, m, methods.list, nperm, Z.perm)
+    stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
   }
-
-  # How many draws there are is a property of the null distribution we now
-  # hold, not of the nperm argument.  null_dist_multiple() already takes
-  # nperm from ncol(Z.perm) when a permutation matrix is supplied, so reading
-  # the width here keeps the two in step.  Before 0.2.10 a caller who passed
-  # Z.perm together with a larger nperm got a tail.prob matrix of the wrong
-  # width and R recycled the values into it, which made comb_p_val_cre return
-  # p = 0 on data where the same permutations gave p = 0.8.
-  nperm = ncol(stat.null.mult)
+  if(!is.list(stat.null.mult)){
+    stat.null.mult = lapply(seq_len(H), function(j){ stat.null.mult[j, ] })
+  }
 
   # Each draw's tail share is the share of draws at or above it, counted with
   # the rule pval_cre() uses for the observed statistic (R/ties.R), so that
@@ -472,11 +476,25 @@ comb_null_dist_cre = function(n, m, methods.list, Z.perm = NULL, nperm = 10^4, s
   # nperm. findInterval(..., left.open = TRUE) counts the sorted draws
   # strictly below each threshold, which gives every draw's share in
   # O(nperm log nperm) rather than one comparison of all draws per draw.
-  tail.prob = matrix(NA, nrow = H, ncol = nperm)
+  #
+  # How many draws there are is a property of the null distribution we now
+  # hold, not of the nperm argument, so each row below takes its length from
+  # the statistics themselves. Before 0.2.10 a caller who passed Z.perm
+  # together with a larger nperm got a tail.prob matrix of the wrong width
+  # and R recycled the values into it, which made comb_p_val_cre return
+  # p = 0 on data where the same permutations gave p = 0.8.
+  tail.prob = NULL
   for(j in 1 : H){
-    x = stat.null.mult[j, ]
-    below = findInterval(x - tie_tolerance(x), sort(x), left.open = TRUE)
-    tail.prob[j, ] = (nperm - below) / nperm
+    x = stat.null.mult[[j]]
+    if(is_whole_null(x)){
+      # Whole numbers are compared as they are: equal statistics are tied
+      # and no others are.
+      shares = whole_tail_shares(x)
+    } else {
+      below = findInterval(x - tie_tolerance(x), sort(x), left.open = TRUE)
+      shares = (length(x) - below) / length(x)
+    }
+    tail.prob = rbind(tail.prob, shares)
   }
 
   result = apply(tail.prob, 2, min)
@@ -507,15 +525,22 @@ min_p_multiple_rank_sum <- function(Z, Y, k, c, methods.list, Z.perm = NULL, npe
   n = length(Z)
   m = sum(Z)
   
+  # As in comb_null_dist_cre(): a list from null_stats_cre(), or the rows of
+  # a matrix of ordinary numbers that the caller supplied.
   if(is.null(stat.null.mult)){
-    stat.null.mult = null_dist_multiple(n, m, methods.list, nperm, Z.perm)
+    stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
   }
 
   H = length(methods.list)
   pval.vec = rep(NA, H)
   for (i in 1 : H){
     method.list = methods.list[[i]]
-    pval.vec[i] = pval_cre(Z = Z, Y = Y, k = k, c = c, Z.perm = Z.perm, method.list = method.list, stat.null = stat.null.mult[i, ])
+    if(is.list(stat.null.mult)){
+      stat.null = stat.null.mult[[i]]
+    } else {
+      stat.null = stat.null.mult[i, ]
+    }
+    pval.vec[i] = pval_cre(Z = Z, Y = Y, k = k, c = c, Z.perm = Z.perm, method.list = method.list, stat.null = stat.null)
   }
 
   min.pval = min(pval.vec)
@@ -586,14 +611,18 @@ comb_p_val_cre = function(Z, Y, k, c, methods.list,
   n = length(Z)
   m = sum(Z)
 
+  # One set of null statistics serves the null distribution of the smallest
+  # share and the observed shares, so both come from the same assignments.
   if(is.null(stat.null.mult)){
-    stat.null.mult = null_dist_multiple(n, m, methods.list, nperm, Z.perm)
+    stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
   }
 
   null.dist.comb = comb_null_dist_cre(n, m, methods.list, Z.perm, nperm, stat.null.mult)
 
   min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult)
-  # The same tie rule as for the single statistics (R/ties.R).
+  # Both sides are shares, a count divided by the number of assignments, so
+  # two that differ are at least 1 / nperm apart and the tie rule of
+  # R/ties.R cannot join them unless nperm is above 1e9.
   result = share_at_most(null.dist.comb, min.pval)
   return(result)
 }
@@ -633,7 +662,10 @@ com_conf_quant_larger_trt <- function( Z, Y, methods.list = NULL,
     nperm = ncol(Z.perm)
   }
 
-  stat.null.mult = null_dist_multiple(n, m, methods.list, nperm, Z.perm)
+  # Added without rounding where the scores allow it (R/whole_sums.R), as in
+  # comb_p_val_cre(), so that a limit excludes c exactly when the p-value at
+  # c is at most alpha.
+  stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
   null.dist.comb = comb_null_dist_cre(n, m, methods.list, Z.perm, nperm, stat.null.mult)
 
   # find threshold such that valid p-value <= alpha <===> min_pval < something <===>  -min_pval > -something #
