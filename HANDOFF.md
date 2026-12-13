@@ -1,5 +1,5 @@
 ---
-next: Start a session in ~/repos/CMRSS_jake and correct pval_cre() with RIQITE's whole-number sums, tests first (see "Owed after the RIQITE pull request" below). Jake chose on 2026-12-13 to begin there and take up the stratified code afterward. Also still open: which issue on davidk91919/CMRSS to take up next (#5 to #11, #15).
+next: Jake decides whether the branch whole-number-cre (CMRSS 0.2.24, which adds rank scores as whole numbers in completely randomized experiments) is merged into main and pushed to David Kim's repository. The paper's project and the simulations install CMRSS from there, and 0.2.24 requires RIQITE from jwbowers/RIQITE. He also decides whether to tell Luke Miratrix two things about pull request 2 on li-xinran/RIQITE: it moves 8 of 1864 RIQITE limits on the teacher data by 0.001, and it makes the laptop reproduce koelsch's s = 2 limits in the paper's simulation. The evidence is in the notes of 2026-12-13 below and in memos/whole_number_reproduction_2026-12-13/. After that comes the stratified code. Also still open: which issue on davidk91919/CMRSS to take up next (#5 to #11, #15).
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -17,8 +17,9 @@ https://github.com/li-xinran/RIQITE/pull/2. So the work described here is now
 due.
 
 On 2026-12-13 Jake said yes to this order: begin with `pval_cre()`, and take up
-the stratified code afterward. Nobody has read or changed CMRSS's code for this
-work yet. The session that starts this work needs these facts.
+the stratified code afterward. A session in this repository began the work
+later that day. It wrote tests and no package code, and its notes are the
+bullets below that carry the date 2026-12-13.
 
 - The whole-number functions are not in RIQITE's `main`. They are on the branch
   `whole-number-rank-sums` of the fork `jwbowers/RIQITE`, commit `953192c`, and
@@ -33,8 +34,173 @@ work yet. The session that starts this work needs these facts.
 - The branch exports `whole_scores()`, `as_whole()`, `whole_sums()`,
   `whole_compare()`, `whole_order()`, `whole_subtract()`, and `is_whole()`. Its
   tolerance helper is `tie_tolerance()`, not exported.
-- This repository has no `POINT.md`. Jake's global instructions ask for a draft
-  of one, shown to him, before other work.
+- Claude drafted `POINT.md` on 2026-12-13 and Jake chose "Use it as written".
+  `CLAUDE.md` now loads it. Neither file is committed.
+- On 2026-12-13 Claude reran both examples below in CMRSS 0.2.23 and got the
+  same four p-values. Claude also ran CMRSS's tests with RIQITE at `54a3448`
+  (this project's renv library) and with the branch at `953192c` installed in
+  a scratch library: 0 failed, 796 passed, and 4 skipped both times. The memo
+  `memos/memo_whole_number_functions_2026-12-13.md` has the code, these
+  results, and the three ways CMRSS could get the functions.
+- Jake decided on 2026-12-13: CMRSS depends for now on the forked RIQITE at
+  `jwbowers/RIQITE`, and no RIQITE code is copied into CMRSS. He wants the
+  corrections in CMRSS right away, not after the merge. DESCRIPTION's
+  `Remotes:` line has not been changed yet.
+- The work is on the local branch `whole-number-cre` here, which Claude
+  committed on Jake's word on 2026-12-13 in three commits and did not push,
+  and on the branch `whole-number-powers` in `~/repos/RIQITE`, which is
+  committed and pushed to the fork (see below).
+- Jake approved the tests on 2026-12-13, and Claude then wrote the code. The
+  next step is Jake's review of the code. Claude has not run
+  `devtools::check()`, because Jake's coding rules put his review first.
+- Jake decided the following on 2026-12-13, in this order. CMRSS depends for now on the
+  forked RIQITE and copies none of its code. This round covers polynomial
+  scores. The function that builds `rank^(degree - 1)` goes into RIQITE, on
+  a new branch of the fork that starts from the branch of pull request 2,
+  so that the pull request does not change. RIQITE also gets a `c()` method
+  that joins sets of whole numbers, on the same branch. gmp goes into this
+  project's renv library and `renv.lock`. The exported `null_dist()`,
+  `null_dist_multiple()`, and `min_stat()` go on returning ordinary
+  numbers. Claude asks Jake again before pushing anything to the fork.
+- In `~/repos/RIQITE` (version 1.0.2, commit `9fb3074`): `R/whole_power.R` holds
+  `whole_power(x, power)`, and `R/whole_number_methods.R` holds the `c()`
+  method. Their tests are `tests/testthat/test-whole-number-power.R` and one
+  test added to `tests/testthat/test-whole-number-functions.R`.
+  `devtools::test()` there gives 1123 comparisons with the expected result
+  and none without.
+- In CMRSS (version 0.2.24): the new file `R/whole_sums.R`
+  holds every call to RIQITE's whole-number functions. It is 314 lines,
+  above the 300 at which Jake asks to be consulted. `R/CMRSS_CRE.R` changed
+  in `min_stat()`, `pval_cre()`, `comb_null_dist_cre()`,
+  `min_p_multiple_rank_sum()`, `comb_p_val_cre()`, and
+  `com_conf_quant_larger_trt()`. NEWS has an entry for 0.2.24.
+  DESCRIPTION has gmp under `Suggests:` and `RIQITE (>= 1.0.2)` under
+  `Imports:`.
+- The tests are `tests/testthat/test-whole-number-cre.R` (10 tests of what
+  the correction changes), `tests/testthat/test-whole-number-cre-unchanged.R`
+  (8 tests of what it must leave as it is), and
+  `tests/testthat/helper-gmp-reference.R`. With the new code
+  `devtools::test()` gives 208 comparisons with the expected result in the
+  two new files and none without. In the older files 796 give the expected
+  result, none fails, and the same 4 skip. After Jake approved the tests
+  Claude added three: a polynomial degree of 2.5, a matrix of null
+  statistics that the user supplies, and Stephenson s above n keep ordinary
+  numbers; a supplied `Z.perm` whose columns have unequal numbers of
+  treated units keeps ordinary numbers; and 2500 drawn assignments, which
+  is not a multiple of the 1000 that CMRSS draws at a time. Jake has not
+  read those three.
+- On the `electric_teachers` data, analysed as a completely randomized
+  experiment with Stephenson s = 2, 6, 10, 30, `scale = TRUE`, and 10,000
+  assignments, CMRSS 0.2.23 and the new code return identical limits for
+  `set = "treat"` (164 limits) and `set = "all"` (233 limits), with `Z.perm`
+  supplied and with assignments drawn from a seed. The limits for
+  `set = "treat"` took 2.7 seconds in 0.2.23 and 3.4 seconds in the new
+  code. One combined p-value with 100,000 drawn assignments took 0.9 and
+  1.8 seconds. With a supplied `Z.perm` of 233 by 100,000, peak memory of
+  the R process was 1029 MB in 0.2.23 and 1292 MB in the new code, and 978
+  MB of each is the matrix and the making of it.
+- Jake approved `devtools::check()` and the commit and push of the RIQITE
+  branch on 2026-12-13, and accepted the length of `R/whole_sums.R`. He
+  asked Claude to make sure the new code reproduces the paper's results, or
+  to understand why not.
+- Claude ran the paper's `code/cre_elec_teacher_run.R` (100,000 assignments)
+  in scratch copies of the paper's project, which left the paper's
+  repository untouched. With the packages in the paper's renv library
+  (CMRSS 0.2.23, RIQITE at `54a3448`) all 15 rows of limits are identical to
+  the saved `data/cre_elec_teacher_results.rds`. With CMRSS 0.2.24 and
+  RIQITE 1.0.2 the three rows of CMRSS's combined limits are identical to
+  the saved ones (164 treated, 69 control, 233 all). Of the 1864 limits
+  that come from RIQITE (`ci_quantile()` and `method_chen_li()`), 52 differ:
+  44 in about the 16th digit and 8 by 0.001, the step of the search. With
+  RIQITE's `main` at `b45b820`, which has Luke's change and not the whole
+  numbers, none of the 1864 differs from the saved ones. So the 52 come
+  from the branch of pull request 2 and not from CMRSS.
+- Claude has an explanation of the 52 limits and has not proved it. RIQITE
+  finds a limit in two steps. It gives `uniroot()` a function of c that is
+  positive where the test rejects c, and then it walks in steps of 0.001
+  from where `uniroot()` stops. The branch of pull request 2 changed that
+  function for whole numbers: it returns 1 where the test rejects and -1
+  where it does not, and before it returned the statistic minus a
+  threshold. `uniroot()` chooses its next c from the sizes of the values it
+  gets, so it stops at another c and the walk starts from another place.
+  The teachers' gains are recorded to two decimals. So every c at which a
+  treated gain minus c equals a control gain is a multiple of 0.001. A walk
+  that arrives at such a c from another start can differ in the 16th digit,
+  and at a tie that digit decides whether the test rejects. All 52 limits
+  are within 0.009 of a multiple of 10/3, and the gains are multiples of
+  10/3 rounded to two decimals. Luke and Xinran have not been told that
+  the pull request moves limits by one step on such data, and Jake has not
+  decided whether to tell them.
+- `devtools::check()` on 2026-12-13: RIQITE 1.0.2 gives 0 errors, 6
+  warnings, and 4 notes, the same ten that `main` and the branch of pull
+  request 2 give, and none of them mentions a file of this work. CMRSS
+  0.2.24 gives 0 errors, 0 warnings, and 0 notes, with RIQITE installed
+  from the fork. `POINT.md` is now in `.Rbuildignore`.
+- On Jake's word Claude committed the RIQITE work as `9fb3074` on the
+  branch `whole-number-powers` and pushed that branch to `jwbowers/RIQITE`.
+  The branch of pull request 2, `whole-number-rank-sums`, is still at
+  `953192c`. In CMRSS, DESCRIPTION's `Remotes:` line now reads
+  `jwbowers/RIQITE@9fb3074c022c9937b2207caf4ced769e716065ee`, this project's
+  renv library holds RIQITE installed from that commit, and `renv.lock`
+  records it. Jake has not said whether the branch `whole-number-cre` is
+  merged into `main` and pushed to David Kim's repository.
+- Claude also ran the paper's `code/cre_simulation_run.R` in scratch copies
+  of the paper's project, once with the paper's packages (CMRSS 0.2.23,
+  RIQITE at `54a3448`) and once with CMRSS 0.2.24 and RIQITE 1.0.2. The
+  saved `data/cre_simulation_results.rds` came from koelsch on 2026-10-20
+  (commit `951bcef` of the paper's repository). It holds 25,000 limits for
+  each of five methods: RIQITE with s = 2, 6, 10, 30, and CMRSS's combined
+  test.
+  - CMRSS's combined limits are identical to the saved ones in all 25,000,
+    with either set of packages.
+  - With the paper's packages on this Mac, RIQITE's limits for s = 6, 10,
+    and 30 are identical to the saved ones. For s = 2, 3629 limits differ
+    by more than 1e-6, by as much as 0.28, and every one of them is higher
+    on the Mac. The search reports limits in steps of 0.001, so a
+    difference below 1e-6 is rounding in the last digits and not another
+    limit. Of the 250 medians that Figure 1 plots for s = 2, 67 differ
+    by more than 1e-6, by as much as 0.0935. Commit `951bcef` already
+    recorded this difference between the laptop and koelsch, without a
+    cause.
+  - With RIQITE 1.0.2 on this Mac, no RIQITE limit differs from the saved
+    one by more than 1e-6, at any s, and no median does. Between 1678 and
+    3442 limits at each s differ in about the 16th digit.
+  - Claude infers the cause and has not tested it on koelsch. With s = 2
+    the score of rank r is (r - 1)/99, so many assignments have sums that
+    are equal on paper. RIQITE at `54a3448` adds those fractions as rounded
+    numbers and compares the sums with a plain `>=`. On the Mac rounding
+    leaves some tied assignments just below the observed statistic, the
+    p-value is too small, and the limit is too high. Claude supposes that
+    on koelsch the same sums round to equal numbers, because the limits
+    saved there agree with the whole-number ones. Sums of whole numbers are
+    the same on every machine. Claude did not run the simulation with
+    RIQITE's `main`, so it is not known whether Luke's change alone does
+    the same.
+- The scripts and the result files of these runs are in
+  `memos/whole_number_reproduction_2026-12-13/`. Claude left that folder
+  out of the commits, because it holds 512 KB of result files and Jake has
+  not said whether he wants them in the repository.
+- In the 60-unit example, suppose no unit has an effect and take each of
+  the 1770 assignments in turn as the observed one. For every p-value t
+  that CMRSS 0.2.23 returns, the share of assignments whose p-value is at
+  most t equals t. So CMRSS 0.2.23 does not reject a true hypothesis too
+  often there, although its p-value of 75/1770 is not the Stephenson test's
+  65/1770. The correction makes CMRSS carry out the test the paper defines.
+- Jake has not yet been asked two questions. Should CMRSS warn, as
+  RIQITE's branch does, when the 1e-9 rule joins statistics that differ by
+  more than rounding can explain, in the cases that keep ordinary numbers?
+  Does the corrected CMRSS go to `main` in David Kim's repository, which the
+  paper and the simulations install from, or stay on a branch?
+- On 2026-12-13 Jake raised an idea for later. The code that draws
+  assignments in chunks would go into `~/repos/fastperm`, CMRSS would call
+  it, and Jake would propose it to RIQITE, whose `null_dist()` builds the
+  matrix of every assignment. fastperm has no code that draws assignments yet. Its README
+  lists that method, "Tier 3 (Monte Carlo ...)", as not implemented.
+- The stratified round has to take one existing test into account.
+  `test-perm-pvalue-correction.R` reads the source of `pval_comb_block()`
+  and looks for the text `share_at_least(stat.null, stat.min)`. A change
+  to that line has to update the test on purpose.
+- The RIQITE session that wrote the note above has closed.
 - Jake's coding rules apply: tests before code, and a pause for his review
   after the tests are written.
 
@@ -872,7 +1038,7 @@ what was found; keep the mechanics brief.
 
 ## TL;DR for the next session (2026-05-20 onward)
 
-**Item 1A is closed.** Treated-only convention adopted; 10 previously
+Item 1A is closed. Treated-only convention adopted; 10 previously
 skipped tests are unskipped and passing; the cross-validation against
 RIQITE uses the `k_R = k_C + (n - m)` translation under a shared
 `Z.perm`. `com_block_conf_quant_larger`'s `set = "all"` and
@@ -883,7 +1049,7 @@ repo-hygiene NOTEs). `main` was at `99af2eb` when this paragraph was
 written and has moved several times since; the 2026-09-08 section at the
 top of this file has the current state. Working tree should be clean.
 
-**Status of the older "paused indefinitely" framing below: stale.**
+The older "paused indefinitely" framing below is stale.
 The 2026-04-28 section and several below it describe a state of
 waiting for David Kim's reply on item 1A. That wait is over and the
 resolution is recorded in the 2026-05-19 update. Read those older
@@ -979,7 +1145,7 @@ mathematically correct.
   returns. The user's `alpha` is the joint coverage level
   (1 - alpha simultaneous coverage), consistent with paper line 950.
 
-Work landed this pass:
+Work finished in this pass:
 
 - New file `tests/testthat/test-com_block_conf_quant_larger-sets.R`
   with 4 `test_that` blocks (9 assertions). Pins length and type,
@@ -1109,7 +1275,7 @@ email), and update the file or this handoff accordingly.
 ## Repo layout (post 2026-04-28 move)
 
 The package's canonical home is now `davidk91919/CMRSS`. Prior to
-2026-04-28 it lived at `bowers-illinois-edu/CMRSS`; that org repo was
+2026-04-28 it was at `bowers-illinois-edu/CMRSS`; that org repo was
 mirror-pushed to David's account, renamed to
 `bowers-illinois-edu/CMRSS_archive`, and archived (read-only). An
 `archive` tag and `archive` branch on the archive repo mark the
@@ -1141,7 +1307,7 @@ signal that complicates David's reply:
 - `tests/testthat/test-pval-cre.R:43-56` cross-validates
   `CMRSS::pval_comb_block` against `RIQITE::pval_quantile` at the
   same `(k, c)` with `k = floor(0.8 * n)`. RIQITE uses the all-units
-  convention. Pre-`762c4d08` this test passed. Post-, the call has
+  convention. Before `762c4d08` this test gave the expected result. Post-, the call has
   `k = 40 > sum(Z) = 25`, the LP is infeasible, and the function
   silently returns `p.value = 0` -- the cross-validation no longer
   cross-validates.
