@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## The point of the package
+
+@POINT.md
+
 ## Package Overview
 
 CMRSS (Combining Multiple Rank Sum Statistics) is an R package for randomization inference about quantiles of individual treatment effects. It implements methods from Kim and Li (2024) for combining multiple rank sum statistics to improve power when testing hypotheses about treatment effect quantiles.
