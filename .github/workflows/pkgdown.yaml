@@ -42,7 +42,7 @@ jobs:
       # .Rbuildignore, so the internal notes would go online. Removing them
       # from this throwaway checkout keeps them off the site.
       - name: Remove internal notes before building
-        run: rm -f AGENTS.md CLAUDE.md HANDOFF.md PLAN.md
+        run: rm -f AGENTS.md CLAUDE.md HANDOFF.md PLAN.md POINT.md
 
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)

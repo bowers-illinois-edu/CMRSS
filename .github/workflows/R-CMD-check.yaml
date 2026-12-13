@@ -46,7 +46,11 @@ jobs:
         with:
           packages: local::., any::sessioninfo
           dependencies: '"hard"'
-          extra-packages: any::rcmdcheck, any::roxygen2, any::testthat, any::highs, li-xinran/RIQITE
+          # RIQITE comes from the Remotes line of DESCRIPTION. Naming another
+          # RIQITE here makes pak stop with a conflict. gmp is under Suggests,
+          # which "hard" leaves out, and the whole-number tests skip
+          # themselves without it.
+          extra-packages: any::rcmdcheck, any::roxygen2, any::testthat, any::highs, any::gmp
           needs: check
 
       - name: Document package

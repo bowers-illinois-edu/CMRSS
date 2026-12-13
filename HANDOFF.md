@@ -50,7 +50,16 @@ bullets below that carry the date 2026-12-13.
   2026-12-13, on Jake's word. Jake then chose to have that branch merged
   into `main` and `main` pushed to his fork and to David Kim's repository,
   and Claude did both the same day. So `main` in both repositories is CMRSS
-  0.2.24. The RIQITE work is on the branch `whole-number-powers` of
+  0.2.24, and the commit that holds the code and the tests is `6d681c1`.
+  The run of `R CMD check` that GitHub starts after a push then failed on
+  both repositories before it ran a test. `.github/workflows/R-CMD-check.yaml`
+  told GitHub to install RIQITE from `li-xinran/RIQITE`, and the installer
+  stopped because DESCRIPTION says `jwbowers/RIQITE`. The build of the
+  package website would also have published `POINT.md` as a page, so Claude
+  cancelled both site builds. On Jake's word Claude corrected the two
+  workflow files and pushed `main` to both repositories again the same day.
+  The check workflow now takes RIQITE from DESCRIPTION alone and installs
+  gmp, and the site workflow removes `POINT.md` before it builds. The RIQITE work is on the branch `whole-number-powers` of
   `jwbowers/RIQITE` (see below).
 - Jake approved the tests on 2026-12-13, and Claude then wrote the code. The
   next step is Jake's review of the code. Claude has not run
