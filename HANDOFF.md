@@ -1,5 +1,5 @@
 ---
-next: Jake decides whether the branch whole-number-cre (CMRSS 0.2.24, which adds rank scores as whole numbers in completely randomized experiments) is merged into main and pushed to David Kim's repository. The paper's project and the simulations install CMRSS from there, and 0.2.24 requires RIQITE from jwbowers/RIQITE. He also decides whether to tell Luke Miratrix two things about pull request 2 on li-xinran/RIQITE: it moves 8 of 1864 RIQITE limits on the teacher data by 0.001, and it makes the laptop reproduce koelsch's s = 2 limits in the paper's simulation. The evidence is in the notes of 2026-12-13 below and in memos/whole_number_reproduction_2026-12-13/. After that comes the stratified code. Also still open: which issue on davidk91919/CMRSS to take up next (#5 to #11, #15).
+next: Jake decides whether to tell Luke Miratrix two things about pull request 2 on li-xinran/RIQITE: it moves 8 of 1864 RIQITE limits on the teacher data by 0.001, and it makes the laptop reproduce koelsch's s = 2 limits in the paper's simulation. The evidence is in the notes of 2026-12-13 below and in memos/whole_number_reproduction_2026-12-13/. CMRSS 0.2.24, which adds rank scores as whole numbers in completely randomized experiments, is on main in both repositories. The stratified code comes next, where the observed statistic comes from a solver in rounded numbers. Also still open: which issue on davidk91919/CMRSS to take up next (#5 to #11, #15).
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -46,10 +46,12 @@ bullets below that carry the date 2026-12-13.
   `jwbowers/RIQITE`, and no RIQITE code is copied into CMRSS. He wants the
   corrections in CMRSS right away, not after the merge. DESCRIPTION's
   `Remotes:` line has not been changed yet.
-- The work is on the local branch `whole-number-cre` here, which Claude
-  committed on Jake's word on 2026-12-13 in three commits and did not push,
-  and on the branch `whole-number-powers` in `~/repos/RIQITE`, which is
-  committed and pushed to the fork (see below).
+- Claude committed the CMRSS work on the branch `whole-number-cre` on
+  2026-12-13, on Jake's word. Jake then chose to have that branch merged
+  into `main` and `main` pushed to his fork and to David Kim's repository,
+  and Claude did both the same day. So `main` in both repositories is CMRSS
+  0.2.24. The RIQITE work is on the branch `whole-number-powers` of
+  `jwbowers/RIQITE` (see below).
 - Jake approved the tests on 2026-12-13, and Claude then wrote the code. The
   next step is Jake's review of the code. Claude has not run
   `devtools::check()`, because Jake's coding rules put his review first.
@@ -142,8 +144,7 @@ bullets below that carry the date 2026-12-13.
   `953192c`. In CMRSS, DESCRIPTION's `Remotes:` line now reads
   `jwbowers/RIQITE@9fb3074c022c9937b2207caf4ced769e716065ee`, this project's
   renv library holds RIQITE installed from that commit, and `renv.lock`
-  records it. Jake has not said whether the branch `whole-number-cre` is
-  merged into `main` and pushed to David Kim's repository.
+  records it.
 - Claude also ran the paper's `code/cre_simulation_run.R` in scratch copies
   of the paper's project, once with the paper's packages (CMRSS 0.2.23,
   RIQITE at `54a3448`) and once with CMRSS 0.2.24 and RIQITE 1.0.2. The
@@ -186,11 +187,14 @@ bullets below that carry the date 2026-12-13.
   most t equals t. So CMRSS 0.2.23 does not reject a true hypothesis too
   often there, although its p-value of 75/1770 is not the Stephenson test's
   65/1770. The correction makes CMRSS carry out the test the paper defines.
-- Jake has not yet been asked two questions. Should CMRSS warn, as
-  RIQITE's branch does, when the 1e-9 rule joins statistics that differ by
-  more than rounding can explain, in the cases that keep ordinary numbers?
-  Does the corrected CMRSS go to `main` in David Kim's repository, which the
-  paper and the simulations install from, or stay on a branch?
+- Jake has not yet been asked one question. Should CMRSS warn, as RIQITE's
+  branch does, when the 1e-9 rule joins statistics that differ by more than
+  rounding can explain, in the cases that keep ordinary numbers?
+- The paper's project still records CMRSS 0.2.23 and RIQITE at `54a3448` in
+  its `renv.lock`, and nothing there has changed. When it moves to CMRSS
+  0.2.24 it has to take RIQITE from `jwbowers/RIQITE` at `9fb3074` too. The
+  same holds for the container image of the Campus Cluster and for
+  koelsch.
 - On 2026-12-13 Jake raised an idea for later. The code that draws
   assignments in chunks would go into `~/repos/fastperm`, CMRSS would call
   it, and Jake would propose it to RIQITE, whose `null_dist()` builds the
