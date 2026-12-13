@@ -481,7 +481,7 @@ combined_stephenson_tests paper passes either argument. Tests are in
   `test-pval-cre.R`, `test-solvers.R`). Each `k` formula was updated
   from the all-units convention to the treated-only convention.
 - The two cross-validation tests against
-  [`RIQITE::pval_quantile`](https://rdrr.io/pkg/RIQITE/man/pval_quantile.html)
+  [`RIQITE::pval_quantile`](https://li-xinran.github.io/RIQITE/reference/pval_quantile.html)
   (`test-pval-cre.R`, `test-pval_scre.R`) now pass a shared `Z.perm`
   permutation matrix to both packages and apply the translation
   `k_R = k_C + (n - m)` between RIQITE’s all-units `k` and CMRSS’s
