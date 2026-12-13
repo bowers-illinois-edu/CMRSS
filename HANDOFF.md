@@ -1,5 +1,5 @@
 ---
-next: Jake chooses which open issue on davidk91919/CMRSS to take up next (#5 to #11, #15). The laptop's checkout has been at 0.2.22 since 2026-10-26, and Jake closed #12 and #16 on 2026-10-20.
+next: Start a session in ~/repos/CMRSS_jake and correct pval_cre() with RIQITE's whole-number sums, tests first (see "Owed after the RIQITE pull request" below). Jake chose on 2026-12-13 to begin there and take up the stratified code afterward. Also still open: which issue on davidk91919/CMRSS to take up next (#5 to #11, #15).
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -9,6 +9,54 @@ estimated_by: backfill 2026-10-25
 ---
 
 # HANDOFF: CMRSS paper-vs-code audit
+
+## Owed after the RIQITE pull request (noted 2026-12-12)
+
+Claude opened the RIQITE pull request on 2026-12-13, on Jake's word:
+https://github.com/li-xinran/RIQITE/pull/2. So the work described here is now
+due.
+
+On 2026-12-13 Jake said yes to this order: begin with `pval_cre()`, and take up
+the stratified code afterward. Nobody has read or changed CMRSS's code for this
+work yet. The session that starts this work needs these facts.
+
+- The whole-number functions are not in RIQITE's `main`. They are on the branch
+  `whole-number-rank-sums` of the fork `jwbowers/RIQITE`, commit `953192c`, and
+  in `~/repos/RIQITE`. Luke Miratrix and Xinran Li have not answered the pull
+  request. CMRSS's DESCRIPTION installs RIQITE from `li-xinran/RIQITE`. So Jake
+  has to decide how CMRSS gets the functions before a merge: by installing
+  RIQITE from the fork's branch, by waiting, or by keeping a copy of the
+  functions in CMRSS. The branch stores each large whole number in several
+  ordinary numbers, which the memo for Luke calls pieces. The pull request
+  offers Luke and Xinran the R package gmp in place of the pieces. If they
+  choose gmp, the functions' code will change, and perhaps their names.
+- The branch exports `whole_scores()`, `as_whole()`, `whole_sums()`,
+  `whole_compare()`, `whole_order()`, `whole_subtract()`, and `is_whole()`. Its
+  tolerance helper is `tie_tolerance()`, not exported.
+- This repository has no `POINT.md`. Jake's global instructions ask for a draft
+  of one, shown to him, before other work.
+- Jake's coding rules apply: tests before code, and a pause for his review
+  after the tests are written.
+
+Jake asked on 2026-12-12 that this not be forgotten. As soon as the pull
+request for whole-number rank sums in RIQITE is submitted, the same work is due here.
+The evidence and the plan are in `~/repos/riqte-check/riqite_tie_memo.pdf` and
+`~/repos/riqte-check/HANDOFF.md`.
+
+- `pval_cre()` gives 75/1770 where the correct p-value is 65/1770 (60 units,
+  Stephenson s = 10, units 11 and 60 treated, every assignment listed), and
+  101/4950 where the correct p-value is 71/4950 (100 units, s = 30, units 31
+  and 100 treated). The cause is the 1e-9 margin in `R/ties.R`: Stephenson
+  statistics that differ can be closer than that.
+- RIQITE will export functions that add and compare whole-number scores
+  without rounding (`whole_scores()`, `as_whole()`, `whole_sums()`,
+  `whole_compare()`, `whole_order()`, `whole_subtract()`). CMRSS should call them for completely
+  randomized experiments, including for its polynomial and standardized
+  scores.
+- In stratified experiments the observed statistic comes from the HiGHS or
+  Gurobi solver in rounded numbers, so sums without rounding cannot be used there as
+  they stand. Jake is worried about keeping a margin there. Nobody has looked for
+  a way around it.
 
 Originally written 2026-04-26 after a paper-vs-code audit. Updated
 2026-04-28 to reflect a repo move, David Kim's reply on item 1A, and
