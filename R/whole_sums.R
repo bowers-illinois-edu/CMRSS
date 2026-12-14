@@ -27,9 +27,12 @@
 # way. Every call that CMRSS makes to RIQITE's whole-number functions is in
 # this file, so that a change in those functions changes one file here.
 #
-# Two cases keep ordinary numbers and the tolerance of R/ties.R: scores or
-# null statistics that a user supplies as ordinary numbers, and scores with
-# no whole-number form (a polynomial degree such as 2.5).
+# Polynomial scores, at any degree, take another route (R/exact_order.R),
+# because their whole numbers can be too long to keep: at zeta = 50,000 one
+# of them has 250,000 digits. Scores that a user supplies through the
+# argument `score` of pval_cre() come here as whole numbers too
+# (whole_supplied_score()). Null statistics that a user supplies as
+# ordinary numbers keep the tolerance of R/ties.R.
 
 #' Whole-number scores for a named rank score
 #'
@@ -37,9 +40,10 @@
 #' @param method.list A score specification as in \code{\link{rank_score}}.
 #'
 #' @return Whole-number scores for ranks 1 to n in RIQITE's form, or
-#'   \code{NULL} when the score has no whole-number form. The scores order
-#'   every sum over a fixed number of treated units as
-#'   \code{rank_score(n, method.list)} does.
+#'   \code{NULL} when the score has no whole-number form here. The scores
+#'   order every sum over a fixed number of treated units as
+#'   \code{rank_score(n, method.list)} does. Polynomial scores return
+#'   \code{NULL}, because they take the route of R/exact_order.R.
 #'
 #' @keywords internal
 whole_rank_score <- function(n, method.list) {
@@ -62,15 +66,6 @@ whole_rank_score <- function(n, method.list) {
     }
     return(RIQITE::whole_scores(n, list(name = "Stephenson", s = s)))
   }
-  if (name == "Polynomial") {
-    # (rank / (n + 1))^(r - 1) and rank^(r - 1) differ by one positive
-    # factor, so std = TRUE and std = FALSE have the same whole numbers.
-    degree <- method.list$r
-    if (!is_whole_number(degree) || degree < 1) {
-      return(NULL)
-    }
-    return(RIQITE::whole_power(seq_len(n), degree - 1))
-  }
   if (name == "TopCount") {
     return(RIQITE::as_whole(as.numeric(seq_len(n) > n - method.list$j)))
   }
@@ -82,103 +77,60 @@ whole_rank_score <- function(n, method.list) {
   NULL
 }
 
-#' Null statistics for several rank scores from the same assignments
+#' Whole numbers for scores that a user supplies as ordinary numbers
 #'
-#' The null statistics of each score, added without rounding where the
-#' score has whole numbers and as in \code{\link{null_dist_multiple}}
-#' where it does not. Without \code{Z.perm} the assignments are drawn as
-#' \code{null_dist_multiple()} draws them, one call of
-#' \code{sample.int(n, m)} for each assignment in chunks of
-#' \code{chunk_size}, so a seed gives the same assignments as before 0.2.24.
+#' Each score is read as the decimal that R prints for it with 15
+#' significant digits, so 0.8 is read as 8/10 and not as the binary
+#' fraction that R stores, which is slightly above 8/10. Every such decimal
+#' is a whole number times a power of 10. Multiplying every score by one
+#' power of 10 makes each a whole number, and multiplying every score by one
+#' positive number changes no comparison between two sums. The whole
+#' numbers are then added without rounding error and compared with no
+#' tolerance. With the scores (1:10) / 10, the sums 0.8 + 0.9 and 0.7 + 1
+#' are then equal, as they are on paper.
 #'
-#' @inheritParams null_dist_multiple
+#' RIQITE's whole numbers cannot be negative, so negative scores are raised
+#' by the smallest score. That adds m times the same number to every sum of
+#' m scores, and it changes no comparison when every assignment has m
+#' treated units. A supplied matrix whose columns have unequal numbers of
+#' treated units, together with a negative score, keeps the ordinary
+#' numbers and the tolerance, as CMRSS 0.2.24 did.
 #'
-#' @return A list with one element for each score. For a score with whole
-#'   numbers the element comes from \code{whole_null()}. For a score with no
-#'   whole-number form it is a numeric vector.
-#'
+#' @param score The scores, one for each rank.
+#' @param equal_counts TRUE when every assignment has the same number of
+#'   treated units.
+#' @return Whole numbers in RIQITE's form, or NULL when the scores keep the
+#'   ordinary route: when a score is missing or infinite, or when a score
+#'   is negative and \code{equal_counts} is FALSE.
 #' @keywords internal
-null_stats_cre <- function(n, m, methods.list, nperm = 10^5, Z.perm = NULL,
-                           chunk_size = 1000) {
-  # rank_score() comes first so that a mistake in a method list stops with
-  # rank_score()'s message.
-  scores <- lapply(methods.list, function(method.list) {
-    rank_score(n, method.list)
-  })
-  whole.scores <- lapply(methods.list, function(method.list) {
-    whole_rank_score(n, method.list)
-  })
-
-  # The whole numbers give the same test as the scores only when every
-  # assignment has m treated units. A supplied matrix in which some column
-  # has another number keeps ordinary numbers, as before 0.2.24.
-  if (!is.null(Z.perm) && any(colSums(Z.perm) != m)) {
-    whole.scores <- lapply(methods.list, function(method.list) { NULL })
+whole_supplied_score <- function(score, equal_counts) {
+  score <- as.numeric(score)
+  if (length(score) == 0 || any(!is.finite(score))) {
+    return(NULL)
   }
-
-  # The statistics of one matrix of assignments, for score h.
-  from_matrix <- function(h, Z.mat) {
-    if (is.null(whole.scores[[h]])) {
-      return(as.vector(crossprod(scores[[h]], Z.mat)))
+  # Jake, 2026-12-14: supplied scores are read as their 15-significant-digit decimals.
+  # sprintf("%.14e") prints the same 15 significant digits as
+  # format(x, digits = 15) would round to, in the fixed form d.dddd...e+XX,
+  # so each score is its 15 digits, read as a whole number, times
+  # 10^(XX - 14).
+  printed <- sprintf("%.14e", score)
+  negative <- substr(printed, 1, 1) == "-"
+  printed <- sub("^-", "", printed)
+  digits <- gmp::as.bigz(sub(".", "", sub("e.*$", "", printed), fixed = TRUE))
+  digits[negative] <- -digits[negative]
+  power <- as.integer(sub("^.*e", "", printed)) - 14L
+  # A score of 0 is 0 at any power, so it does not set the common power.
+  lowest_power <- if (any(score != 0)) { min(power[score != 0]) } else { 0L }
+  power[score == 0] <- lowest_power
+  whole <- digits * gmp::as.bigz(10)^(power - lowest_power)
+  lowest <- min(whole)
+  if (lowest < 0) {
+    if (!equal_counts) {
+      return(NULL)
     }
-    # whole_sums() checks every entry of its matrix and makes copies of the
-    # matrix as it does. So a large matrix goes through chunk_size columns
-    # at a time: with 233 units and 100,000 assignments, one call for the
-    # whole matrix raised peak memory by about 500 MB.
-    firsts <- seq.int(1L, ncol(Z.mat), by = chunk_size)
-    parts <- lapply(firsts, function(first) {
-      columns <- Z.mat[, first:min(first + chunk_size - 1L, ncol(Z.mat)), drop = FALSE]
-      # whole_sums() multiplies matrices, which needs doubles, and a user
-      # may hand over a matrix of integers or of TRUE and FALSE.
-      if (!is.double(columns)) {
-        storage.mode(columns) <- "double"
-      }
-      RIQITE::whole_sums(columns, whole.scores[[h]])
-    })
-    # For whole numbers c() is RIQITE's method, which joins sets of them.
-    do.call(c, parts)
+    whole <- whole - lowest
   }
-  H <- length(methods.list)
-  chunk_size <- max(1L, as.integer(chunk_size))
-
-  if (is.null(Z.perm) && !is.finite(nperm)) {
-    Z.perm <- assign_CRE(n, m, nperm)
-  }
-  # With no unit or every unit treated there is one assignment, and
-  # sample.int() cannot draw it in the form used below.
-  if (is.null(Z.perm) && (m == 0 || m == n)) {
-    Z.perm <- matrix(as.numeric(m == n), nrow = n, ncol = nperm)
-  }
-  # Wrap the statistics of score h for the comparisons that follow.
-  finish <- function(h, stats) {
-    if (is.null(whole.scores[[h]])) {
-      return(stats)
-    }
-    whole_null(stats, whole.scores[[h]])
-  }
-  if (!is.null(Z.perm)) {
-    return(lapply(seq_len(H), function(h) { finish(h, from_matrix(h, Z.perm)) }))
-  }
-
-  # Draw the assignments a chunk at a time, so that the matrix of all of
-  # them is never held (0.2.5), and use each chunk for every score.
-  chunks <- lapply(seq_len(H), function(h) { list() })
-  for (offset in seq.int(1L, nperm, by = chunk_size)) {
-    size <- min(chunk_size, nperm - offset + 1L)
-    indices <- replicate(size, sample.int(n, m, replace = FALSE), simplify = "matrix")
-    Z.chunk <- matrix(0, nrow = n, ncol = size)
-    Z.chunk[cbind(as.vector(indices), rep(seq_len(size), each = m))] <- 1
-    for (h in seq_len(H)) {
-      if (is.null(whole.scores[[h]])) {
-        # The same sum, in the same order, as null_dist_multiple() takes.
-        stats <- colSums(matrix(scores[[h]][as.vector(indices)], nrow = m))
-      } else {
-        stats <- from_matrix(h, Z.chunk)
-      }
-      chunks[[h]][[length(chunks[[h]]) + 1L]] <- stats
-    }
-  }
-  lapply(seq_len(H), function(h) { finish(h, do.call(c, chunks[[h]])) })
+  RIQITE::as_whole(whole)
 }
 
 #' Whole-number null statistics, kept with what later comparisons need

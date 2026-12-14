@@ -1,7 +1,7 @@
 Package: CMRSS
 Type: Package
 Title: Combining Multiple Rank Sum Statistics
-Version: 0.2.24
+Version: 0.2.25
 Description: Randomization inference for quantiles of individual treatment
     effects using combined rank sum statistics. Supports both completely
     randomized experiments (CRE) and stratified randomized experiments (SRE).
@@ -18,12 +18,12 @@ Imports:
     utils,
     Matrix,
     RIQITE (>= 1.0.2),
-    extraDistr
+    extraDistr,
+    gmp
 Suggests:
     testthat (>= 3.0.0),
     highs,
     gurobi,
-    gmp,
     randomizr,
     RItools,
     pkgdown,

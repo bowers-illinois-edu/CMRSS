@@ -13,9 +13,10 @@ whole_rank_score(n, method.list)
 }
 \value{
 Whole-number scores for ranks 1 to n in RIQITE's form, or
-\code{NULL} when the score has no whole-number form. The scores order
-every sum over a fixed number of treated units as
-\code{rank_score(n, method.list)} does.
+\code{NULL} when the score has no whole-number form here. The scores
+order every sum over a fixed number of treated units as
+\code{rank_score(n, method.list)} does. Polynomial scores return
+\code{NULL}, because they take the route of R/exact_order.R.
 }
 \description{
 Whole-number scores for a named rank score

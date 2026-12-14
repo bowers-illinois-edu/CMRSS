@@ -386,15 +386,31 @@ pval_cre <- function(Z, Y, k, c,
   n = length(Z)
   m = sum(Z)
 
-  # Scores that CMRSS builds from a name are added as whole numbers, with no
-  # rounding and no tolerance (R/whole_sums.R). Scores or null statistics
-  # that the caller supplies as ordinary numbers keep the route below.
-  if(is.null(score) && is.null(stat.null)){
+  # Scores that CMRSS builds from a name are compared without rounding and
+  # with no tolerance: polynomial scores by the exact order of
+  # R/exact_order.R, the others as whole numbers (R/whole_sums.R). Scores
+  # that the caller supplies are added as whole numbers too, when
+  # whole_supplied_score() can turn them into whole numbers. Null
+  # statistics that the caller supplies keep the route below.
+  if(is.null(stat.null)){
     if(!is.null(Z.perm)){
       nperm = ncol(Z.perm)
     }
-    # A numeric vector when the scores have no whole-number form.
-    stat.null = null_stats_cre(n, m, list(method.list), nperm = nperm, Z.perm = Z.perm)[[1]]
+    if(is.null(score)){
+      # A numeric vector when the scores have no whole-number form.
+      stat.null = null_stats_cre(n, m, list(method.list), nperm = nperm, Z.perm = Z.perm)[[1]]
+    } else {
+      equal_counts = is.null(Z.perm) || all(colSums(Z.perm) == m)
+      whole.supplied = whole_supplied_score(score, equal_counts)
+      if(!is.null(whole.supplied)){
+        stat.null = null_stats_cre(n, m, NULL, nperm = nperm, Z.perm = Z.perm,
+                                   whole.supplied = whole.supplied)[[1]]
+      }
+    }
+  }
+  if(is_exact_null(stat.null)){
+    treated = treated_ranks_under_hypothesis(Z, Y, k, c, ind.sort.treat)
+    return( exact_share_at_least( stat.null, treated ) )
   }
   if(is_whole_null(stat.null)){
     stat.min = whole_min_stat(Z, Y, k, c, stat.null$scores, ind.sort.treat = ind.sort.treat)
@@ -486,7 +502,11 @@ comb_null_dist_cre = function(n, m, methods.list, Z.perm = NULL, nperm = 10^4, s
   tail.prob = NULL
   for(j in 1 : H){
     x = stat.null.mult[[j]]
-    if(is_whole_null(x)){
+    if(is_exact_null(x)){
+      # Polynomial scores are ordered on paper (R/exact_order.R): equal
+      # statistics are tied and no others are.
+      shares = exact_tail_shares(x)
+    } else if(is_whole_null(x)){
       # Whole numbers are compared as they are: equal statistics are tied
       # and no others are.
       shares = whole_tail_shares(x)

@@ -1,3 +1,45 @@
+# CMRSS 0.2.25
+
+## Fixed
+
+- In completely randomized experiments CMRSS now compares test statistics
+  with polynomial scores without rounding error at any degree with at most
+  three decimals. Through 0.2.24, at a degree that was not a whole number,
+  CMRSS added the scores in R's rounded arithmetic and counted two
+  statistics within 1e-9 of each other as tied. With 60 units, outcomes 1
+  to 60, the units of ranks 11 and 60 treated, degree 15.501, and every
+  assignment listed, `pval_cre()` returned 65/1770 where the p-value
+  without rounding error is 55/1770.
+- When few units are treated at a large degree, two test statistics can
+  differ by less than 1e-286 of their size. CMRSS now sorts the drawn
+  statistics by an approximate value with a proven error bound, and it
+  settles every comparison the bound leaves open by comparing the two
+  assignments on the units treated in one and not the other, with
+  whole-number arithmetic from the gmp package. Sums equal without
+  rounding are recognized by Besicovitch (1940, J. London Math. Soc. 15:
+  3-6, Corollary 1).
+- At a whole-number degree, 0.2.24 stored each rank's score in full, about
+  20 GB at n = 100,000 and degree 50,000. That case now goes through the
+  same method.
+- Scores supplied through `score` are read as the decimals R prints with
+  15 significant digits, so 0.8 is 8/10, and are added without rounding
+  error.
+- The change reaches `pval_cre()`, `comb_p_val_cre()`,
+  `comb_null_dist_cre()`, and the confidence limits of
+  `com_conf_quant_larger_cre()`.
+
+## Changed
+
+- A polynomial degree with more than three decimals now stops with an
+  error.
+- gmp moved from Suggests to Imports.
+
+## Not changed
+
+- Null statistics supplied through `stat.null` or `stat.null.mult` still
+  count values within 1e-9 of each other as tied.
+- Stratified experiments.
+
 # CMRSS 0.2.24
 
 ## Fixed
