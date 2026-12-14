@@ -12,18 +12,18 @@
   without rounding error is 55/1770.
 - When few units are treated at a large degree, two test statistics can
   differ by less than 1e-286 of their size. CMRSS now sorts the drawn
-  statistics by an approximate value with a proven error bound, and it
-  settles every comparison the bound leaves open by comparing the two
-  assignments on the units treated in one and not the other, with
-  whole-number arithmetic from the gmp package. Sums equal without
+  statistics by an approximate value with a proven error bound. Where the
+  bound cannot decide a comparison, CMRSS compares the two assignments on
+  the units treated in one and not the other, with whole-number arithmetic
+  from the gmp package. Sums equal without
   rounding are recognized by Besicovitch (1940, J. London Math. Soc. 15:
   3-6, Corollary 1).
 - At a whole-number degree, 0.2.24 stored each rank's score in full, about
   20 GB at n = 100,000 and degree 50,000. That case now goes through the
   same method.
 - Scores supplied through `score` are read as the decimals R prints with
-  15 significant digits, so 0.8 is 8/10, and are added without rounding
-  error.
+  15 significant digits, so 0.8 is 8/10. CMRSS adds them without
+  rounding error.
 - The change reaches `pval_cre()`, `comb_p_val_cre()`,
   `comb_null_dist_cre()`, and the confidence limits of
   `com_conf_quant_larger_cre()`.
