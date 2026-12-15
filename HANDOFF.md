@@ -1,5 +1,5 @@
 ---
-next: Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. The full text of the warning is in the section "The default values of zeta and the warning about ties (2026-12-14)". After that Jake says whether Claude may run devtools::check() on the branch whole-number-polynomial.
+next: Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. The full text of the warning is in the section "The default values of zeta and the warning about ties (2026-12-14)". The warning is on main since 2026-12-15, so a change in its wording would be a new commit there.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -8,6 +8,29 @@ waiting_for:
 ---
 
 # HANDOFF: CMRSS paper-vs-code audit
+
+## Faster confidence limits, and the branch goes to main (2026-12-15)
+
+Codex proposed five changes that make the confidence limits in completely
+randomized experiments faster. Jake approved the tests and the code, and
+Claude committed them as CMRSS 0.2.26. Claude describes the changes, the
+timings and the comparison with 0.2.25 in
+`memos/fastRI_evaluation_2026-12-15.md`. CMRSS now has C++ code, in `src/`.
+On 2026-12-15 `devtools::check()` gave 0 errors, 0 warnings and 0 notes.
+Claude ran it before adding the NEWS entry and the version number, and ran
+the tests again afterward. None failed.
+
+Jake then asked Claude to put the work on `main`. The branch
+`whole-number-polynomial` went to `main` whole, so `main` also has 0.2.25
+(polynomial-score statistics compared without rounding error), the new
+default values of zeta, and the argument `tied_share` with its warning. The
+paper's `renv.lock` names a commit of CMRSS, so the paper's code still
+installs the version it had. A simulation that installs CMRSS from David's
+`main` gets 0.2.26.
+
+This section replaces what the next one says about where the repositories
+stand, about `devtools::check()`, about the missing NEWS entry, and about
+open question 5. The other open questions there are still open.
 
 ## The default values of zeta and the warning about ties (2026-12-14)
 

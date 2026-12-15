@@ -1,0 +1,93 @@
+diff --color -ru cm/R/CMRSS_CRE.R v_r5b/R/CMRSS_CRE.R
+--- cm/R/CMRSS_CRE.R	2026-12-14 21:25:25
++++ v_r5b/R/CMRSS_CRE.R	2026-12-15 09:57:29
+@@ -540,7 +540,7 @@
+ #' @return A numeric minimum p-value.
+ #'
+ #' @keywords internal
+-min_p_multiple_rank_sum <- function(Z, Y, k, c, methods.list, Z.perm = NULL, nperm, stat.null.mult = NULL){
++min_p_multiple_rank_sum <- function(Z, Y, k, c, methods.list, Z.perm = NULL, nperm, stat.null.mult = NULL, ind.sort.treat = NULL){
+   
+   n = length(Z)
+   m = sum(Z)
+@@ -551,6 +551,13 @@
+     stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
+   }
+ 
++  if (is.list(stat.null.mult) && all(vapply(stat.null.mult, function(x) { is_whole_null(x) || is_exact_null(x) }, NA))) {
++    ranks = treated_ranks_under_hypothesis(Z, Y, k, c, ind.sort.treat)
++    return(min(vapply(seq_along(stat.null.mult), function(i) {
++      x = stat.null.mult[[i]]
++      if (is_exact_null(x)) { exact_share_at_least(x, ranks) } else { fast_whole_share(x, ranks) }
++    }, numeric(1))))
++  }
+   H = length(methods.list)
+   pval.vec = rep(NA, H)
+   for (i in 1 : H){
+@@ -727,19 +734,21 @@
+       }
+       ## XL: an alternative way that using minus min pval as the test statistic
+       f <- function(c){
+-        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult)
++        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult, ind.sort.treat)
+         return(-min.pval - tie_tolerance(min.pval) - thres.minus.min.pval)
+       }
+ 
+       # check whether f(-Inf) = f(c.min) > 0 #
+-      if( f(c.min) <= 0 ){
++      f.lower = f(c.min)
++      f.upper = f(c.max)
++      if( f.lower <= 0 ){
+         c.sol = -Inf
+       }
+-      if( f(c.max) > 0){
++      if( f.upper > 0){
+         c.sol = c.max
+       }
+-      if( f(c.min) > 0 & f(c.max) <= 0 ){
+-        c.sol = uniroot(f, interval = c(c.min, c.max), extendInt = "downX", tol = tol)$root
++      if( f.lower > 0 & f.upper <= 0 ){
++        c.sol = uniroot(f, interval = c(c.min, c.max), f.lower = f.lower, f.upper = f.upper, extendInt = "downX", tol = tol)$root
+         # find the min c st p-value > alpha <==> f <= 0 #
+         c.sol = round(c.sol, digits = -log10(tol))
+         if( f(c.sol) <= 0 ){
+@@ -775,19 +784,21 @@
+       }
+       ## XL: an alternative way that using minus min pval as the test statistic
+       f <- function(c){
+-        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult)
++        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult, ind.sort.treat)
+         return(-min.pval - tie_tolerance(min.pval) - thres.minus.min.pval)
+       }
+ 
+       # check whether f(-Inf) = f(c.min) > 0 #
+-      if( f(c.min) <= 0 ){
++      f.lower = f(c.min)
++      f.upper = f(c.max)
++      if( f.lower <= 0 ){
+         c.sol = -Inf
+       }
+-      if( f(c.max) > 0){
++      if( f.upper > 0){
+         c.sol = c.max
+       }
+-      if( f(c.min) > 0 & f(c.max) <= 0 ){
+-        c.sol = uniroot(f, interval = c(c.min, c.max), extendInt = "downX", tol = tol)$root
++      if( f.lower > 0 & f.upper <= 0 ){
++        c.sol = uniroot(f, interval = c(c.min, c.max), f.lower = f.lower, f.upper = f.upper, extendInt = "downX", tol = tol)$root
+         # find the min c st p-value > alpha <==> f <= 0 #
+         c.sol = round(c.sol, digits = -log10(tol))
+         if( f(c.sol) <= 0 ){
+diff --color -ru cm/R/whole_sums.R v_r5b/R/whole_sums.R
+--- cm/R/whole_sums.R	2026-12-14 21:25:25
++++ v_r5b/R/whole_sums.R	2026-12-15 10:07:25
+@@ -153,7 +153,7 @@
+ whole_null <- function(stats, whole.scores) {
+   ascending <- RIQITE::whole_order(stats)
+   structure(list(stats = stats, ascending = ascending,
+-                 sorted = stats[ascending], scores = whole.scores),
++                 sorted = stats[ascending], scores = whole.scores, approx = cummax(whole_double(stats[ascending], ncol(stats)))),
+             class = "cmrss_whole_null")
+ }
+ 
+Only in v_r5b/R: zz.R
