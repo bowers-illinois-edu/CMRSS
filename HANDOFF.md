@@ -20,16 +20,16 @@ On 2026-12-15 `devtools::check()` gave 0 errors, 0 warnings and 0 notes.
 Claude ran it before adding the NEWS entry and the version number, and ran
 the tests again afterward. None failed.
 
-Jake then asked Claude to put the work on `main`. The branch
-`whole-number-polynomial` went to `main` whole, so `main` also has 0.2.25
-(polynomial-score statistics compared without rounding error), the new
+Jake then asked Claude to put the work on `main`. Claude pushed every commit
+of the branch `whole-number-polynomial` to `main` in both repositories,
+because the faster code is built on 0.2.25. So `main` also has the
+comparison of polynomial-score statistics without rounding error, the new
 default values of zeta, and the argument `tied_share` with its warning. The
-paper's `renv.lock` names a commit of CMRSS, so the paper's code still
-installs the version it had. A simulation that installs CMRSS from David's
+paper's `renv.lock` names a commit of CMRSS 0.2.23, so the paper's code
+still installs that version. A simulation that installs CMRSS from David's
 `main` gets 0.2.26.
 
-This section replaces what the next one says about where the repositories
-stand, about `devtools::check()`, about the missing NEWS entry, and about
+The next section is out of date about where the repositories stand, about `devtools::check()`, about the missing NEWS entry, and about
 open question 5. The other open questions there are still open.
 
 ## The default values of zeta and the warning about ties (2026-12-14)

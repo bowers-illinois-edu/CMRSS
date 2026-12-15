@@ -20,9 +20,10 @@
   values of zeta from 1.01 to n / 2, with the ratio of successive values of
   2 zeta - 1 at most 2.24. In a block-randomized experiment each block has
   its own set, from 1.01 to the number of units in the block. With matched
-  pairs `cmrss()` uses zeta = 2 alone. Through
-  0.2.25 the default was three values, the same in every block. Results from
-  the default call therefore change. See "Choosing s" in `?cmrss`.
+  pairs `cmrss()` uses zeta = 2 alone. Through 0.2.25 the default was three
+  values, the same in every block. A call that gives no `s` can therefore
+  return a different p-value and different limits. See "Choosing s" in
+  `?cmrss`.
 - `cmrss()` has a new argument, `tied_share`, for outcomes in which many
   units share the lowest value. It sets the lowest zeta of the default set.
   `cmrss()` warns when the observed share would raise that lowest zeta.
