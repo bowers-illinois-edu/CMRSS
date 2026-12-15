@@ -1,5 +1,5 @@
 ---
-next: Jake decides whether Claude updates the branch `min-stat-breakpoints` to CMRSS 0.2.27 and shows him new versions of five tests first. The evaluation is in the private repository `combined_stephenson_tests`, in `Memos/cmrss_speed_2026-12/breakpoints_2026-12-15/README.md`. After that, Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. The full text of the warning is in the section "The default values of zeta and the warning about ties (2026-12-14)". The warning is on main since 2026-12-15, so a change in its wording would be a new commit there.
+next: Jake reads the rewritten tests for the branch `min-stat-breakpoints` and says whether Claude may commit its merge with CMRSS 0.2.27. They are in the private repository `combined_stephenson_tests`, in `Memos/cmrss_speed_2026-12/breakpoints_2026-12-15/tests_for_review/`. After that, Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. The full text of the warning is in the section "The default values of zeta and the warning about ties (2026-12-14)". The warning is on main since 2026-12-15, so a change in its wording would be a new commit there.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -14,8 +14,9 @@ waiting_for:
 Jake asked Claude to take `memos/` out of the public CMRSS repositories. The
 147 files that were on `main` are in `combined_stephenson_tests`, in
 `Memos/cmrss_memos/`. They are still in the Git history of CMRSS. On GitHub
-the branch `whole-number-polynomial` still has all 147 files and the branch
-`min-stat-breakpoints` has 2 of them.
+the branch `min-stat-breakpoints` still has 2 of them. Claude deleted the
+branch `whole-number-polynomial` from both repositories on 2026-12-15, after
+every commit on it was in `main` and GitHub's checks of `main` succeeded.
 
 Paths that start with `memos/` in the rest of this file are the old ones. Look
 for those files in `Memos/cmrss_memos/`. The files that the next section names
