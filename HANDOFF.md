@@ -24,9 +24,14 @@ Jake then asked Claude to put the work on `main`. Claude pushed every commit
 of the branch `whole-number-polynomial` to `main` in both repositories,
 because the faster code is built on 0.2.25. So `main` also has the
 comparison of polynomial-score statistics without rounding error, the new
-default values of zeta, and the argument `tied_share` with its warning. The
-paper's `renv.lock` names a commit of CMRSS 0.2.23, so the paper's code
-still installs that version. A simulation that installs CMRSS from David's
+default values of zeta, and the argument `tied_share` with its warning. Jake
+then said that the paper should use this version. Claude changed `renv.lock`
+in `~/repos/combined_stephenson_tests` from CMRSS 0.2.23 to 0.2.26 (9b271aa),
+with RIQITE 1.0.2 and gmp, and pushed that change (2dd4f68). Claude ran
+the paper's `code/cre_elec_teacher_run.R` with both versions. Every limit
+from the combined test is the same. Some limits from the Caughey et al. and
+Chen and Li methods differ, by at most 0.001. Nobody has run the simulation for
+the paper's Figure 1 with 0.2.26. A simulation that installs CMRSS from David's
 `main` gets 0.2.26.
 
 The next section is out of date about where the repositories stand, about `devtools::check()`, about the missing NEWS entry, and about
