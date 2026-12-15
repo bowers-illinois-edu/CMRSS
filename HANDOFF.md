@@ -1,5 +1,5 @@
 ---
-next: Jake decides whether to tell Luke Miratrix two things about pull request 2 on li-xinran/RIQITE: it moves 8 of 1864 RIQITE limits on the teacher data by 0.001, and it makes the laptop reproduce koelsch's s = 2 limits in the paper's simulation. The evidence is in the notes of 2026-12-13 below and in memos/whole_number_reproduction_2026-12-13/. CMRSS 0.2.24, which adds rank scores as whole numbers in completely randomized experiments, is on main in both repositories. The stratified code comes next, where the observed statistic comes from a solver in rounded numbers. Also still open: which issue on davidk91919/CMRSS to take up next (#5 to #11, #15).
+next: Jake reads the warning that cmrss() now gives and says whether Claude may run devtools::check(). On 2026-12-14 Jake said that cmrss() must warn the user so that the user can change the lowest zeta when many units share the lowest outcome. He then said yes to the code. cmrss() now has the argument tied_share = NULL (R/cmrss_tied_share.R). It starts at zeta = 1.01 unless the user gives tied_share or s. When the observed share at the lowest outcome would raise the lowest zeta, cmrss() gives a warning of class cmrss_tied_share_warning with the share, the lowest zeta of slide 7, and the tied_share to copy. The warning also says that we have proved P(p <= alpha) <= alpha only if treatment moves no unit onto or off the lowest outcome (memos/zeta_proof_search_2026-12-14.pdf). Every test in tests/testthat passed on 2026-12-14 except four that were already skipped. At Jake's request on 2026-12-14 Claude committed this work on the branch whole-number-polynomial (code as aea06e3, memos as be1a9ab) and pushed the branch to Jake's fork (origin) only, not to David's repository and not to main. Claude has not run devtools::check(). One decision waits on Jake: with set = 'control' and in the control half of set = 'all', tied_share and the warning refer to the lowest value of the outcome as given. CMRSS ranks -y there, and BRIEF_control_ties.md in the paper repository asks which share to use. Claude still owes tests for the gaps in memos/test_review_2026-12-14.md, a NEWS entry and a version number for the default values of zeta, and whether to split tests/testthat/test-cmrss-default-degrees.R (1010 lines). Earlier text of this line: Jake reviews the rewritten tests in tests/testthat/test-cmrss-default-degrees.R before Claude changes the code. On 2026-12-14 Jake decided that cmrss() starts at zeta = 1.01 unless the user supplies b or the values of zeta, and no longer computes b from the observed outcomes (memos/zeta_proof_search_2026-12-14.pdf). Claude proposed a new argument tied_share = NULL for cmrss(), with a message when the observed share at the lowest outcome is above 0.38. With this decision we no longer need the simulation in BRIEF_control_ties.md. Still owed after that: tests for the gaps in memos/test_review_2026-12-14.md (more than half treated, near-ties, the store of top ranks), then devtools::check(). Earlier text of this line: Jake chooses 1 or 2 at the end of memos/zeta_proof_search_2026-12-14.pdf (one page). The proof search of 2026-12-14 found no proof that a lowest zeta computed from the observed outcomes keeps P(p <= alpha) <= alpha under H_{k,c}, except when treatment moves no unit onto or off the lowest outcome. Choice 1 (Claude recommends): cmrss() starts at 1.01 unless the user supplies b or the lowest zeta. Choice 2: keep b from the observed outcomes and state the assumption. Earlier text of this line: Jake reads the result of the proof search he chose on 2026-12-14 ("Look for a proof first" in memos/zeta_from_observed_outcomes_2026-12-14.pdf). Claude looks for a proof, or a corrected null distribution, under which a lowest zeta computed from the observed outcomes keeps P(p <= alpha) <= alpha under H_{k,c}, and reports to Jake in a short memo in memos/. Until then the code for the default values of zeta stays uncommitted. Earlier text of this line: Jake chooses 1, 2, or 3 in memos/zeta_from_observed_outcomes_2026-12-14.pdf (one page): whether cmrss() computes the lowest zeta from the observed outcomes. An independent review on 2026-12-14 (memos/test_review_2026-12-14.md) found that with b computed from the observed Y the values of zeta depend on Z under H_{k,c}, and in one example with n = 10 P(p <= 37/252) = 38/252. Claude recommends choice 1: always start at 1.01 unless the user supplies b or the lowest zeta. After his choice Claude fills the gaps the review found in the rounding tests (more than half treated, near-ties, the store of top ranks), then runs devtools::check(). Earlier text of this line: After Jake clears the context, a fresh reviewer who did not write them reads the tests for whether they state the right statistical requirements: tests/testthat/test-whole-number-polynomial-cre.R (13 tests, committed on the branch whole-number-polynomial) and tests/testthat/test-cmrss-default-degrees.R with the changes in test-cmrss.R (uncommitted). Jake asked for this second review on 2026-12-14. The reviewer reports to Jake before Claude runs devtools::check() on the uncommitted code for the default values of zeta (R/cmrss_scores.R, R/cmrss.R, R/cmrss_print.R, R/cmrss_choosing_s.R, vignettes/harm.Rmd), which passes devtools::test() with 210 tests, 0 failing, 4 skipped. Jake decides where the simulation for the first of the six cases runs. On 2026-12-14 he chose to simulate before deciding which share b of units at the lowest value sets the lowest zeta when cmrss() analyzes control units on -y (set = "control" and the control half of set = "all"): the share at the bottom of -y, or the share at the lowest y. Slide 7's simulation is ~/repos/combined_stephenson_tests/Memos/xinran_degrees_2026-12/deck/tied_start.R, with stored experiments in data/simulations/zeta_regret/. Its added set alone took 0.56 hours on 10 cores. The control version needs new experiments for every set. Jake chose a session in the paper repo for it, and Claude wrote its brief: ~/repos/combined_stephenson_tests/Memos/xinran_degrees_2026-12/deck/BRIEF_control_ties.md. Cases 2 and 3, decided by Jake on 2026-12-14: when slide 7's lowest zeta, (1 + 1/ln(1/b))/2, would reach or pass the highest zeta, including b = 1 when every unit has the same outcome, the set shrinks to the highest zeta alone. When every outcome is the same, cmrss() also warns. Cases 4 to 6, decided by Jake on 2026-12-14. Case 4: b counts the units at the lowest outcome only when at least two units share it, and is 0 otherwise, so a pair with different outcomes starts at 1.01. Case 5: when every stratum has 2 units, cmrss() uses the single value zeta = 2 and prints that with matched pairs every value of zeta gives the sign test. When pairs mix with larger strata, it keeps the full set. Case 6: print() keeps one line, with 'values of zeta' in place of 'degrees', when every block's set runs from 1.01 to its own highest zeta. It adds one line for each block that differs, with the reason. Jake also decided on 2026-12-14 that the limit of 2.24 applies before rounding and that the tests require a correlation of at least 0.98 after rounding. Claude gave the agent its readings of four smaller questions, written into the tests as readings for Jake's review. The agent changed tests/testthat/test-cmrss-default-degrees.R (24 tests, 22 failing, every failure for code not yet written) and comments in test-cmrss.R. Jake approved those tests on 2026-12-14. The agent wrote default_degrees(), the new default in cmrss(), and the new print() in R/cmrss_scores.R, R/cmrss.R, R/cmrss_print.R, and the new R/cmrss_choosing_s.R, and changed vignettes/harm.Rmd. devtools::test() gives 210 tests, 0 failing, 4 skipped. Jake decides next whether to review that code or have Claude run devtools::check(). Until the simulation decides the share b for control units, the code takes b for control units from the same outcome as for treated units, at a line marked 'waits on BRIEF_control_ties.md (2026-12-14)'. Claude chose that placeholder, and Jake has not. The share b for control units waits on the simulation. The rounding work is committed on the local branch whole-number-polynomial as a094203 and 575f9db (CMRSS 0.2.25, NEWS entry written), not pushed and not merged into main. A package check of that commit, in a clean copy without the uncommitted tests of default_degrees(), gave 0 errors, 0 warnings, and 1 note, about the .git file of the clean copy itself. The uncommitted tests of default_degrees() are tests/testthat/test-cmrss-default-degrees.R and the changes to tests/testthat/test-cmrss.R. On 2026-12-14 Jake chose to skip his own review of the code, and Claude ran devtools::check(): 1 ERROR, 0 WARNINGs, 0 NOTEs. The ERROR is the tests: 21 tests fail, all of them the tests of default_degrees() in test-cmrss-default-degrees.R and test-cmrss.R. The two warnings inside the tests are CMRSS's intended warning about tied outcomes in electric_teachers. The code, written by an agent on 2026-12-14 and uncommitted, is in R/exact_keys.R, R/exact_compare.R, R/exact_whole_bits.R, R/exact_store.R, R/exact_order.R, R/exact_query.R, and R/null_stats_cre.R, with changes in R/whole_sums.R and R/CMRSS_CRE.R. gmp moved to Imports. All 13 tests in tests/testthat/test-whole-number-polynomial-cre.R pass. devtools::test() gives 178 passed, 21 failed, 4 skipped of 203 tests. All 21 failures are the tests of default_degrees() in test-cmrss-default-degrees.R and test-cmrss.R, which wait on code nobody has written yet. Jake decided that supplied scores are read as their 15-significant-digit decimals (0.8 is 8/10), after Claude's earlier recommendation to add the stored numbers gave 3/45 where the scores on paper give 4/45. Null statistics supplied through stat.null keep 0.2.24's 1e-9 for now, a question Jake set aside. Two small items remain: the title of the test about degree 2.5 in test-whole-number-cre-unchanged.R no longer states the decision, and default_degrees() must round to two decimals, as the memo says, so the ratio checks in test-cmrss-default-degrees.R need a looser tolerance. Jake decided on 2026-12-14, after reading memos/summary_degrees_that_are_not_whole_numbers.pdf: CMRSS computes each transformed rank (r/(n+1))^(zeta-1) as a whole number (via the q-th root of a whole number, with zeta rounded to two decimals) and keeps the randomization p-value. gmp stays in Suggests for the tests. CMRSS may also depend on gmp, with an option to use gmp or RIQITE's whole numbers in pieces. The test of 60 digits of the largest transformed rank at n = 100,000 (memos/three_ways_to_add_scores_check/sixty_digits.py and its output) passed with 50,000 treated units and failed with 1,000 or 100: most drawn assignments then treat no unit among the top few hundred ranks. With 60 digits CMRSS would store their test statistics as 0. The tests in tests/testthat/test-rounding-tolerance-cre.R use the word exact for 'without rounding error' and must be renamed (Jake reads exact in Fisher's sense). After that come the six cases in which the recommendations in Jake's deck do not say what cmrss() should do, one at a time, then the code for the new values of zeta in cmrss(), whose tests are written and uncommitted, and then a renv.lock for the paper's project. CMRSS 0.2.24 is on main in both repositories. Also still open: which issue on davidk91919/CMRSS to take up next (#5 to #11, #15).
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -9,6 +9,209 @@ estimated_by: backfill 2026-10-25
 ---
 
 # HANDOFF: CMRSS paper-vs-code audit
+
+## The default values of zeta and the warning about ties (2026-12-14)
+
+This section records the work of 2026-12-14 on the branch
+`whole-number-polynomial`. At Jake's request Claude committed it that
+night: the code, tests, and documentation as aea06e3, the memos and their
+checking scripts as be1a9ab. Claude pushed the branch to Jake's fork
+(`origin`) only. David's repository does not have the branch, and `main`
+is unchanged. CMRSS is still 0.2.25, with no NEWS entry for this work.
+
+Jake decided on 2026-12-14 that, when the user gives no `s`, `cmrss()` uses
+polynomial scores with the values of zeta that we get from the
+recommendations in his deck of 2026-12-11: from 1.01 to n / 2, with the
+ratio of successive 2 zeta - 1 at most 2.24. That code is in
+`R/cmrss_scores.R`, `R/cmrss.R`, `R/cmrss_print.R`, and
+`R/cmrss_choosing_s.R`.
+
+Slide 7 of the deck recommends a higher lowest zeta when a share b above
+38 percent of the units have the lowest outcome. A reviewer agent found
+that a b computed from the observed outcomes does not keep
+P(p <= alpha) <= alpha under H_{k,c}. When some unit has an effect, the
+observed outcomes change with Z, so the set of values of zeta changes with
+Z. The paper's proof uses one set at every Z. Two memos give the examples
+and what we could prove: `memos/zeta_from_observed_outcomes_2026-12-14.pdf`
+(n = 10, P(p <= 37/252) = 38/252) and
+`memos/zeta_proof_search_2026-12-14.pdf` (n = 12,
+P(p <= 90/924) = 95/924). We proved P(p <= t) <= t only when the set is
+the same at every Z, for example when treatment moves no unit onto or off
+the lowest outcome. The reviewer's whole report is
+`memos/test_review_2026-12-14.md`.
+
+Jake then decided two things. `cmrss()` starts at zeta = 1.01 unless the
+user gives b or `s`. `cmrss()` warns the user "so that they can change
+their lowest zeta in the presence of such ties". Claude wrote both:
+
+- `cmrss()` has a new argument `tied_share = NULL`: one number from 0 to 1,
+  or one for each block. `R/cmrss_tied_share.R` holds
+  `tied_share_for_blocks()`, which checks the argument, and
+  `warn_tied_share()`.
+- When the user gives neither `tied_share` nor `s`, the scores are
+  polynomial, and the observed share would raise the lowest zeta,
+  `cmrss()` gives one warning of class `cmrss_tied_share_warning`. With 18
+  of 30 units at the lowest outcome the warning reads: "60 percent of the
+  units have the lowest outcome. cmrss() used values of zeta that start at
+  1.01. For such a share we recommend a lowest zeta of 1.48, which had more
+  power in our simulations. To use it, call cmrss() with tied_share = 0.6.
+  If you take tied_share from the observed outcomes, we have proved
+  P(p <= alpha) <= alpha only if treatment moves no unit onto or off the
+  lowest outcome. Otherwise P(p <= alpha) can be above alpha. See the
+  section 'Choosing s' of ?cmrss."
+- `cmrss()` gives no warning with matched pairs, where the set is zeta = 2
+  whatever b is. It also gives none when the lowest zeta for the observed
+  share still rounds to 1.01.
+- `print()` now gives "tied_share is 0.6" as the reason for a set that
+  starts above 1.01, because the share is the user's argument.
+- The section "Choosing s" of `?cmrss` explains why `cmrss()` does not
+  take b from the outcomes.
+
+The tests are in `tests/testthat/test-cmrss-default-degrees.R` (1,010
+lines). Its header lists decisions A to G. Jake has not reviewed that
+file. On 2026-12-14 R ran every test in `tests/testthat` without a
+failure. Four tests in `test-perm-pvalue-correction.R` were skipped, as
+before. Claude has not run `devtools::check()` and waits for Jake's word
+to run it.
+
+Open questions for Jake, one at a time:
+
+1. Does he accept the wording of the warning?
+2. With `set = "control"`, and in the control half of the default
+   `set = "all"`, CMRSS ranks -y. `tied_share` and the warning still refer
+   to the lowest value of the outcome as the user gave it.
+   `~/repos/combined_stephenson_tests/Memos/xinran_degrees_2026-12/deck/BRIEF_control_ties.md`
+   describes a simulation that would say which share to use there. Nobody
+   has run it.
+3. Slide 7 itself recommends a b from the observed outcomes. Does Jake
+   want to tell Xinran about the two examples?
+4. Should the test file be split? It is over the limit of about 300 lines.
+
+Work that Claude still owes:
+
+- Tests for the gaps that the reviewer found in the tests of rounding
+  error (`memos/test_review_2026-12-14.md`): more than half of the units
+  treated, two statistics that differ on paper by less than R's sums show,
+  the tie that R breaks at zeta = 2.5 with n = 150, and the store that
+  keeps only the top ranks. CMRSS returned the correct p-value in every
+  case that the reviewer ran.
+- A NEWS entry and a version number for the default values of zeta.
+- `devtools::check()`, when Jake says Claude may run it.
+- Later: the tolerance for a `stat.null` that the user supplies, the
+  stratified code, and the paper's `renv.lock`.
+
+## The memo on degrees that are not whole numbers (2026-12-13)
+
+Jake has to choose what CMRSS does with polynomial scores whose degree is
+not a whole number, such as the degrees 1.01 and 15.501 of the new default.
+CMRSS 0.2.24 adds those scores with R's `+` and counts two test statistics
+within 1e-9 of each other as equal. Five explanations in chat on 2026-12-13
+each stopped Jake at a word he had not been given. So later that day Claude
+wrote one memo with code that he can run, `memos/three_ways_to_add_scores.qmd`,
+rendered to `memos/three_ways_to_add_scores.pdf`. Claude changed nothing in
+the package and committed nothing.
+
+In the memo we run one example as CMRSS 0.2.24 does it and with three
+replacements. The example has 60 units with outcomes 1 to 60, two treated
+units, and all 1770 assignments. The replacements are these.
+
+1. CMRSS divides each score by `.Machine$double.eps`, rounds to a whole
+   number, and adds the whole numbers.
+2. CMRSS adds the fractions that R stores for the scores, without rounding.
+   For this CMRSS would have to require gmp, or RIQITE would need a function
+   that nobody has written.
+3. CMRSS keeps R's `+` and uses a tolerance of `(degree + m) * eps` times
+   the statistic, where `m` is the number of treated units. The memo calls
+   this the small tolerance and derives it. R computes a score by dividing
+   the rank by n + 1 and raising the result to the power degree - 1, and
+   the power multiplies the rounding of the division by degree - 1. Claude
+   first wrote `2 * m * eps`, which leaves that out, and the agent that read
+   the memo measured stored scores 11 times `eps` from the scores on paper
+   at degree 29.5. `score_rounding.R` in the check folder repeats the
+   measurement.
+
+Claude found the following. The scripts and their output are in
+`memos/three_ways_to_add_scores_check/`.
+
+- Claude took each of the 1770 assignments in turn as the observed one, at
+  the degrees 1.01, 1.503, 2.472, 4.379, 8.128, 15.501, 29.5, and 1.5. The
+  number of assignments that the test counts as at least as large as the
+  observed one came from 120-digit arithmetic in Python. That makes 14,160
+  comparisons. As CMRSS 0.2.24 counts, the number was above the test's in
+  2124 of them and below it in none. With the whole numbers it was above in
+  952 and below in 9. With the stored fractions it was above in none and
+  below in 12. With the small tolerance it was above in 605 and below in
+  none.
+- Every number below the test's is at degree 1.5. The score of rank r is
+  then sqrt(r) / sqrt(61), so ranks 1 and 36, ranks 4 and 25, and ranks 9
+  and 16 have equal statistics on paper: 1 + 6 = 2 + 5 = 3 + 4. R rounds
+  each score separately, and after that the whole numbers and the stored
+  fractions no longer add to equal sums. A number below the test's makes the
+  p-value too small.
+- With 233 units, 164 treated, the eight degrees of the deck's rule, and
+  100,000 drawn assignments, we count the same number with each of the three
+  replacements. No two
+  statistics are within the small tolerance of each other, and the whole
+  numbers and the stored fractions put the assignments in the same order as
+  R's sums do. So for an experiment of that size the choice changes no
+  p-value. In the 60-unit example with two treated units it does.
+- Claude recommended replacement 1 earlier that day and now recommends
+  replacement 3, because of the degree 1.5 case, which the earlier memo
+  (`memos/memo_degrees_that_are_not_whole_numbers_2026-12-13.md`) did not
+  have.
+- With a fourth way Claude counted what the test gives in all 14,160
+  comparisons. In it we compare two assignments only on the ranks that one
+  treats and the other does not, with the small tolerance. It is the column `unshared_ranks` of
+  `every_assignment.R`. Nobody has worked out how CMRSS would do it for
+  100,000 assignments of 164 treated units.
+- The paper's analyses of completely randomized experiments
+  (`code/cre_elec_teacher_run.R` and `code/cre_simulation_run.R`) use
+  Stephenson scores with s = 2, 6, 10, and 30, which CMRSS 0.2.24 adds as
+  whole numbers. So this choice changes no number in the paper. It changes
+  what the new default of `cmrss()` returns.
+- CMRSS adds the scores of each drawn assignment and then discards the
+  assignment. The fourth way needs the assignments whose statistics are
+  close to the observed one, so CMRSS would have to keep them or draw them
+  again.
+- The memo is six pages. The plan in this file had said at most two. An
+  agent that had only the memo read the first draft as Jake would, and
+  Claude changed the places where that agent stopped. Nobody but Claude has
+  read the memo since those changes. A second agent had begun to read it
+  when Jake wrote that the memo was taking too long, and Claude stopped that
+  agent.
+
+- Jake wrote that he would not read six pages and asked for a short
+  summary and for more ways from agents answering as a mathematical
+  statistician and as a numerical analyst. The summary is
+  `memos/summary_degrees_that_are_not_whole_numbers.qmd`, rendered to PDF,
+  under three pages. The two reports are in `expert_reports.md` in the
+  check folder.
+- Both agents proposed a sixth way, and Claude now recommends it. CMRSS
+  reads the degree as a decimal fraction, so that 29.5 - 1 is 57/2, and
+  leaves out the division by n + 1, which changes no comparison. The score
+  of rank r is then a root of a whole number, and CMRSS computes it as a
+  whole number with 128 more binary digits than the smallest score needs,
+  by arithmetic on whole numbers alone. Ranks whose scores are multiples of
+  the same root share one computed root, so sums that are equal on paper
+  are the same whole number. The numerical analyst's prototype is
+  `whole_roots.R` in the check folder, and Claude ran it on all 14,160
+  comparisons: it gave the count on paper in every one. It needs gmp or
+  root-finding code in RIQITE. Nobody has timed it inside CMRSS. At 100,000
+  units and degree 50,000 a score would have about 250,000 digits, so the
+  largest experiments need the small tolerance or a cap on the degree.
+- The statistician also proposed whole-number default degrees from 2 up
+  (2, 3, 6, 12, 26, 57, 116 for 233 units), which CMRSS 0.2.24 already adds
+  without rounding. That would change the deck's rule, and Jake has not
+  been asked.
+- Whole numbers and exact sums of the rounded scores are each a rank test
+  with scores that never decrease with the rank, so a count below the count
+  on paper does not make the test reject a true hypothesis too often. It
+  makes the p-value differ from the paper's.
+
+How to work with Jake on the memo: when he quotes a sentence, Claude edits
+the memo, renders it again, and answers in one line. Claude does not
+explain in chat. Jake understood, before the memo, that counting money in
+cents in place of dollars makes sums free of rounding.
 
 ## Owed after the RIQITE pull request (noted 2026-12-12)
 
@@ -59,7 +262,10 @@ bullets below that carry the date 2026-12-13.
   cancelled both site builds. On Jake's word Claude corrected the two
   workflow files and pushed `main` to both repositories again the same day.
   The check workflow now takes RIQITE from DESCRIPTION alone and installs
-  gmp, and the site workflow removes `POINT.md` before it builds. The RIQITE work is on the branch `whole-number-powers` of
+  gmp, and the site workflow removes `POINT.md` before it builds. After
+  that push (commit `5a42ef2`) `R CMD check` passed on both repositories on
+  macOS, Windows, and three versions of R on Linux, and both site builds
+  succeeded. The public site shows 0.2.24 and has no page for `POINT.md`. The RIQITE work is on the branch `whole-number-powers` of
   `jwbowers/RIQITE` (see below).
 - Jake approved the tests on 2026-12-13, and Claude then wrote the code. The
   next step is Jake's review of the code. Claude has not run
@@ -186,6 +392,14 @@ bullets below that carry the date 2026-12-13.
     the same on every machine. Claude did not run the simulation with
     RIQITE's `main`, so it is not known whether Luke's change alone does
     the same.
+- Claude then ran the simulation a third way, with CMRSS 0.2.23 and
+  RIQITE's `main` at `b45b820`, which has Luke's change and not the whole
+  numbers. On the Mac no limit and no median differs from koelsch's saved
+  ones by more than 1e-6, at any s. So Luke's change alone removes the
+  difference between the Mac and koelsch at s = 2, and the whole numbers of
+  pull request 2 are not needed for that. For the paper's project this
+  means that recording RIQITE's `main` in `renv.lock`, in place of `54a3448`,
+  makes Figure 1's s = 2 curve the same on both machines.
 - The scripts and the result files of these runs are in
   `memos/whole_number_reproduction_2026-12-13/`. Claude left that folder
   out of the commits, because it holds 512 KB of result files and Jake has
@@ -196,9 +410,145 @@ bullets below that carry the date 2026-12-13.
   most t equals t. So CMRSS 0.2.23 does not reject a true hypothesis too
   often there, although its p-value of 75/1770 is not the Stephenson test's
   65/1770. The correction makes CMRSS carry out the test the paper defines.
-- Jake has not yet been asked one question. Should CMRSS warn, as RIQITE's
-  branch does, when the 1e-9 rule joins statistics that differ by more than
-  rounding can explain, in the cases that keep ordinary numbers?
+- On 2026-12-13 Jake asked for a copy of RIQITE's vignette in which CMRSS's
+  combined test does the analyses, with the degrees that the deck sent to
+  Xinran on 2026-12-11 recommends, as a check of the code and of the rule.
+  It is `memos/riqite_vignette_with_cmrss_2026-12-13.Rmd`, rendered to
+  `.html` beside it, and neither is committed. The rule is written there as
+  the function `deck_degrees()`: lowest degree 1.01, highest n/2, equal
+  ratios of 2 * degree - 1 with the largest ratio that a correlation of
+  0.98 allows. What the memo found:
+  - On the teacher data, with 10,000 assignments and 90 percent confidence,
+    the number of treated teachers with positive effects is at least 82 with
+    the deck's eight degrees, 76 with the three degrees `cmrss()` uses by
+    default (2, 12, 72), 88 with RIQITE at s = 6, and 59 with RIQITE at
+    s = 2. The eight degrees one at a time give between 21 and 87.
+  - On RIQITE's birth-month data (104,000 records, four distinct outcomes)
+    the combined test with 16 degrees gives the p-value, the limit, and the
+    range that RIQITE gives at s = 10. Five orders of the rows gave one
+    answer.
+  - None of the deck's degrees is a whole number, so none of these analyses
+    ran the whole-number code of 0.2.24. They add scores as ordinary
+    numbers and use the 1e-9 rule.
+- Jake decided on 2026-12-13 that Luke Miratrix is not told about the two
+  findings from the reruns of the paper's scripts. Luke is not a coauthor of
+  the paper, and neither finding shows something about RIQITE that he does
+  not already have. The findings concern the paper's own project. The
+  RIQITE that the paper's `renv.lock` records, `54a3448`, gives an s = 2
+  curve in Figure 1 on the Mac that differs from the one saved on koelsch.
+  And a later RIQITE changes 8 of the 1864 RIQITE limits in the teacher
+  analysis by 0.001. Which RIQITE the paper's project should record is a
+  question for that project.
+- Jake read the vignette memo on 2026-12-13 and decided two things. The plot
+  of the limits has the limit on the horizontal axis and k on the vertical
+  axis, as in the paper and in RIQITE, and the memo now draws it so. And
+  `cmrss()` takes the deck's degrees as its default now, without waiting for
+  Xinran. That change is not started.
+- Jake does not accept that the deck's degrees, which are not whole numbers,
+  add scores as ordinary numbers with the 1e-9 rule. The memo
+  `memos/memo_degrees_that_are_not_whole_numbers_2026-12-13.md` shows when
+  that rule goes wrong with the deck's degrees and gives three ways to
+  replace it. With 60 units, the units of ranks 11 and 60 treated, and every
+  assignment listed, CMRSS 0.2.24 returns 65/1770 at degree 15.501 where
+  comparing the real numbers gives 55/1770. The rule's function also returns
+  30.000000000000007 for 60/2, so a default in `cmrss()` has to pass n/2
+  itself to get whole-number powers.
+- Jake decided later on 2026-12-13 that the paper's project,
+  `~/repos/combined_stephenson_tests`, records RIQITE from his fork on
+  GitHub and the CMRSS that has the new default degrees. Nothing in that
+  project has been changed yet, because that CMRSS does not exist yet.
+- Claude wrote the tests for the new default,
+  `tests/testthat/test-cmrss-default-degrees.R`, and no code. Jake then
+  asked Claude to evaluate the tests, and Claude added five requirements.
+  - The lowest correlation between a degree and the nearest degree of the
+    set is at least 0.98, at 12, 233, and 1,000 units, for a set that starts
+    higher because of ties, and for a stratum of 13.
+  - With all 70 assignments of 8 units and no effects, the default combined
+    test rejects at level t in at most a share t of the assignments.
+  - The default does not depend on alpha or on the number treated.
+  - The rule about the lowest outcome applies in each stratum.
+  - `print()` reports the degrees readably.
+
+  Six tests in `test-cmrss.R` that used the old default with polynomial
+  scores now state the new one. The tests call two internal functions that
+  do not exist yet,
+  `default_degrees(n, highest = n / 2, tied_share = 0)` and
+  `default_degrees_strata(nb, tied_share)`. Jake has not confirmed five
+  choices that the tests make.
+  - With strata `cmrss()` keeps the order that the deck calls "strata
+    first" (`comb.method = 1`). So a stratum's highest degree is its size,
+    and every stratum has the same number of degrees.
+  - The lowest degree rises by the formula of slide 7 when many units share
+    the lowest outcome, and with strata it does so in each stratum.
+  - The correlation 0.98 is fixed and is not an argument of `cmrss()`.
+  - `scores = "stephenson"` keeps the default of 2026-10-05.
+  - The highest degree is n/2 itself, also when n is odd.
+
+  No test yet says what p-value CMRSS returns at a degree that is not a
+  whole number, because that depends on Jake's decision about such degrees.
+  Rounding the deck's degrees of 4 or more to whole numbers was tried and
+  set aside: the lowest correlation with the nearest degree falls to 0.978
+  with 1,000 units, below the 0.98 that the rule promises.
+- At Jake's request an agent then checked the tests for the new default
+  independently, on 2026-12-13. `test-cmrss-default-degrees.R` now has 17
+  tests, and 15 of them fail against the package as it is, which is what
+  should happen before the code exists. In `test-cmrss.R` 6 of 21 fail for
+  the same reason. The agent ran the tests against a throwaway version of
+  `default_degrees()` and `default_degrees_strata()`, kept outside the
+  package, and against 14 deliberately wrong versions of them. Each wrong
+  version fails at least one test. The agent corrected four things.
+  - The deck's notes print 22.5 for the sixth degree of the stratum of 100
+    units on slide 19. The rule gives 22.553, and the script that draws the
+    slide checks 22.6. The test now expects 22.6. The notes in the paper's
+    repository still say 22.5.
+  - The test of the sets of slide 19 compared an average over the eight
+    degrees, so a wrong second degree passed. It now compares each degree.
+  - The test that the default does not depend on alpha used alpha = 0.05
+    and 0.10. The old default gives the same three degrees at both, so the
+    old default passed the test. It now uses 0.05 and 0.01, where the old
+    default differs.
+  - One older test in `test-cmrss.R` gave the same p-value under the old
+    and the new default. Its c changed from 1 to 1.5 so that it tells them
+    apart.
+
+  The agent added two tests and two expectations.
+  - With strata, `cmrss()` computes the share of units at the lowest outcome
+    within each stratum and not over all units.
+  - Each stratum on its own would need some number of degrees to keep its
+    ratio at or below 2.24. Every stratum gets the largest of those numbers,
+    which is not always the number that the largest stratum needs.
+  - With 40 percent of the units at the lowest outcome the lowest degree is
+    1.05.
+  - The lowest correlation is also at least 0.98 with 290 and with 1,452
+    units, where the ratio is close to 2.24.
+- The agent found six cases in which the deck's rule does not say what
+  `cmrss()` should do. Jake has not been asked about any of them.
+  - With `set = "control"` and `set = "all"`, `cmrss()` analyzes the control
+    units on minus the outcome. The units with the lowest outcome then have
+    the highest value of minus the outcome. The rule does not say whether
+    the share of units at the lowest value is taken from the outcome or
+    from minus the outcome. `set = "all"` is the default of `cmrss()`,
+    and every test of the new default uses `set = "treat"`.
+  - Slide 7 gives the lowest degree (1 + 1/log(1/b))/2 when a share b of
+    the units have the lowest outcome. When every unit of a stratum has the
+    same outcome, b is 1, log(1/b) is 0, and the formula divides by 0.
+  - With 10 units and 9 at the lowest outcome, that formula gives a lowest
+    degree of (1 + 1/log(1/0.9))/2 = 5.25. The highest degree is 10/2 = 5,
+    so the lowest is above the highest.
+  - In a stratum of 2 units with different outcomes, one unit of two is at
+    the lowest outcome, a share of 0.5, so the formula starts every matched
+    pair at 1.22.
+  - In matched pairs every degree gives the sign test, so the three degrees
+    that the rule gives each pair are three copies of one statistic.
+  - The test of `print()` expects the words "from 1.01 to the size of the
+    block" for a stratified experiment. Those words are false for a block
+    whose set starts above 1.01 because of ties.
+
+  The agent also noted that `vignettes/harm.Rmd` and the section "Choosing
+  s" of `?cmrss` still describe the old default.
+- Jake has also not been asked a seventh question. Should CMRSS warn, as
+  RIQITE's branch does, when the 1e-9 rule joins statistics that differ by
+  more than rounding can explain, in the cases that keep ordinary numbers?
 - The paper's project still records CMRSS 0.2.23 and RIQITE at `54a3448` in
   its `renv.lock`, and nothing there has changed. When it moves to CMRSS
   0.2.24 it has to take RIQITE from `jwbowers/RIQITE` at `9fb3074` too. The
@@ -207,8 +557,9 @@ bullets below that carry the date 2026-12-13.
 - On 2026-12-13 Jake raised an idea for later. The code that draws
   assignments in chunks would go into `~/repos/fastperm`, CMRSS would call
   it, and Jake would propose it to RIQITE, whose `null_dist()` builds the
-  matrix of every assignment. fastperm has no code that draws assignments yet. Its README
-  lists that method, "Tier 3 (Monte Carlo ...)", as not implemented.
+  matrix of every assignment. fastperm has no code that draws assignments
+  yet. Its README lists that method, "Tier 3 (Monte Carlo ...)", as not
+  implemented.
 - The stratified round has to take one existing test into account.
   `test-perm-pvalue-correction.R` reads the source of `pval_comb_block()`
   and looks for the text `share_at_least(stat.null, stat.min)`. A change
