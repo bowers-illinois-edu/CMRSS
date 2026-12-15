@@ -1,11 +1,10 @@
 ---
-next: Jake reads the warning that cmrss() now gives and says whether Claude may run devtools::check(). On 2026-12-14 Jake said that cmrss() must warn the user so that the user can change the lowest zeta when many units share the lowest outcome. He then said yes to the code. cmrss() now has the argument tied_share = NULL (R/cmrss_tied_share.R). It starts at zeta = 1.01 unless the user gives tied_share or s. When the observed share at the lowest outcome would raise the lowest zeta, cmrss() gives a warning of class cmrss_tied_share_warning with the share, the lowest zeta of slide 7, and the tied_share to copy. The warning also says that we have proved P(p <= alpha) <= alpha only if treatment moves no unit onto or off the lowest outcome (memos/zeta_proof_search_2026-12-14.pdf). Every test in tests/testthat passed on 2026-12-14 except four that were already skipped. At Jake's request on 2026-12-14 Claude committed this work on the branch whole-number-polynomial: the code as aea06e3 and the memos as be1a9ab. Claude pushed the branch to Jake's fork (origin) and, at Jake's request, to David's repository (upstream). The branch main is unchanged in both repositories. Claude has not run devtools::check(). One decision waits on Jake: with set = 'control' and in the control half of set = 'all', tied_share and the warning refer to the lowest value of the outcome as given. CMRSS ranks -y there, and BRIEF_control_ties.md in the paper repository asks which share to use. Claude still owes tests for the gaps in memos/test_review_2026-12-14.md, a NEWS entry and a version number for the default values of zeta, and whether to split tests/testthat/test-cmrss-default-degrees.R (1010 lines). Earlier text of this line: Jake reviews the rewritten tests in tests/testthat/test-cmrss-default-degrees.R before Claude changes the code. On 2026-12-14 Jake decided that cmrss() starts at zeta = 1.01 unless the user supplies b or the values of zeta, and no longer computes b from the observed outcomes (memos/zeta_proof_search_2026-12-14.pdf). Claude proposed a new argument tied_share = NULL for cmrss(), with a message when the observed share at the lowest outcome is above 0.38. With this decision we no longer need the simulation in BRIEF_control_ties.md. Still owed after that: tests for the gaps in memos/test_review_2026-12-14.md (more than half treated, near-ties, the store of top ranks), then devtools::check(). Earlier text of this line: Jake chooses 1 or 2 at the end of memos/zeta_proof_search_2026-12-14.pdf (one page). The proof search of 2026-12-14 found no proof that a lowest zeta computed from the observed outcomes keeps P(p <= alpha) <= alpha under H_{k,c}, except when treatment moves no unit onto or off the lowest outcome. Choice 1 (Claude recommends): cmrss() starts at 1.01 unless the user supplies b or the lowest zeta. Choice 2: keep b from the observed outcomes and state the assumption. Earlier text of this line: Jake reads the result of the proof search he chose on 2026-12-14 ("Look for a proof first" in memos/zeta_from_observed_outcomes_2026-12-14.pdf). Claude looks for a proof, or a corrected null distribution, under which a lowest zeta computed from the observed outcomes keeps P(p <= alpha) <= alpha under H_{k,c}, and reports to Jake in a short memo in memos/. Until then the code for the default values of zeta stays uncommitted. Earlier text of this line: Jake chooses 1, 2, or 3 in memos/zeta_from_observed_outcomes_2026-12-14.pdf (one page): whether cmrss() computes the lowest zeta from the observed outcomes. An independent review on 2026-12-14 (memos/test_review_2026-12-14.md) found that with b computed from the observed Y the values of zeta depend on Z under H_{k,c}, and in one example with n = 10 P(p <= 37/252) = 38/252. Claude recommends choice 1: always start at 1.01 unless the user supplies b or the lowest zeta. After his choice Claude fills the gaps the review found in the rounding tests (more than half treated, near-ties, the store of top ranks), then runs devtools::check(). Earlier text of this line: After Jake clears the context, a fresh reviewer who did not write them reads the tests for whether they state the right statistical requirements: tests/testthat/test-whole-number-polynomial-cre.R (13 tests, committed on the branch whole-number-polynomial) and tests/testthat/test-cmrss-default-degrees.R with the changes in test-cmrss.R (uncommitted). Jake asked for this second review on 2026-12-14. The reviewer reports to Jake before Claude runs devtools::check() on the uncommitted code for the default values of zeta (R/cmrss_scores.R, R/cmrss.R, R/cmrss_print.R, R/cmrss_choosing_s.R, vignettes/harm.Rmd), which passes devtools::test() with 210 tests, 0 failing, 4 skipped. Jake decides where the simulation for the first of the six cases runs. On 2026-12-14 he chose to simulate before deciding which share b of units at the lowest value sets the lowest zeta when cmrss() analyzes control units on -y (set = "control" and the control half of set = "all"): the share at the bottom of -y, or the share at the lowest y. Slide 7's simulation is ~/repos/combined_stephenson_tests/Memos/xinran_degrees_2026-12/deck/tied_start.R, with stored experiments in data/simulations/zeta_regret/. Its added set alone took 0.56 hours on 10 cores. The control version needs new experiments for every set. Jake chose a session in the paper repo for it, and Claude wrote its brief: ~/repos/combined_stephenson_tests/Memos/xinran_degrees_2026-12/deck/BRIEF_control_ties.md. Cases 2 and 3, decided by Jake on 2026-12-14: when slide 7's lowest zeta, (1 + 1/ln(1/b))/2, would reach or pass the highest zeta, including b = 1 when every unit has the same outcome, the set shrinks to the highest zeta alone. When every outcome is the same, cmrss() also warns. Cases 4 to 6, decided by Jake on 2026-12-14. Case 4: b counts the units at the lowest outcome only when at least two units share it, and is 0 otherwise, so a pair with different outcomes starts at 1.01. Case 5: when every stratum has 2 units, cmrss() uses the single value zeta = 2 and prints that with matched pairs every value of zeta gives the sign test. When pairs mix with larger strata, it keeps the full set. Case 6: print() keeps one line, with 'values of zeta' in place of 'degrees', when every block's set runs from 1.01 to its own highest zeta. It adds one line for each block that differs, with the reason. Jake also decided on 2026-12-14 that the limit of 2.24 applies before rounding and that the tests require a correlation of at least 0.98 after rounding. Claude gave the agent its readings of four smaller questions, written into the tests as readings for Jake's review. The agent changed tests/testthat/test-cmrss-default-degrees.R (24 tests, 22 failing, every failure for code not yet written) and comments in test-cmrss.R. Jake approved those tests on 2026-12-14. The agent wrote default_degrees(), the new default in cmrss(), and the new print() in R/cmrss_scores.R, R/cmrss.R, R/cmrss_print.R, and the new R/cmrss_choosing_s.R, and changed vignettes/harm.Rmd. devtools::test() gives 210 tests, 0 failing, 4 skipped. Jake decides next whether to review that code or have Claude run devtools::check(). Until the simulation decides the share b for control units, the code takes b for control units from the same outcome as for treated units, at a line marked 'waits on BRIEF_control_ties.md (2026-12-14)'. Claude chose that placeholder, and Jake has not. The share b for control units waits on the simulation. The rounding work is committed on the local branch whole-number-polynomial as a094203 and 575f9db (CMRSS 0.2.25, NEWS entry written), not pushed and not merged into main. A package check of that commit, in a clean copy without the uncommitted tests of default_degrees(), gave 0 errors, 0 warnings, and 1 note, about the .git file of the clean copy itself. The uncommitted tests of default_degrees() are tests/testthat/test-cmrss-default-degrees.R and the changes to tests/testthat/test-cmrss.R. On 2026-12-14 Jake chose to skip his own review of the code, and Claude ran devtools::check(): 1 ERROR, 0 WARNINGs, 0 NOTEs. The ERROR is the tests: 21 tests fail, all of them the tests of default_degrees() in test-cmrss-default-degrees.R and test-cmrss.R. The two warnings inside the tests are CMRSS's intended warning about tied outcomes in electric_teachers. The code, written by an agent on 2026-12-14 and uncommitted, is in R/exact_keys.R, R/exact_compare.R, R/exact_whole_bits.R, R/exact_store.R, R/exact_order.R, R/exact_query.R, and R/null_stats_cre.R, with changes in R/whole_sums.R and R/CMRSS_CRE.R. gmp moved to Imports. All 13 tests in tests/testthat/test-whole-number-polynomial-cre.R pass. devtools::test() gives 178 passed, 21 failed, 4 skipped of 203 tests. All 21 failures are the tests of default_degrees() in test-cmrss-default-degrees.R and test-cmrss.R, which wait on code nobody has written yet. Jake decided that supplied scores are read as their 15-significant-digit decimals (0.8 is 8/10), after Claude's earlier recommendation to add the stored numbers gave 3/45 where the scores on paper give 4/45. Null statistics supplied through stat.null keep 0.2.24's 1e-9 for now, a question Jake set aside. Two small items remain: the title of the test about degree 2.5 in test-whole-number-cre-unchanged.R no longer states the decision, and default_degrees() must round to two decimals, as the memo says, so the ratio checks in test-cmrss-default-degrees.R need a looser tolerance. Jake decided on 2026-12-14, after reading memos/summary_degrees_that_are_not_whole_numbers.pdf: CMRSS computes each transformed rank (r/(n+1))^(zeta-1) as a whole number (via the q-th root of a whole number, with zeta rounded to two decimals) and keeps the randomization p-value. gmp stays in Suggests for the tests. CMRSS may also depend on gmp, with an option to use gmp or RIQITE's whole numbers in pieces. The test of 60 digits of the largest transformed rank at n = 100,000 (memos/three_ways_to_add_scores_check/sixty_digits.py and its output) passed with 50,000 treated units and failed with 1,000 or 100: most drawn assignments then treat no unit among the top few hundred ranks. With 60 digits CMRSS would store their test statistics as 0. The tests in tests/testthat/test-rounding-tolerance-cre.R use the word exact for 'without rounding error' and must be renamed (Jake reads exact in Fisher's sense). After that come the six cases in which the recommendations in Jake's deck do not say what cmrss() should do, one at a time, then the code for the new values of zeta in cmrss(), whose tests are written and uncommitted, and then a renv.lock for the paper's project. CMRSS 0.2.24 is on main in both repositories. Also still open: which issue on davidk91919/CMRSS to take up next (#5 to #11, #15).
+next: Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. HANDOFF.md quotes the warning in full in the section "The default values of zeta and the warning about ties (2026-12-14)". After that Jake says whether Claude may run devtools::check() on the branch whole-number-polynomial.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
 sessions_to_milestone: 3
-blocked_on:
-estimated_by: backfill 2026-10-25
+waiting_for:
 ---
 
 # HANDOFF: CMRSS paper-vs-code audit
@@ -13,12 +12,51 @@ estimated_by: backfill 2026-10-25
 ## The default values of zeta and the warning about ties (2026-12-14)
 
 This section records the work of 2026-12-14 on the branch
-`whole-number-polynomial`. At Jake's request Claude committed it that
-night. The code, tests, and documentation are aea06e3. The memos and
-their checking scripts are be1a9ab. Claude pushed the branch to Jake's
-fork (`origin`). At Jake's request Claude then pushed it to David's
-repository (`upstream`) too. `main` is unchanged in both repositories. CMRSS is still 0.2.25. No NEWS entry
-describes this work yet.
+`whole-number-polynomial`. That night, at Jake's request, Claude committed
+all of it. Claude pushed the branch to Jake's fork and then, at Jake's
+request, to David's repository. Afterward `git status` showed no
+uncommitted file.
+
+### Where the repositories stand at the end of 2026-12-14
+
+- `whole-number-polynomial` is on Jake's fork (`origin`, which the local
+  branch tracks) and on David's repository (`upstream`), at the same
+  commit. `git push both whole-number-polynomial` updates both. Its
+  commits above `main`, oldest first:
+  - a094203 and 575f9db: CMRSS 0.2.25, which compares polynomial-score
+    statistics without rounding error. Its NEWS entry is written.
+  - be1a9ab: the memos of 2026-12-13 and 2026-12-14, with the scripts
+    that compute their numbers and the scripts' outputs (131 files in
+    `memos/`). The message of a094203 says that two of these memos are
+    not committed. They are in be1a9ab.
+  - aea06e3: the default values of zeta, the argument `tied_share`, and
+    the warning, with their tests and help pages. DESCRIPTION still says
+    0.2.25. No NEWS entry describes this work.
+  - 8b5b46b, f44fb3d, d58dfae, 973fa13, and the commit that adds this
+    section: changes to HANDOFF.md only.
+- `main` is at 5a42ef2 in both repositories: CMRSS 0.2.24 and a repair of
+  the check and site workflows. Nothing on `whole-number-polynomial` is in
+  `main`. Whether and when the branch goes to `main` is Jake's decision.
+  Nobody has asked him yet.
+- The local branch `whole-number-cre` (17afcc1) is already contained in
+  `main`. It is on neither remote. Claude has not deleted it.
+- `min-stat-breakpoints` is unchanged at 7b983ab. It stays off `main`
+  until the paper is published.
+- Both repositories are public, so the memos in be1a9ab are public.
+
+### Test and check status at the end of 2026-12-14
+
+Before committing aea06e3, Claude ran `devtools::test()`. R evaluated 1578
+expectations. None failed. Four tests were skipped: the tests of
+`perm_pvalue()` in `test-perm-pvalue-correction.R`, which wait on PLAN.md
+item 4A, as before. Two warnings came from the tests that use
+`electric_teachers`. They are CMRSS's intended warning that 29 of 233
+units share the outcome 10. Nobody has run `devtools::check()` on aea06e3.
+The last package check was of the rounding work (a094203 and 575f9db), in
+a clean copy without the tests of the default values of zeta. It gave 0
+errors, 0 warnings, and 1 note, about the .git file of the clean copy.
+
+### What Jake decided and what Claude wrote
 
 Jake decided on 2026-12-14 that, when the user gives no `s`, `cmrss()` uses
 polynomial scores with the values of zeta that we get from the
@@ -87,6 +125,9 @@ Open questions for Jake, one at a time:
 3. Slide 7 itself recommends a b from the observed outcomes. Does Jake
    want to tell Xinran about the two examples?
 4. Should the test file be split? It is over the limit of about 300 lines.
+5. Does the branch `whole-number-polynomial` go to `main`, and when?
+   Version 0.2.25 changes some p-values. The simulations install CMRSS
+   from David's `main`, so a merge would change what they compute.
 
 Work that Claude still owes:
 
@@ -97,9 +138,185 @@ Work that Claude still owes:
   keeps only the top ranks. CMRSS returned the correct p-value in every
   case that the reviewer ran.
 - A NEWS entry and a version number for the default values of zeta.
+- The test at line 169 of `tests/testthat/test-whole-number-cre-unchanged.R`
+  is titled "scores with no whole-number form keep ordinary numbers and the
+  tolerance". Its comment says that CMRSS adds degree-2.5 scores as
+  ordinary numbers with the 1e-9 rule. Since 0.2.25 (a094203) CMRSS
+  compares statistics at such degrees without rounding error. The test
+  passes, but its title and comment no longer state the decision.
 - `devtools::check()`, when Jake says Claude may run it.
 - Later: the tolerance for a `stat.null` that the user supplies, the
   stratified code, and the paper's `renv.lock`.
+
+### The next: line as it stood during 2026-12-13 and 2026-12-14
+
+On 2026-12-14 the header's next: line had grown to hold each of its earlier
+versions. They are kept here verbatim, newest first, because several record
+decisions that no other section records: cases 2 to 6 of the default values
+of zeta, rounding zeta to two decimals, reading supplied scores as their
+15-significant-digit decimals, and the test of 60 digits at n = 100,000.
+
+The version at the end of 2026-12-14: Jake reads the warning that cmrss()
+now gives and says whether Claude may run devtools::check(). On 2026-12-14
+Jake said that cmrss() must warn the user so that the user can change the
+lowest zeta when many units share the lowest outcome. He then said yes to
+the code. cmrss() now has the argument tied_share = NULL
+(R/cmrss_tied_share.R). It starts at zeta = 1.01 unless the user gives
+tied_share or s. When the observed share at the lowest outcome would raise
+the lowest zeta, cmrss() gives a warning of class cmrss_tied_share_warning
+with the share, the lowest zeta of slide 7, and the tied_share to copy. The
+warning also says that we have proved P(p <= alpha) <= alpha only if
+treatment moves no unit onto or off the lowest outcome
+(memos/zeta_proof_search_2026-12-14.pdf). Every test in tests/testthat
+passed on 2026-12-14 except four that were already skipped. At Jake's
+request on 2026-12-14 Claude committed this work on the branch
+whole-number-polynomial: the code as aea06e3 and the memos as be1a9ab.
+Claude pushed the branch to Jake's fork (origin) and, at Jake's request, to
+David's repository (upstream). The branch main is unchanged in both
+repositories. Claude has not run devtools::check(). One decision waits on
+Jake: with set = 'control' and in the control half of set = 'all',
+tied_share and the warning refer to the lowest value of the outcome as
+given. CMRSS ranks -y there, and BRIEF_control_ties.md in the paper
+repository asks which share to use. Claude still owes tests for the gaps in
+memos/test_review_2026-12-14.md, a NEWS entry and a version number for the
+default values of zeta, and whether to split
+tests/testthat/test-cmrss-default-degrees.R (1010 lines).
+
+An earlier version: Jake reviews the rewritten tests in
+tests/testthat/test-cmrss-default-degrees.R before Claude changes the code.
+On 2026-12-14 Jake decided that cmrss() starts at zeta = 1.01 unless the
+user supplies b or the values of zeta, and no longer computes b from the
+observed outcomes (memos/zeta_proof_search_2026-12-14.pdf). Claude proposed
+a new argument tied_share = NULL for cmrss(), with a message when the
+observed share at the lowest outcome is above 0.38. With this decision we
+no longer need the simulation in BRIEF_control_ties.md. Still owed after
+that: tests for the gaps in memos/test_review_2026-12-14.md (more than half
+treated, near-ties, the store of top ranks), then devtools::check().
+
+An earlier version: Jake chooses 1 or 2 at the end of
+memos/zeta_proof_search_2026-12-14.pdf (one page). The proof search of
+2026-12-14 found no proof that a lowest zeta computed from the observed
+outcomes keeps P(p <= alpha) <= alpha under H_{k,c}, except when treatment
+moves no unit onto or off the lowest outcome. Choice 1 (Claude recommends):
+cmrss() starts at 1.01 unless the user supplies b or the lowest zeta.
+Choice 2: keep b from the observed outcomes and state the assumption.
+
+An earlier version: Jake reads the result of the proof search he chose on
+2026-12-14 ("Look for a proof first" in
+memos/zeta_from_observed_outcomes_2026-12-14.pdf). Claude looks for a
+proof, or a corrected null distribution, under which a lowest zeta computed
+from the observed outcomes keeps P(p <= alpha) <= alpha under H_{k,c}, and
+reports to Jake in a short memo in memos/. Until then the code for the
+default values of zeta stays uncommitted.
+
+An earlier version: Jake chooses 1, 2, or 3 in
+memos/zeta_from_observed_outcomes_2026-12-14.pdf (one page): whether
+cmrss() computes the lowest zeta from the observed outcomes. An independent
+review on 2026-12-14 (memos/test_review_2026-12-14.md) found that with b
+computed from the observed Y the values of zeta depend on Z under H_{k,c},
+and in one example with n = 10 P(p <= 37/252) = 38/252. Claude recommends
+choice 1: always start at 1.01 unless the user supplies b or the lowest
+zeta. After his choice Claude fills the gaps the review found in the
+rounding tests (more than half treated, near-ties, the store of top ranks),
+then runs devtools::check().
+
+An earlier version: After Jake clears the context, a fresh reviewer who did
+not write them reads the tests for whether they state the right statistical
+requirements: tests/testthat/test-whole-number-polynomial-cre.R (13 tests,
+committed on the branch whole-number-polynomial) and
+tests/testthat/test-cmrss-default-degrees.R with the changes in
+test-cmrss.R (uncommitted). Jake asked for this second review on
+2026-12-14. The reviewer reports to Jake before Claude runs
+devtools::check() on the uncommitted code for the default values of zeta
+(R/cmrss_scores.R, R/cmrss.R, R/cmrss_print.R, R/cmrss_choosing_s.R,
+vignettes/harm.Rmd), which passes devtools::test() with 210 tests, 0
+failing, 4 skipped. Jake decides where the simulation for the first of the
+six cases runs. On 2026-12-14 he chose to simulate before deciding which
+share b of units at the lowest value sets the lowest zeta when cmrss()
+analyzes control units on -y (set = "control" and the control half of set =
+"all"): the share at the bottom of -y, or the share at the lowest y. Slide
+7's simulation is
+~/repos/combined_stephenson_tests/Memos/xinran_degrees_2026-12/deck/tied_start.R,
+with stored experiments in data/simulations/zeta_regret/. Its added set
+alone took 0.56 hours on 10 cores. The control version needs new
+experiments for every set. Jake chose a session in the paper repo for it,
+and Claude wrote its brief:
+~/repos/combined_stephenson_tests/Memos/xinran_degrees_2026-12/deck/BRIEF_control_ties.md.
+Cases 2 and 3, decided by Jake on 2026-12-14: when slide 7's lowest zeta,
+(1 + 1/ln(1/b))/2, would reach or pass the highest zeta, including b = 1
+when every unit has the same outcome, the set shrinks to the highest zeta
+alone. When every outcome is the same, cmrss() also warns. Cases 4 to 6,
+decided by Jake on 2026-12-14. Case 4: b counts the units at the lowest
+outcome only when at least two units share it, and is 0 otherwise, so a
+pair with different outcomes starts at 1.01. Case 5: when every stratum has
+2 units, cmrss() uses the single value zeta = 2 and prints that with
+matched pairs every value of zeta gives the sign test. When pairs mix with
+larger strata, it keeps the full set. Case 6: print() keeps one line, with
+'values of zeta' in place of 'degrees', when every block's set runs from
+1.01 to its own highest zeta. It adds one line for each block that differs,
+with the reason. Jake also decided on 2026-12-14 that the limit of 2.24
+applies before rounding and that the tests require a correlation of at
+least 0.98 after rounding. Claude gave the agent its readings of four
+smaller questions, written into the tests as readings for Jake's review.
+The agent changed tests/testthat/test-cmrss-default-degrees.R (24 tests, 22
+failing, every failure for code not yet written) and comments in
+test-cmrss.R. Jake approved those tests on 2026-12-14. The agent wrote
+default_degrees(), the new default in cmrss(), and the new print() in
+R/cmrss_scores.R, R/cmrss.R, R/cmrss_print.R, and the new
+R/cmrss_choosing_s.R, and changed vignettes/harm.Rmd. devtools::test()
+gives 210 tests, 0 failing, 4 skipped. Jake decides next whether to review
+that code or have Claude run devtools::check(). Until the simulation
+decides the share b for control units, the code takes b for control units
+from the same outcome as for treated units, at a line marked 'waits on
+BRIEF_control_ties.md (2026-12-14)'. Claude chose that placeholder, and
+Jake has not. The share b for control units waits on the simulation. The
+rounding work is committed on the local branch whole-number-polynomial as
+a094203 and 575f9db (CMRSS 0.2.25, NEWS entry written), not pushed and not
+merged into main. A package check of that commit, in a clean copy without
+the uncommitted tests of default_degrees(), gave 0 errors, 0 warnings, and
+1 note, about the .git file of the clean copy itself. The uncommitted tests
+of default_degrees() are tests/testthat/test-cmrss-default-degrees.R and
+the changes to tests/testthat/test-cmrss.R. On 2026-12-14 Jake chose to
+skip his own review of the code, and Claude ran devtools::check(): 1 ERROR,
+0 WARNINGs, 0 NOTEs. The ERROR is the tests: 21 tests fail, all of them the
+tests of default_degrees() in test-cmrss-default-degrees.R and
+test-cmrss.R. The two warnings inside the tests are CMRSS's intended
+warning about tied outcomes in electric_teachers. The code, written by an
+agent on 2026-12-14 and uncommitted, is in R/exact_keys.R,
+R/exact_compare.R, R/exact_whole_bits.R, R/exact_store.R, R/exact_order.R,
+R/exact_query.R, and R/null_stats_cre.R, with changes in R/whole_sums.R and
+R/CMRSS_CRE.R. gmp moved to Imports. All 13 tests in
+tests/testthat/test-whole-number-polynomial-cre.R pass. devtools::test()
+gives 178 passed, 21 failed, 4 skipped of 203 tests. All 21 failures are
+the tests of default_degrees() in test-cmrss-default-degrees.R and
+test-cmrss.R, which wait on code nobody has written yet. Jake decided that
+supplied scores are read as their 15-significant-digit decimals (0.8 is
+8/10), after Claude's earlier recommendation to add the stored numbers gave
+3/45 where the scores on paper give 4/45. Null statistics supplied through
+stat.null keep 0.2.24's 1e-9 for now, a question Jake set aside. Two small
+items remain: the title of the test about degree 2.5 in
+test-whole-number-cre-unchanged.R no longer states the decision, and
+default_degrees() must round to two decimals, as the memo says, so the
+ratio checks in test-cmrss-default-degrees.R need a looser tolerance. Jake
+decided on 2026-12-14, after reading
+memos/summary_degrees_that_are_not_whole_numbers.pdf: CMRSS computes each
+transformed rank (r/(n+1))^(zeta-1) as a whole number (via the q-th root of
+a whole number, with zeta rounded to two decimals) and keeps the
+randomization p-value. gmp stays in Suggests for the tests. CMRSS may also
+depend on gmp, with an option to use gmp or RIQITE's whole numbers in
+pieces. The test of 60 digits of the largest transformed rank at n =
+100,000 (memos/three_ways_to_add_scores_check/sixty_digits.py and its
+output) passed with 50,000 treated units and failed with 1,000 or 100: most
+drawn assignments then treat no unit among the top few hundred ranks. With
+60 digits CMRSS would store their test statistics as 0. The tests in
+tests/testthat/test-rounding-tolerance-cre.R use the word exact for
+'without rounding error' and must be renamed (Jake reads exact in Fisher's
+sense). After that come the six cases in which the recommendations in
+Jake's deck do not say what cmrss() should do, one at a time, then the code
+for the new values of zeta in cmrss(), whose tests are written and
+uncommitted, and then a renv.lock for the paper's project. CMRSS 0.2.24 is
+on main in both repositories. Also still open: which issue on
+davidk91919/CMRSS to take up next (#5 to #11, #15).
 
 ## The memo on degrees that are not whole numbers (2026-12-13)
 
