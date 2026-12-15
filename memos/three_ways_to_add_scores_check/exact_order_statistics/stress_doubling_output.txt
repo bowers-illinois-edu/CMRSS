@@ -1,8 +1,0 @@
-(a) zeta 1.5: settled by bits 4 49, bits 8 51, rule 100
-(a) zeta 2.25: settled by bits 16 2, bits 4 76, bits 8 22, rule 100
-(a) zeta 23238.89: settled by bits 4 92, rule 108
-(b) zeta 1.5, closest 400 pairs (gaps in doubles from 1.4e-08 to 2.0e-06): settled by bits 128 400
-zeta 1.5: agree 600
-zeta 2.25: agree 200
-zeta 23238.89: agree 200
-most digits needed 60

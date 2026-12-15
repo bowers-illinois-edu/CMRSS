@@ -42,11 +42,12 @@
 # The key's bound is exact_safety = 50 times the total, which leaves room
 # for a math library 50 times less accurate than assumed and for the terms
 # of second order. The numerical analyst's prototype
-# (memos/three_ways_to_add_scores_check/exact_order_numerics/) checked
+# (Memos/cmrss_memos/three_ways_to_add_scores_check/exact_order_numerics/) checked
 # 24,000 keys against decimal arithmetic. Every key was within 0.005 of
 # its bound. That prototype used the fixed value 90 in place of
 # exact_term_err(n). Step 1 above gives 3 + 4 log2(n), and this file uses
 # 4 log2(n) + 10: 76 at n = 100,000 and 90 at n = 1,000,000.
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 
 exact_u <- 2^-53
 exact_safety <- 50

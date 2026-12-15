@@ -7,7 +7,7 @@
 # amount to both sums, so they cancel exactly. exact_sign_disjoint() then
 # tries four steps, cheapest first, and stops at the first that decides.
 #   1. Two rules that need no arithmetic, from the statistician's prototype
-#      (memos/three_ways_to_add_scores_check/exact_order_statistics/). If
+#      (Memos/cmrss_memos/three_ways_to_add_scores_check/exact_order_statistics/). If
 #      A's ranks, sorted, each exceed B's in the same place and A has at
 #      least as many, A's sum is larger, because every score is positive
 #      and increases with the rank. And if the largest rank d in A or B is
@@ -23,6 +23,7 @@
 #      it holds 0, Besicovitch's theorem says whether the sums are equal on
 #      paper, and if they are not, G doubles until the interval excludes 0.
 #      This step is in exact_whole_bits.R.
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 #
 # Besicovitch (1940, J. London Math. Soc. 15: 3-6, Theorem 2 on p. 4 and
 # Corollary 1 on p. 6): q-th roots of different whole numbers with no q-th

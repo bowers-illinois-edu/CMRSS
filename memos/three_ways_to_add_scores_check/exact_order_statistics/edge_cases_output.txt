@@ -1,7 +1,0 @@
-1. n = 100000, zeta = 50000: sign of T({n}) - T({n-1, n-2, n-3}): -1 ; in doubles the second sum is 1.19755 times the first
-2. m = 1:     counts right for 200 of 200 draws; settled by: rule 99, same set 100 
-   m = n - 1: counts right for 200 of 200 draws; settled by: rule 99, same set 100 
-3. unequal sizes, zeta 3, 12, 151: agree with exact whole numbers on 900 of 900 pairs
-4. zeta 1.01, n = 200, m = 100, 3000 draws: 21 s; settled by: bits 40 2999
-5. t from ranks 1..50 (n = 1000, zeta = 500): draws at or above t: 5000 of 5000
-zeta 1.01, n = 200, m = 100: decimal agrees on 2999 of 2999 neighbours; most digits needed 60

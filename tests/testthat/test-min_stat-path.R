@@ -4,8 +4,9 @@
 # score function, the value of `min_stat` at every exempt count
 # ii = 0, 1, ..., m_b.  It gets them with m_b + 1 separate calls, and each
 # call runs `sort_treat` and a full `rank` over the block.  The profiling in
-# memos/memo_cmrss_reuse_2026-09-07.qmd found `min_stat` at 61 percent of a
+# Memos/cmrss_memos/memo_cmrss_reuse_2026-09-07.qmd found `min_stat` at 61 percent of a
 # confidence-interval run and `rank`, called from inside it, at 48.
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 #
 # Those m_b + 1 values are one ranking's worth of information.  Write r0 for
 # the ranks of the ii = 0 vector, where treated units sit at Y_i - c and

@@ -1,8 +1,0 @@
-== 0.2.24 pval 10801.06
-        2.58 real         1.94 user         0.24 sys
-           264159232  maximum resident set size
-== 0.2.24 ci
-com_conf_quant_larger_cre n = 2000, m = 1000, three degrees: 129.3 seconds
-finite limits: 995  largest limit: 2.87 
-      131.88 real       130.47 user         0.85 sys
-           832651264  maximum resident set size

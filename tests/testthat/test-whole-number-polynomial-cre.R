@@ -29,11 +29,12 @@
 #      degree. Then two statistics can differ only in scores of order
 #      10^-260 of the largest score, beyond any fixed number of digits
 #      counted from the largest score. This case broke the method of storing
-#      60 digits of the largest score (memos/exact_order_recommendation_2026-12-14.pdf).
+#      60 digits of the largest score (Memos/cmrss_memos/exact_order_recommendation_2026-12-14.pdf).
 #   5. It is the p-value on paper on every route through CMRSS: a supplied
 #      Z.perm, assignments CMRSS draws itself, the combined test, a
 #      hypothesis with k below n, the swap of treatment and control, more
 #      treated than control units, one treated unit, and a confidence limit.
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 #
 # Every test compares counts of assignments, so that a failure prints two
 # whole numbers. The count is the p-value times the number of assignments.

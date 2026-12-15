@@ -298,7 +298,8 @@ test_that("a complete analysis gives the results of CMRSS 0.2.25", {
   # polynomial scores. Comparing the state of the random number generator
   # checks that CMRSS draws as many random numbers as before, so that code
   # that follows a call to cmrss() gives the same results too.
-  # memos/fastRI_evaluation_2026-12-15_check/make_fixture.R made the fixture.
+  # Memos/cmrss_memos/fastRI_evaluation_2026-12-15_check/make_fixture.R made the fixture.
+  # (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
   before <- readRDS(test_path("fixtures", "cre_limits_0.2.25.rds"))
   y <- 1:64
   z <- as.numeric(y %in% c(seq(2, 59, 3), 61:64))

@@ -4,8 +4,9 @@
 # builders in R/CMRSS_SRE.R need its value at every exempt count from zero
 # up to the block's treated count, for each block and each rank score
 # function, at every threshold a search visits.  Profiling in
-# memos/memo_cmrss_reuse_2026-09-07.qmd put `min_stat` at 61 percent of a
+# Memos/cmrss_memos/memo_cmrss_reuse_2026-09-07.qmd put `min_stat` at 61 percent of a
 # confidence-interval run and `rank`, called from inside it, at 48.
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 #
 # Most of that work is repeated.  The functions here compute the same
 # quantities from fewer rankings.

@@ -7,7 +7,8 @@
 # The first three tests check the limits against values worked out by hand.
 # The last one checks that CMRSS solves each problem once for each k and gives
 # uniroot() the right two solutions. Codex wrote these tests on 2026-12-15
-# (memos/fastRI-sre-endpoints).
+# (Memos/cmrss_speed_2026-12/fastRI-sre-endpoints).
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 
 # If CMRSS kept the solution at the lowest c from k = 8, it would look for a
 # finite limit for k = 6, where the limit is -Inf. It would then step down by

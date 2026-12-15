@@ -8,13 +8,14 @@
 # assignment Z, so a b computed from them changes with Z, and so does the
 # set of values of zeta. The proof that P(p <= alpha) <= alpha under
 # H_{k,c} uses one set at every Z, and
-# memos/zeta_from_observed_outcomes_2026-12-14.qmd and
-# memos/zeta_proof_search_2026-12-14.qmd have experiments in which
+# Memos/cmrss_memos/zeta_from_observed_outcomes_2026-12-14.qmd and
+# Memos/cmrss_memos/zeta_proof_search_2026-12-14.qmd have experiments in which
 # P(p <= t) was above t with b from the observed outcomes. So the lowest
 # value is 1.01 unless the user gives b (Jake, 2026-12-14), and cmrss()
 # warns so that the user can decide (Jake, 2026-12-14: "We need to warn the
 # user so that they can change their lowest zeta in the presence of such
 # ties").
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 
 #' The share b that cmrss() uses for each block
 #'

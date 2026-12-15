@@ -69,10 +69,11 @@
 #      effect, the observed outcomes change with the assignment Z, so a b
 #      computed from them changes with Z, and so does the set of values of
 #      zeta. The proof that P(p <= alpha) <= alpha under H_{k,c} uses one
-#      set at every Z (memos/zeta_from_observed_outcomes_2026-12-14.qmd and
-#      memos/zeta_proof_search_2026-12-14.qmd). The two tests of every
+#      set at every Z (Memos/cmrss_memos/zeta_from_observed_outcomes_2026-12-14.qmd and
+#      Memos/cmrss_memos/zeta_proof_search_2026-12-14.qmd). The two tests of every
 #      assignment near the end of this file have examples in which
 #      P(p <= t) was above t with b from the observed outcomes.
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 #
 # The interface for decision F is the team lead's, of 2026-12-14, for Jake
 # to review with these tests. tied_share = NULL, the default, means b = 0
@@ -265,7 +266,7 @@ test_that("at 290 and 1,452 units the ratio before rounding is at most 2.24, and
   # of zeta. A computation on 2026-12-14, with each value of zeta rounded on
   # its own, gave lowest correlations of 0.98033 for 290 units and 0.98014
   # for 1,452
-  # (memos/three_ways_to_add_scores_check/implementation/rounded_degrees.R).
+  # (Memos/cmrss_memos/three_ways_to_add_scores_check/implementation/rounded_degrees.R).
   for (n in c(290, 1452)) {
     degrees <- CMRSS:::default_degrees(n)
     expect_true(has_two_decimals(degrees), label = sprintf("two decimals, n = %d", n))
@@ -287,7 +288,7 @@ test_that("every value of zeta between the lowest and the highest has correlatio
   # on its own to two decimals, a computation on 2026-12-14 gave 0.98204 for
   # 12 units, 0.98184 for 233, 0.98215 for 1,000, and 0.98144 for a stratum
   # of 13 units whose highest value of zeta is 13
-  # (memos/three_ways_to_add_scores_check/implementation/
+  # (Memos/cmrss_memos/three_ways_to_add_scores_check/implementation/
   # rounded_degrees.R). The sizes where the correlation is lowest, 290 and
   # 1,452 units, have their own test above.
   for (n in c(12, 233, 1000)) {
@@ -846,7 +847,7 @@ test_that("with 10 units, two effects below 0 that make and break ties at the lo
   # When cmrss() computed b from the observed outcomes, the lowest value of
   # zeta was 1.01, 1.48, or 1.9 over those assignments, and 38 of the 252
   # assignments had p <= 37/252: P(p <= 37/252) = 38/252
-  # (memos/test_review_2026-12-14_check/size_case.R).
+  # (Memos/cmrss_memos/test_review_2026-12-14_check/size_case.R).
   y0 <- c(0, 0, 0, 6, 0, 0, 5, 2, 0, 1)
   tau <- c(-6, 0, 0, 0, 0, 0, 0, 0, 0, -1)
   out <- default_p_at_every_assignment(y0, tau, m = 5)
@@ -876,7 +877,7 @@ test_that("with 12 units, one unit that falls to the lowest outcome when treated
   #
   # When cmrss() computed b from the observed outcomes, 95 of the 924
   # assignments had p <= 90/924: P(p <= 90/924) = 95/924
-  # (memos/zeta_proof_search_2026-12-14_check/floor_case.R).
+  # (Memos/cmrss_memos/zeta_proof_search_2026-12-14_check/floor_case.R).
   y0 <- c(0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 1)
   tau <- c(rep(0, 11), -1)
   out <- default_p_at_every_assignment(y0, tau, m = 6)

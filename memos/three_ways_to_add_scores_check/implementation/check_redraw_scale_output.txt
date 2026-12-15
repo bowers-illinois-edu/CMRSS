@@ -1,6 +1,0 @@
-budget 2.5e7: p = 0.1234, 7.7 seconds
-        9.76 real         9.05 user         0.25 sys
-          1116618752  maximum resident set size
-budget 6e7: p = 0.1234, 7.6 seconds
-        9.59 real         8.96 user         0.25 sys
-          1316388864  maximum resident set size

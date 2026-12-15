@@ -36,8 +36,9 @@
 #
 # A simulated numerical analyst proposed this construction on 2026-12-13.
 # Compared with p-values computed to 120 digits in 14,160 cases
-# (memos/three_ways_to_add_scores_check/every_assignment.R), it agreed in
+# (Memos/cmrss_memos/three_ways_to_add_scores_check/every_assignment.R), it agreed in
 # every case.
+# (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 
 # ref_whole_root() returns the largest whole number x with x^q <= N, by
 # Newton's method on whole numbers. The start is above the root, and each

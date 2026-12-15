@@ -9,6 +9,20 @@ waiting_for:
 
 # HANDOFF: CMRSS paper-vs-code audit
 
+## The memos moved to the private repository of the paper (2026-12-15)
+
+Jake asked Claude to take `memos/` out of the public CMRSS repositories. The
+147 files that were on `main` are in `combined_stephenson_tests`, in
+`Memos/cmrss_memos/`. They are still in the Git history of CMRSS. On GitHub
+the branch `whole-number-polynomial` still has all 147 files and the branch
+`min-stat-breakpoints` has 2 of them. A path below that starts with `memos/` refers to that folder,
+except for the paths in the next section. Those are in
+`Memos/cmrss_speed_2026-12/`.
+
+Jake also has `memos/` on his laptop, where Git ignores it. If he checks out
+an older commit or a branch that has these files and then returns to `main`,
+Git deletes them from the laptop. The copies in the paper's repository stay.
+
 ## Fewer optimization problems for stratified limits (2026-12-15)
 
 For each confidence limit in a stratified experiment, CMRSS solved two
