@@ -1,0 +1,16 @@
+# python3 check_keys.py on keys written by test_b.R (every rank kept, 5000 draws, first 2000 checked; m = 50,000: 4000 draws, first 100 checked). 2026-12-14.
+m = 100, zeta = 1.01: 2000 draws, largest |L - L_true| = 1.07e-15, largest |L - L_true| / eps = 5.17e-03
+m = 100, zeta = 1.60: 2000 draws, largest |L - L_true| = 1.11e-15, largest |L - L_true| / eps = 2.81e-03
+m = 100, zeta = 24.02: 2000 draws, largest |L - L_true| = 5.96e-16, largest |L - L_true| / eps = 1.33e-03
+m = 100, zeta = 109.36: 2000 draws, largest |L - L_true| = 1.26e-15, largest |L - L_true| / eps = 1.21e-03
+m = 100, zeta = 5020.30: 2000 draws, largest |L - L_true| = 4.12e-14, largest |L - L_true| / eps = 5.83e-04
+m = 100, zeta = 50000.00: 2000 draws, largest |L - L_true| = 4.54e-13, largest |L - L_true| / eps = 4.92e-04
+m = 1000, zeta = 1.01: 2000 draws, largest |L - L_true| = 1.15e-15, largest |L - L_true| / eps = 2.34e-03
+m = 1000, zeta = 1.60: 2000 draws, largest |L - L_true| = 1.34e-15, largest |L - L_true| / eps = 2.01e-03
+m = 1000, zeta = 24.02: 2000 draws, largest |L - L_true| = 1.04e-15, largest |L - L_true| / eps = 1.17e-03
+m = 1000, zeta = 109.36: 2000 draws, largest |L - L_true| = 9.67e-16, largest |L - L_true| / eps = 1.23e-03
+m = 1000, zeta = 5020.30: 2000 draws, largest |L - L_true| = 5.90e-15, largest |L - L_true| / eps = 6.45e-04
+m = 1000, zeta = 50000.00: 2000 draws, largest |L - L_true| = 4.71e-14, largest |L - L_true| / eps = 5.29e-04
+m = 50000, zeta = 1.01: 100 draws, largest |L - L_true| = 2.26e-15, largest |L - L_true| / eps = 8.42e-04
+m = 50000, zeta = 109.36: 100 draws, largest |L - L_true| = 1.29e-15, largest |L - L_true| / eps = 4.15e-04
+m = 50000, zeta = 50000.00: 100 draws, largest |L - L_true| = 6.13e-16, largest |L - L_true| / eps = 3.30e-04

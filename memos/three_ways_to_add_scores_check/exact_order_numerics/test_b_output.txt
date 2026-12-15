@@ -1,0 +1,76 @@
+# Test (b) and (c): Rscript test_b.R <m> 100000 <outdir> <K>, then python3 check_b.py and checker_catches_errors.py.
+# Times from /usr/bin/time -l on an Apple M3 Max, R 4.6, one core. 2026-12-14.
+
+## run_m100_all
+n = 100000, m = 100, 100000 draws, all ranks kept per draw: drawing, sorting, and keys at 3 zeta 3.0 s; store 38 MB
+zeta  10801.06 (a/q = 540003/50): sort and settle 0.8 s, tail counts 0.00 s, 2000 observed statistics 0.8 s (0.42 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 4370 holding 80616 draws (largest 97); settle calls 4917, deepest 2, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 8472 (kernel path 0, numeric path 0); queries needing full sets 0; distinct values 100000 of 100000
+zeta  23238.89 (a/q = 2323789/100): sort and settle 0.9 s, tail counts 0.00 s, 2000 observed statistics 0.9 s (0.45 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 4268 holding 90217 draws (largest 111); settle calls 5128, deepest 2, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 9586 (kernel path 0, numeric path 0); queries needing full sets 0; distinct values 100000 of 100000
+zeta  50000.00 (a/q = 49999/1): sort and settle 0.9 s, tail counts 0.00 s, 2000 observed statistics 0.9 s (0.45 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 4198 holding 94955 draws (largest 116); settle calls 5276, deepest 2, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 10194 (kernel path 0, numeric path 0); queries needing full sets 0; distinct values 100000 of 100000
+R peak memory (gc max used): 165 MB
+        8.67 real         8.18 user         0.18 sys
+           472711168  maximum resident set size
+           357057424  peak memory footprint
+
+## run_m1000_all
+n = 100000, m = 1000, 100000 draws, all ranks kept per draw: drawing, sorting, and keys at 3 zeta 16.3 s; store 381 MB
+zeta  10801.06 (a/q = 540003/50): sort and settle 0.9 s, tail counts 0.00 s, 2000 observed statistics 0.7 s (0.34 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 3981 holding 17938 draws (largest 93); settle calls 3994, deepest 2, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 2050 (kernel path 0, numeric path 0); queries needing full sets 0; distinct values 100000 of 100000
+zeta  23238.89 (a/q = 2323789/100): sort and settle 3.4 s, tail counts 0.00 s, 2000 observed statistics 1.8 s (0.90 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 9626 holding 61877 draws (largest 337); settle calls 11252, deepest 3, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 6156 (kernel path 0, numeric path 0); queries needing full sets 0; distinct values 100000 of 100000
+zeta  50000.00 (a/q = 49999/1): sort and settle 6.6 s, tail counts 0.00 s, 2000 observed statistics 2.4 s (1.22 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 7283 holding 87349 draws (largest 608); settle calls 15340, deepest 3, most top ranks shared 4; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 10856 (kernel path 0, numeric path 0); queries needing full sets 0; distinct values 100000 of 100000
+R peak memory (gc max used): 902 MB
+       33.34 real        29.83 user         1.62 sys
+          2122596352  maximum resident set size
+          2285750576  peak memory footprint
+
+## run_m100_K32
+n = 100000, m = 100, 100000 draws, 32 ranks kept per draw: drawing, sorting, and keys at 3 zeta 3.0 s; store 12 MB
+drawing one chunk of 1000 again: 0.03 s; its K largest ranks match the store: TRUE
+zeta  10801.06 (a/q = 540003/50): sort and settle 0.6 s, tail counts 0.00 s, 2000 observed statistics 15.5 s (7.76 ms each); chunks drawn again: 0 for the order, 274 in all
+    pieces after the first sort: 4370 holding 80616 draws (largest 97); settle calls 4917, deepest 2, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 1000 (kernel path 0, numeric path 0); queries needing full sets 1000; distinct values 100000 of 100000
+    same order as with every rank kept: TRUE; same counts: TRUE
+zeta  23238.89 (a/q = 2323789/100): sort and settle 0.9 s, tail counts 0.00 s, 2000 observed statistics 1.4 s (0.68 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 4268 holding 90217 draws (largest 111); settle calls 5128, deepest 2, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 1000 (kernel path 0, numeric path 0); queries needing full sets 1000; distinct values 100000 of 100000
+    same order as with every rank kept: TRUE; same counts: TRUE
+zeta  50000.00 (a/q = 49999/1): sort and settle 1.0 s, tail counts 0.00 s, 2000 observed statistics 1.3 s (0.66 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 4198 holding 94955 draws (largest 116); settle calls 5276, deepest 2, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 1000 (kernel path 0, numeric path 0); queries needing full sets 1000; distinct values 100000 of 100000
+    same order as with every rank kept: TRUE; same counts: TRUE
+R peak memory (gc max used): 187 MB
+       45.03 real        42.69 user         0.57 sys
+           507772928  maximum resident set size
+           514032576  peak memory footprint
+
+## run_m1000_K32
+n = 100000, m = 1000, 100000 draws, 32 ranks kept per draw: drawing, sorting, and keys at 3 zeta 20.2 s; store 12 MB
+drawing one chunk of 1000 again: 0.08 s; its K largest ranks match the store: TRUE
+zeta  10801.06 (a/q = 540003/50): sort and settle 0.4 s, tail counts 0.00 s, 2000 observed statistics 67.5 s (33.76 ms each); chunks drawn again: 0 for the order, 855 in all
+    pieces after the first sort: 3981 holding 17938 draws (largest 93); settle calls 3994, deepest 2, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 1000 (kernel path 0, numeric path 0); queries needing full sets 1000; distinct values 100000 of 100000
+    same order as with every rank kept: TRUE; same counts: TRUE
+zeta  23238.89 (a/q = 2323789/100): sort and settle 1.1 s, tail counts 0.00 s, 2000 observed statistics 1.0 s (0.51 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 9626 holding 61877 draws (largest 337); settle calls 11252, deepest 3, most top ranks shared 3; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 1000 (kernel path 0, numeric path 0); queries needing full sets 1000; distinct values 100000 of 100000
+    same order as with every rank kept: TRUE; same counts: TRUE
+zeta  50000.00 (a/q = 49999/1): sort and settle 1.6 s, tail counts 0.00 s, 2000 observed statistics 1.5 s (0.74 ms each); chunks drawn again: 0 for the order, 0 in all
+    pieces after the first sort: 7283 holding 87349 draws (largest 608); settle calls 15340, deepest 3, most top ranks shared 4; pieces sent to exact comparison 0 (0 draws); exact_cmp calls 1000 (kernel path 0, numeric path 0); queries needing full sets 1000; distinct values 100000 of 100000
+    same order as with every rank kept: TRUE; same counts: TRUE
+R peak memory (gc max used): 235 MB
+      168.00 real       153.70 user         2.20 sys
+           500924416  maximum resident set size
+           534725592  peak memory footprint
+
+## check_b.py (independent decimal check of every neighbouring pair)
+m = 100, zeta = 10801.06 (a/q = 540003/50): 99999 neighbouring pairs, 0 of them tied (identical treated ranks), wrong 0, not settled 0; digits needed: {50: 99999}; 2000 observed statistics: counts wrong 0, not settled 0 (15 s)
+m = 100, zeta = 23238.89 (a/q = 2323789/100): 99999 neighbouring pairs, 0 of them tied (identical treated ranks), wrong 0, not settled 0; digits needed: {50: 99999}; 2000 observed statistics: counts wrong 0, not settled 0 (10 s)
+m = 100, zeta = 50000.00 (a/q = 49999/1): 99999 neighbouring pairs, 0 of them tied (identical treated ranks), wrong 0, not settled 0; digits needed: {50: 99999}; 2000 observed statistics: counts wrong 0, not settled 0 (8 s)
+m = 1000, zeta = 10801.06 (a/q = 540003/50): 99999 neighbouring pairs, 0 of them tied (identical treated ranks), wrong 0, not settled 0; digits needed: {50: 99999}; 2000 observed statistics: counts wrong 0, not settled 0 (129 s)
+m = 1000, zeta = 23238.89 (a/q = 2323789/100): 99999 neighbouring pairs, 0 of them tied (identical treated ranks), wrong 0, not settled 0; digits needed: {50: 99999}; 2000 observed statistics: counts wrong 0, not settled 0 (68 s)
+m = 1000, zeta = 50000.00 (a/q = 49999/1): 99999 neighbouring pairs, 0 of them tied (identical treated ranks), wrong 0, not settled 0; digits needed: {50: 99999}; 2000 observed statistics: counts wrong 0, not settled 0 (36 s)
+
+## checker_catches_errors.py (the same check applied to two methods known to fail)
+m = 100, zeta = 50000.00, 60 digits of the largest score: 3342 distinct values of 100000; neighbouring pairs reported as wrong ties 96658, wrong order 0
+m = 100, zeta = 50000.00, ordinary doubles: 6873 distinct values of 100000; neighbouring pairs reported as wrong ties 93127, wrong order 0
+m = 1000, zeta = 23238.89, 60 digits of the largest score: 98676 distinct values of 100000; neighbouring pairs reported as wrong ties 1324, wrong order 0
+m = 1000, zeta = 23238.89, ordinary doubles: 68616 distinct values of 100000; neighbouring pairs reported as wrong ties 31384, wrong order 1

@@ -1,0 +1,18 @@
+
+m 100 degree 200.5 observed equal to draw 1500: CMRSS 1339 reference 1339, sample.int() calls to redraw 1000, state same
+m 100 degree 200.5 observed next to draw 1501: CMRSS 411 reference 411, sample.int() calls to redraw 1000, state same
+m 100 degree 15.501 observed equal to draw 1500: CMRSS 273 reference 273, sample.int() calls to redraw 1000, state same
+m 100 degree 15.501 observed next to draw 1501: CMRSS 361 reference 361, sample.int() calls to redraw 1000, state same
+m 100 degree 1.5 observed equal to draw 1500: CMRSS 690 reference 690, sample.int() calls to redraw 1000, state same
+m 100 degree 1.5 observed next to draw 1501: CMRSS 342 reference 342, sample.int() calls to redraw 0, state same
+m 100 degree 1.01 observed equal to draw 1500: CMRSS 1060 reference 1060, sample.int() calls to redraw 1000, state same
+m 100 degree 1.01 observed next to draw 1501: CMRSS 601 reference 601, sample.int() calls to redraw 0, state same
+m 300 degree 200.5 observed equal to draw 1500: CMRSS 1462 reference 1462, sample.int() calls to redraw 1000, state same
+m 300 degree 200.5 observed next to draw 1501: CMRSS 716 reference 716, sample.int() calls to redraw 1000, state same
+m 300 degree 15.501 observed equal to draw 1500: CMRSS 288 reference 288, sample.int() calls to redraw 1000, state same
+m 300 degree 15.501 observed next to draw 1501: CMRSS 320 reference 320, sample.int() calls to redraw 1000, state same
+m 300 degree 1.5 observed equal to draw 1500: CMRSS 769 reference 769, sample.int() calls to redraw 1000, state same
+m 300 degree 1.5 observed next to draw 1501: CMRSS 303 reference 303, sample.int() calls to redraw 1000, state same
+m 300 degree 1.01 observed equal to draw 1500: CMRSS 826 reference 826, sample.int() calls to redraw 1000, state same
+m 300 degree 1.01 observed next to draw 1501: CMRSS 556 reference 556, sample.int() calls to redraw 1000, state same
+cases that differ: 0 

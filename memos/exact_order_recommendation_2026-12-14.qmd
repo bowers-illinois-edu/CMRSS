@@ -1,0 +1,65 @@
+---
+title: "Ordering test statistics without rounding error when few units are treated"
+author: "Claude, for Jake"
+date: "2026-12-14"
+format:
+  pdf:
+    documentclass: article
+    fontsize: 10pt
+    geometry: margin=0.9in
+---
+
+## Why this memo
+
+You decided that CMRSS computes each transformed rank as a whole number. At $n = 100{,}000$ and the largest values of $\zeta$, keeping 60 digits of
+the largest transformed rank did not order the test statistics when 1,000
+or 100 units were treated. Two agents, working independently as a
+numerical analyst and as a mathematical statistician, reached the same
+method for that case. I recommend it. I need you to decide whether I write the tests for it.
+
+## No fixed number of digits works
+
+The statistician computed the digits needed so that, in 100,000 drawn
+assignments with $n = 100{,}000$ and $\zeta = 50{,}000$, we expect fewer than
+0.01 pairs of test statistics that we cannot order: 2,930 digits with 100
+treated units, 297 with 1,000, and 33 with 10,000. 
+
+## The method both agents found
+
+Two drawn assignments differ only in the units that are treated in one and
+not in the other. We compare their test statistics on those units alone,
+starting from the highest rank. For most pairs we can settle the comparison
+at once with a bound on the units still to come. For the rest we compute the
+difference with whole-number arithmetic, as in the memo you read. When two test statistics might be equal on paper, we decide it with
+Besicovitch's Corollary 1, as in that memo.
+
+CMRSS would first sort the drawn statistics by an approximate value.  CMRSS would then check each pair of adjacent statistics in the
+sorted list with the comparison above. If every adjacent pair is in order,
+the whole list is in order, so every p-value is the one on paper. Each
+observed statistic is placed in the sorted list in the same way.
+
+## Tests
+
+- With $n = 60$ and $m = 2$, both prototypes returned all 14,160 p-values
+  that I had computed with 120 digits.
+- With $n = 100{,}000$, 100 or 1,000 treated units, the three largest values
+  of $\zeta$, and 100,000 draws, separate code in Python's decimal arithmetic
+  confirmed all 599,994 adjacent pairs. With R's ordinary numbers, which keep about 16 digits, 31,384 adjacent pairs came out tied that are not tied on paper. One pair
+came out in the wrong order.
+
+## Time and memory
+
+With 1,000 treated units, drawing the assignments and computing the
+approximate values took 16 seconds for three values of $\zeta$. Sorting and checking took 1 to 7 seconds per
+value of $\zeta$. With 50,000 treated units, the drawing took 8 milliseconds per
+assignment for three values of $\zeta$, about 80 seconds for the 10,000
+draws that `cmrss()` uses by default. 
+
+Nobody has tested $n = 10^6$, or 50,000 treated units with 100,000 draws.
+The agents' reports and scripts are in
+`memos/three_ways_to_add_scores_check/`.
+
+## The decision
+
+Should I write the tests for this method, for you to review before any
+package code?

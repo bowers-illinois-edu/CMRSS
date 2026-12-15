@@ -1,0 +1,59 @@
+
+test-cmrss-default-degrees.R: 24 tests, 22 fail, 0 skipped
+  1,000 units get the ten values of zeta that slide 18 prints, rounded to two decimals
+    Error in `eval(code, test_env)`: object 'default_degrees' not found
+  the set runs from 1.01 to n / 2 in two-decimal values of zeta from one ratio of at most 2.24 before rounding, with no value to spare
+    Error: object 'default_degrees' not found
+  at 290 and 1,452 units the ratio before rounding is at most 2.24, and the rounded values of zeta keep every correlation at or above 0.98
+    Error: object 'default_degrees' not found
+  every value of zeta between the lowest and the highest has correlation at least 0.98 with a value of zeta in the set
+    Error in `seq(log(2 * degrees[1] - 1), log(2 * degrees[length(degrees)] - 1), length.out = 300)`: object 'default_degrees' not found
+  many units at the lowest outcome raise the lowest value of zeta
+    Error in `eval_bare(expr, quo_get_env(quo))`: object 'default_degrees' not found
+  two units get the single value zeta = 2, as a matched pair does
+    Error in `eval_bare(expr, quo_get_env(quo))`: object 'default_degrees' not found
+  when the lowest value of zeta from slide 7 reaches the highest, the set is the highest value of zeta alone
+    Error in `eval_bare(expr, quo_get_env(quo))`: object 'default_degrees' not found
+  cmrss() uses n / 2 alone when 9 of 10 outcomes are the lowest, and warns when every outcome is the same
+    Expected `fit$s` to be identical to 5.
+  strata of 10, 50, and 100 units get the sets of slide 19
+    Error in `eval(code, test_env)`: object 'default_degrees_strata' not found
+  cmrss() uses the default values of zeta in a completely randomized experiment
+    Error in `eval(code, test_env)`: object 'default_degrees' not found
+  cmrss() raises the lowest value of zeta when most outcomes are at the lowest value
+    Error in `eval_bare(expr, quo_get_env(quo))`: object 'default_degrees' not found
+  cmrss() uses each stratum's own default values of zeta in a stratified experiment
+    Error in `eval(code, test_env)`: object 'default_degrees_strata' not found
+  cmrss() takes the share of units at the lowest outcome within each stratum
+    Error in `eval_bare(expr, quo_get_env(quo))`: object 'default_degrees_strata' not found
+  the default values of zeta depend on the number of units and not on alpha or on the number treated
+    Expected `fit_05$s` to be identical to `fit_01$s`.
+  a stratum where most units share the lowest outcome starts its own set higher
+    Error in `eval(code, test_env)`: object 'default_degrees_strata' not found
+  every stratum gets as many values of zeta as the stratum that needs the most, which is not always the largest stratum
+    Error in `eval(code, test_env)`: object 'default_degrees_strata' not found
+  a stratum whose set is its highest value of zeta alone repeats it as many times as the other strata have values of zeta
+    Error in `eval(code, test_env)`: object 'default_degrees_strata' not found
+  with every assignment listed and no effects, the default combined test rejects at level t at most a share t of the time
+    Error in `eval(code, test_env)`: object 'default_degrees' not found
+  b counts the units at the lowest outcome only when at least two share it
+    Error in `eval_bare(expr, quo_get_env(quo))`: object 'default_degrees_strata' not found
+  with matched pairs cmrss() uses zeta = 2 alone and print() says why
+    Expected `unique(unlist(fit$s))` to be identical to 2.
+  pairs mixed with larger strata keep the full set of values of zeta
+    Error in `eval_bare(expr, quo_get_env(quo))`: object 'default_degrees_strata' not found
+  print() reports the values of zeta so that a person can read them
+    Expected `out` to match string "6 values of zeta from 1.01 to 15".
+test-cmrss.R: 21 tests, 6 fail, 0 skipped
+  CRE bounds equal com_conf_quant_larger_cre with the same seed
+    Error in `degrees_cre()`: object 'default_degrees' not found
+  CRE test: quantile 0.9 of the treated becomes k = n - m + floor(0.9 m)
+    Error in `degrees_cre()`: object 'default_degrees' not found
+  a minus sign on the outcome tests effects on -y
+    Error in `degrees_cre()`: object 'default_degrees' not found
+  SRE bounds equal com_block_conf_quant_larger with the default polynomial scores
+    Error in `methods_sre()`: object 'default_degrees_strata' not found
+  SRE test: quantile 0.9 of the treated becomes k = floor(0.9 m)
+    Error in `methods_sre()`: object 'default_degrees_strata' not found
+  quantile = 1 tests the largest effect: with -y, the null that no one was harmed
+    Error in `degrees_cre()`: object 'default_degrees' not found

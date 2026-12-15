@@ -1,0 +1,27 @@
+== pval 10801.06
+
+pval_cre degree 10801.06: p = 0.0384, 1.9 seconds
+        4.54 real         3.84 user         0.27 sys
+           654852096  maximum resident set size
+== pval 23238.89
+
+pval_cre degree 23238.89: p = 0.0447, 1.7 seconds
+        4.24 real         3.60 user         0.24 sys
+           643039232  maximum resident set size
+== pval 50000
+
+pval_cre degree 50000: p = 0.0444, 1.9 seconds
+        4.45 real         3.75 user         0.26 sys
+           699629568  maximum resident set size
+== comb
+
+comb_p_val_cre three degrees: p = 0.0428, 4.9 seconds
+        7.50 real         6.77 user         0.30 sys
+           692764672  maximum resident set size
+== ci
+
+com_conf_quant_larger_cre n = 2000, m = 1000, three degrees: 23.1 seconds
+finite limits: 995  largest limit: 2.87 
+       26.34 real        25.41 user         0.43 sys
+           640598016  maximum resident set size
+finished

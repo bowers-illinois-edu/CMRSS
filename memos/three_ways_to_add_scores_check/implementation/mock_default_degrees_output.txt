@@ -1,0 +1,4 @@
+
+Error in assign("default_degrees", default_degrees, envir = ns) : 
+  cannot add bindings to a locked environment
+Execution halted

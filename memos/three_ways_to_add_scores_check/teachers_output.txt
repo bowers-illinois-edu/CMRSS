@@ -1,0 +1,14 @@
+
+
+
+
+
+        degree scores_rounded_to_0 within_1e9 within_small_tolerance whole_not_in_that_order stored_not_in_that_order
+[1,]   1.01000                   0       6699                      0                       0                        0
+[2,]   1.60731                   0        188                      0                       0                        0
+[3,]   2.90418                   0         68                      0                       0                        0
+[4,]   5.71993                   0         53                      0                       0                        0
+[5,]  11.83348                   7         29                      0                       0                        0
+[6,]  25.10716                  50         25                      0                       0                        0
+[7,]  53.92687                 116         14                      0                       0                        0
+[8,] 116.50000                 170         33                      0                       0                        0

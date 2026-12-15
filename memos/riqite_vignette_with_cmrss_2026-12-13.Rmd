@@ -1,0 +1,509 @@
+---
+title: "RIQITE's vignette, rerun with CMRSS's combined test"
+author: "Claude, for Jake Bowers"
+date: "2026-12-13"
+output:
+  html_document:
+    toc: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE, comment = "#>")
+# The memo is in memos/, and the package is one folder up. load_all() uses
+# the code in this repository, which is CMRSS 0.2.24.
+suppressMessages(devtools::load_all("..", quiet = TRUE))
+# RIQITE and CMRSS both export assign_CRE(), null_dist(), rank_score(), and
+# min_stat(). With both attached, a call would go to whichever package was
+# attached last. So RIQITE is not attached: its functions are called as
+# RIQITE::name(), and a bare name is CMRSS's function.
+```
+
+# What this memo is for
+
+Jake asked on 2026-12-13 for a copy of RIQITE's vignette in which CMRSS's
+combined test does the analyses, with the degrees that the deck sent to
+Xinran Li on 2026-12-11 recommends. The purpose is to check CMRSS's code and
+the rule for the degrees on data that someone else chose. This memo is not
+part of the package and is not built with it. It ends with one decision for
+Jake: whether `cmrss()` should take the deck's rule as its default.
+
+The two data sets, the questions, and some of the code are from the vignette
+"Data analysis and power analysis using RIQITE", by Xinran Li and Luke
+Miratrix, in the RIQITE package (`vignettes/RIQITE-illustration.Rmd`). That
+vignette reproduces analyses of Caughey, Dafoe, Li, and Miratrix. We ran
+RIQITE `r packageVersion("RIQITE")` from `jwbowers/RIQITE`, which adds its
+scores as whole numbers, and CMRSS `r packageVersion("CMRSS")`.
+
+RIQITE's vignette has three parts that we follow here: a test of the
+monotonicity of an instrument, an analysis of a teacher training experiment,
+and, between them, a simulation that chooses the Stephenson parameter s for
+the teacher analysis. The combined test exists so that a researcher does not
+have to make that choice. So where RIQITE's vignette runs the simulation, we
+apply the rule for the degrees.
+
+# The rule for the degrees
+
+CMRSS's polynomial test of degree $\zeta$ adds the scores
+$(\text{rank}/(n+1))^{\zeta-1}$ of the treated units. The combined test uses
+several degrees at once. The deck that Jake sent to Xinran on 2026-12-11 is
+`Memos/xinran_degrees_2026-12/deck/slides_q.pdf` in the paper's repository,
+and its notes are `talk_outline_q.md` in the same folder. Slides 4, 13, 18,
+and 24 recommend a set of degrees for an experiment without strata in four
+steps.
+
+1. The lowest degree is 1.01, unless more than 38 percent of the units share
+   the lowest outcome. In that case slide 7 recommends a higher lowest
+   degree, because the simulations behind it found more power there.
+2. The highest degree is half the number of units, $n/2$.
+3. Every two consecutive degrees $\zeta_a < \zeta_b$ have the same ratio
+   $R = (2\zeta_b - 1)/(2\zeta_a - 1)$. A researcher fixes the largest ratio
+   allowed by a power analysis or by a correlation $\rho_{\min}$. When no
+   unit has an effect, the test at any degree between the lowest and the
+   highest must have correlation at least $\rho_{\min}$ with the test at
+   the nearest degree of the set. With
+   $\rho_{\min} = 0.98$ the largest ratio is
+   $((1 + \sqrt{1 - 0.98^2})/0.98)^4 = 2.24$. We use 0.98, the value in the
+   deck's example.
+4. The number of degrees follows: it is the smallest number for which the
+   ratio is at most the largest ratio allowed.
+
+The function below does those four steps.
+
+```{r rule}
+deck_degrees <- function(n, rho_min = 0.98, lowest = 1.01) {
+  highest <- n / 2
+  largest_ratio <- ((1 + sqrt(1 - rho_min^2)) / rho_min)^4
+  # The number of equal steps from the lowest to the highest degree, on the
+  # scale log(2 * degree - 1), when no step may be longer than
+  # log(largest_ratio). When the division comes out as a whole number such
+  # as 9, rounding can make it 9.0000000001, and ceiling() would return 10.
+  # Subtracting 1e-9 first prevents that.
+  steps <- ceiling(log((2 * highest - 1) / (2 * lowest - 1)) / log(largest_ratio) - 1e-9)
+  x <- seq(log(2 * lowest - 1), log(2 * highest - 1), length.out = steps + 1)
+  (exp(x) + 1) / 2
+}
+
+# A specification of the polynomial score of one degree, as CMRSS takes it.
+polynomial <- function(degree) {
+  list(name = "Polynomial", r = degree, std = TRUE, scale = FALSE)
+}
+```
+
+Slide 18 of the deck prints the set for 1,000 units: 1.01, 1.60, 2.86, 5.56,
+11.4, 23.9, 50.8, 109, 233, and 500. The function returns that set.
+
+```{r rule-check}
+signif(deck_degrees(1000), 3)
+stopifnot(all(signif(deck_degrees(1000), 3) ==
+                c(1.01, 1.60, 2.86, 5.56, 11.4, 23.9, 50.8, 109, 233, 500)))
+```
+
+## Two facts about these degrees and CMRSS's code
+
+The degrees are not whole numbers. CMRSS 0.2.24 adds scores as whole numbers
+only when the degree is a whole number. The score of a rank is
+$\text{rank}^{\zeta-1}$ divided by $(n+1)^{\zeta-1}$, which all ranks share,
+and $\text{rank}^{\zeta-1}$ is a whole number only when $\zeta - 1$ is. With
+$\zeta = 1.01$, for example, $60^{0.01} = 1.0418$. So every
+analysis below adds scores as R's ordinary rounded numbers and treats two
+test statistics within 1e-9 of each other as equal. It does not use the
+whole-number code that went into 0.2.24. The section "How close the
+statistics come" at the end checks whether that tolerance could have joined
+statistics that differ.
+
+The deck's set is also not what `cmrss()` uses when the user gives no degrees.
+For the 233 teachers below, `cmrss()` would use three degrees:
+
+```{r cmrss-default}
+CMRSS:::default_score_parameters(n = 233, m = 164)
+```
+
+That default dates from 2026-10-05, before the deck. The teacher analysis
+below runs both sets.
+
+# The teacher training experiment
+
+Heller and coauthors assigned 233 teachers at random to a course on electric
+circuits or to no course, and measured each teacher's gain in a test score.
+RIQITE's vignette treats the experiment as completely randomized, and so do
+we. The data come with CMRSS.
+
+```{r teachers-data}
+data(electric_teachers)
+Z <- electric_teachers$TxAny
+Y <- electric_teachers$gain
+n <- length(Z)
+m <- sum(Z)
+c(units = n, treated = m)
+```
+
+The rule gives eight degrees for 233 units, from 1.01 to 233/2 = 116.5.
+
+```{r teachers-degrees}
+teacher_degrees <- deck_degrees(n)
+signif(teacher_degrees, 4)
+teacher_methods <- lapply(teacher_degrees, polynomial)
+```
+
+RIQITE's vignette draws $10^6$ assignments inside each call. We draw $10^4$
+once and give the same ones to every function, so that differences between
+methods are not differences between draws.
+
+```{r teachers-assignments}
+set.seed(20261213)
+nperm <- 10^4
+Z.perm <- assign_CRE(n, m, nperm)
+```
+
+## Did any teacher gain?
+
+The hypothesis is that no teacher's effect is above 0. RIQITE's vignette
+tests it with the Stephenson statistic at s = 6, which its simulation chose.
+We add s = 2, which is the Wilcoxon statistic, and the combined test.
+
+```{r teachers-pvalue}
+p_teachers <- c(
+  "RIQITE, s = 6" = RIQITE::pval_quantile(
+    Z = Z, Y = Y, k = n, c = 0, alternative = "greater",
+    method.list = list(name = "Stephenson", s = 6), Z.perm = Z.perm),
+  "RIQITE, s = 2" = RIQITE::pval_quantile(
+    Z = Z, Y = Y, k = n, c = 0, alternative = "greater",
+    method.list = list(name = "Stephenson", s = 2), Z.perm = Z.perm),
+  "CMRSS, eight degrees" = suppressWarnings(comb_p_val_cre(
+    Z, Y, k = n, c = 0, methods.list = teacher_methods,
+    Z.perm = Z.perm, nperm = nperm))
+)
+p_teachers
+```
+
+All three p-values are 0 of `r format(nperm, big.mark = ",")` assignments.
+`suppressWarnings()` hides CMRSS's warning that 29 of the 233 teachers share
+the gain 10. CMRSS ranks tied teachers by their order in the data.
+
+## How many treated teachers gained?
+
+For each k, a lower confidence limit for the k-th smallest effect says how
+large that effect at least is. The limits for all k hold together with 90
+percent confidence. If the limit for the k-th smallest effect is above 0,
+then that effect and every larger one is positive. So the number of limits
+above 0 is a lower confidence limit for the number of teachers who gained.
+Both packages give limits for the effects of the 164 treated teachers.
+
+```{r teachers-limits}
+limits_riqite <- function(s) {
+  ci <- RIQITE::ci_quantile(Z = Z, Y = Y, alternative = "greater",
+                            method.list = list(name = "Stephenson", s = s),
+                            Z.perm = Z.perm, alpha = 0.10)
+  # ci_quantile() returns a limit for every k from 1 to n. The last m are
+  # the ones CMRSS returns with set = "treat".
+  ci$lower[(n - m + 1):n]
+}
+limits_cmrss <- function(methods.list) {
+  suppressWarnings(com_conf_quant_larger_cre(
+    Z, Y, methods.list, nperm = nperm, set = "treat", Z.perm = Z.perm,
+    alpha = 0.10))
+}
+limits <- list(
+  "RIQITE, s = 6" = limits_riqite(6),
+  "RIQITE, s = 2" = limits_riqite(2),
+  "CMRSS, eight degrees of the deck" = limits_cmrss(teacher_methods),
+  "CMRSS, cmrss()'s degrees 2, 12, 72" = limits_cmrss(lapply(c(2, 12, 72), polynomial))
+)
+gained <- data.frame(
+  method = names(limits),
+  treated_teachers_with_limit_above_0 = vapply(limits, function(L) { sum(L > 0) }, numeric(1)),
+  limit_for_the_largest_effect = vapply(limits, function(L) { L[m] }, numeric(1)),
+  row.names = NULL
+)
+knitr::kable(gained)
+```
+
+```{r teachers-counts, include = FALSE}
+count_of <- function(pattern) {
+  gained$treated_teachers_with_limit_above_0[grep(pattern, gained$method, fixed = TRUE)]
+}
+```
+
+With 90 percent confidence, at least `r count_of("s = 6")` of the 164 treated
+teachers gained according to RIQITE at s = 6, the value that RIQITE's
+simulation chose, and at least `r count_of("s = 2")` according to RIQITE at
+s = 2. The combined test with the deck's eight degrees gives
+`r count_of("eight degrees")`, with no simulation and no choice of s. That is
+`r count_of("s = 6") - count_of("eight degrees")` fewer than at s = 6 and
+`r count_of("eight degrees") - count_of("s = 2")` more than at s = 2. With the
+three degrees that `cmrss()` would use it gives `r count_of("2, 12, 72")`.
+
+The plot has the limit on the horizontal axis and k on the vertical axis,
+as in RIQITE's `plot_quantile_CIs()` and in the figures of the paper.
+
+```{r teachers-plot, fig.width = 7, fig.height = 5}
+plot(NULL, xlim = c(-20, 20), ylim = c(1, m),
+     xlab = "90 percent lower confidence limit for the gain",
+     ylab = "k-th smallest effect among the 164 treated teachers")
+abline(v = 0, col = "grey")
+line_types <- c(2, 3, 1, 4)
+for (i in seq_along(limits)) {
+  shown <- is.finite(limits[[i]])
+  lines(limits[[i]][shown], which(shown), lty = line_types[i], lwd = if (i == 3) { 2 } else { 1 })
+}
+legend("topleft", legend = names(limits), lty = line_types, lwd = c(1, 1, 2, 1), bty = "n")
+```
+
+## Each degree of the set on its own
+
+The combined test is meant to do nearly as well as the best of the degrees it
+combines, whichever that is. The table has the same count for a test at each
+of the eight degrees alone.
+
+```{r teachers-single}
+single <- vapply(teacher_methods, function(method.list) {
+  sum(limits_cmrss(list(method.list)) > 0)
+}, numeric(1))
+knitr::kable(data.frame(degree = signif(teacher_degrees, 4),
+                        treated_teachers_with_limit_above_0 = single))
+```
+
+The counts run from `r min(single)` to `r max(single)`. The largest is at
+degree `r signif(teacher_degrees[which.max(single)], 3)`. The combined test's
+`r count_of("eight degrees")` is `r max(single) - count_of("eight degrees")`
+below the largest and `r count_of("eight degrees") - min(single)` above the
+smallest. So the count from one degree depends on which degree it is: the
+largest count is `r round(max(single) / min(single), 1)` times the smallest.
+
+## Could all the effects be the same?
+
+RIQITE's vignette ends the teacher analysis with a lower limit for the range
+of the effects: a 95 percent lower limit for the largest effect minus a 95
+percent upper limit for the smallest. If that difference is positive, the
+effects are not all the same. An upper limit for the smallest effect is
+minus the lower limit for the largest effect of the outcome $-Y$, because
+changing the sign of the outcome changes the sign of every effect.
+
+```{r teachers-range}
+# The limit for the largest effect alone. com_conf_quant_larger_cre() has no
+# argument for one k, so this calls the internal function that it calls.
+limit_largest <- function(Z, Y, methods.list, Z.perm, alpha) {
+  suppressWarnings(CMRSS:::com_conf_quant_larger_trt(
+    Z, Y, methods.list, nperm = ncol(Z.perm), k.vec = length(Z),
+    Z.perm = Z.perm, alpha = alpha, tol = 0.001))
+}
+range_cmrss <- function(Z, Y, methods.list, Z.perm) {
+  largest_lower <- limit_largest(Z, Y, methods.list, Z.perm, alpha = 0.05)
+  smallest_upper <- -limit_largest(Z, -Y, methods.list, Z.perm, alpha = 0.05)
+  c(largest_lower = largest_lower, smallest_upper = smallest_upper,
+    range_lower = max(0, largest_lower - smallest_upper))
+}
+range_riqite <- function(Z, Y, s, Z.perm) {
+  n <- length(Z)
+  method.list <- list(name = "Stephenson", s = s)
+  largest_lower <- RIQITE::ci_quantile(Z = Z, Y = Y, k.vec = n, alternative = "greater",
+                                       method.list = method.list, Z.perm = Z.perm,
+                                       alpha = 0.05)$lower
+  smallest_upper <- RIQITE::ci_quantile(Z = Z, Y = Y, k.vec = 1, alternative = "less",
+                                        method.list = method.list, Z.perm = Z.perm,
+                                        alpha = 0.05)$upper
+  c(largest_lower = largest_lower, smallest_upper = smallest_upper,
+    range_lower = max(0, largest_lower - smallest_upper))
+}
+teacher_range <- rbind(
+  "RIQITE, s = 6" = range_riqite(Z, Y, 6, Z.perm),
+  "CMRSS, eight degrees" = range_cmrss(Z, Y, teacher_methods, Z.perm)
+)
+knitr::kable(teacher_range)
+```
+
+In both rows the lower limit for the largest effect,
+`r teacher_range[2, "largest_lower"]`, is below the upper limit for the
+smallest, `r teacher_range[2, "smallest_upper"]`, so the lower limit for the
+range is 0. RIQITE's vignette reaches the same conclusion: these data do not
+rule out that every teacher had the same effect.
+
+# The monotonicity of an instrument
+
+RIQITE's first example uses `birth_school_age`, 104,000 records built to
+match published tables of Black and coauthors: children born in December or
+in January, and the age at which each started school. Being born in December
+is the instrument. Monotonicity says that a December birthday makes no child
+start school later, so the hypothesis is that no effect of a December
+birthday on entry age is above 0.
+
+```{r births-data}
+data(birth_school_age, package = "RIQITE")
+births <- birth_school_age
+Zb <- as.numeric(births$BirthMonth == "Dec")
+Yb <- births$EntryAge
+nb <- length(Zb)
+mb <- sum(Zb)
+table(birth_month = births$BirthMonth, entry_age = round(births$EntryAge, 3))
+```
+
+The entry age takes four values in 104,000 records. CMRSS's `POINT.md` says
+that the package does not claim to be useful for heavily tied outcomes,
+because it ranks tied units by the order of the rows. So after the analysis
+we repeat it with the rows in other orders.
+
+The lowest entry age is shared by 5 percent of the records, below the 38
+percent of step 1, so the set starts at 1.01. It has 16 degrees and ends at
+52,000.
+
+```{r births-degrees}
+birth_degrees <- deck_degrees(nb)
+signif(birth_degrees, 3)
+birth_methods <- lapply(birth_degrees, polynomial)
+```
+
+As in RIQITE's vignette, we draw 1,000 assignments, and here too every
+function gets the same ones.
+
+```{r births-assignments}
+set.seed(1)
+Zb.perm <- assign_CRE(nb, mb, 1000)
+```
+
+## The test and the limit for the largest effect
+
+```{r births-test}
+births_cmrss <- function(rows) {
+  message_seen <- NULL
+  p <- withCallingHandlers(
+    comb_p_val_cre(Zb[rows], Yb[rows], k = nb, c = 0, methods.list = birth_methods,
+                   Z.perm = Zb.perm, nperm = 1000),
+    warning = function(w) {
+      message_seen <<- conditionMessage(w)
+      invokeRestart("muffleWarning")
+    })
+  list(p = p,
+       limit = limit_largest(Zb[rows], Yb[rows], birth_methods, Zb.perm, alpha = 0.10),
+       warning = message_seen)
+}
+as_given <- births_cmrss(seq_len(nb))
+cat(strwrap(as_given$warning, width = 76), sep = "\n")
+
+births_riqite <- function(s) {
+  method.list <- list(name = "Stephenson", s = s)
+  c(p = RIQITE::pval_quantile(Z = Zb, Y = Yb, k = nb, c = 0, alternative = "greater",
+                              method.list = method.list, Z.perm = Zb.perm),
+    limit = RIQITE::ci_quantile(Z = Zb, Y = Yb, k.vec = nb, alternative = "greater",
+                                method.list = method.list, Z.perm = Zb.perm,
+                                alpha = 0.10)$lower)
+}
+knitr::kable(rbind(
+  "RIQITE, s = 2 (Wilcoxon)" = births_riqite(2),
+  "RIQITE, s = 10" = births_riqite(10),
+  "CMRSS, 16 degrees" = c(p = as_given$p, limit = as_given$limit)
+))
+```
+
+The column `limit` is the 90 percent lower confidence limit for the largest
+effect, in years. The Wilcoxon statistic does not reject the hypothesis that
+no effect is above 0, and the Stephenson statistic at s = 10 does. RIQITE's
+vignette reports the same contrast. The combined test gives the p-value and
+the limit of s = 10. That limit, `r as_given$limit` years, is about one
+month. It says, with 90 percent confidence, that the largest effect of a
+December birthday on entry age is at least a month. Monotonicity says that
+no effect is above 0.
+
+## The same analysis with the rows in other orders
+
+```{r births-rows}
+orders <- list("rows as given" = seq_len(nb), "rows reversed" = rev(seq_len(nb)))
+for (i in 1:3) {
+  set.seed(100 + i)
+  orders[[paste("rows shuffled,", i)]] <- sample(nb)
+}
+by_order <- t(vapply(orders, function(rows) {
+  result <- births_cmrss(rows)
+  c(p = result$p, limit = result$limit)
+}, numeric(2)))
+knitr::kable(by_order)
+```
+
+Across the five orders the number of distinct p-values is
+`r length(unique(by_order[, "p"]))` and the number of distinct limits is
+`r length(unique(by_order[, "limit"]))`. So for this
+hypothesis the order of the rows did not change the answer, although 45
+percent of the records share one entry age. That is one hypothesis in one
+data set. It does not show that the order of the rows never matters with
+these data.
+
+## The range of the effects
+
+```{r births-range}
+birth_range <- rbind(
+  "RIQITE, s = 10" = range_riqite(Zb, Yb, 10, Zb.perm),
+  "CMRSS, 16 degrees" = range_cmrss(Zb, Yb, birth_methods, Zb.perm)
+)
+knitr::kable(birth_range)
+```
+
+Both give a lower limit of `r birth_range[2, "range_lower"]` years for the
+range of the effects. RIQITE's vignette reports that the range is at least a
+year.
+
+# How close the statistics come
+
+Every degree above is added in ordinary rounded numbers. The tolerance is
+1e-9 times the observed statistic, and CMRSS counts a null statistic as at
+least as large as the observed statistic when it falls short of it by less
+than the tolerance. One addition of two ordinary
+numbers can be off by about 1e-16 of the sum. So rounding can move a sum of
+the 164 treated teachers' scores by about 2e-14 of its size, and a sum of
+the 52,000 scores of the December births by about 5e-12. The function below
+counts, for each degree, the null statistics that are below the observed
+one by more than a thousandth of the tolerance, which is 1e-12 of the
+statistic, and still inside the tolerance. RIQITE's branch uses the same
+cutoff for its warning. For the teachers such a
+statistic would differ from the observed one by more than rounding
+explains, and CMRSS would have counted it wrongly. For the births it could
+also be rounding. The hypothesis is that no effect is above 0.
+
+```{r tolerance}
+doubtful <- function(Z, Y, degrees, Z.perm) {
+  vapply(degrees, function(degree) {
+    score <- rank_score(length(Z), polynomial(degree))
+    null <- null_dist(length(Z), sum(Z), score = score, Z.perm = Z.perm)
+    observed <- suppressWarnings(min_stat(Z, Y, k = length(Z), c = 0, score = score))
+    tolerance <- 1e-9 * max(1, abs(observed))
+    gap <- observed - null
+    sum(gap > tolerance / 1000 & gap <= tolerance)
+  }, numeric(1))
+}
+rbind(degree = signif(teacher_degrees, 3),
+      doubtful = doubtful(Z, Y, teacher_degrees, Z.perm))
+rbind(degree = signif(birth_degrees, 3),
+      doubtful = doubtful(Zb, Yb, birth_degrees, Zb.perm))
+```
+
+The count is 0 at every degree in both data sets. This check covers one
+hypothesis for each data set, and the observed statistic only. It does not
+cover the comparisons among the null statistics that the combined test also
+makes, or the other values of k and c that the limits use.
+
+# What these analyses showed
+
+- The rule, written as a function of the number of units, returns the set
+  that the deck prints for 1,000 units. It gives 8 degrees for the 233
+  teachers and 16 for the 104,000 birth records.
+- On the teacher data the combined test with the deck's degrees gave at
+  least `r count_of("eight degrees")` treated teachers with positive effects,
+  with 90 percent confidence. The eight degrees one at a time gave between
+  `r min(single)` and `r max(single)`, and RIQITE at the s that its
+  simulation chose gave `r count_of("s = 6")`.
+- The deck's degrees and the degrees that `cmrss()` uses by default are
+  different sets, and on the teacher data they give different counts,
+  `r count_of("eight degrees")` and `r count_of("2, 12, 72")`.
+- On the birth data the combined test gave the p-value, the limit, and the
+  range that RIQITE gives at s = 10, where the Wilcoxon statistic does not
+  reject. Five orders of the rows gave one answer.
+- None of this ran the whole-number code of CMRSS 0.2.24, because none of
+  the deck's degrees is a whole number.
+
+We did not rerun RIQITE's simulation that chooses s, and we did not compare
+power. One data set with 233 units and one with four distinct outcomes do
+not test the rule in general.
+
+# The decision this memo needs
+
+`cmrss()` still uses the three degrees of 2026-10-05 when the user gives
+none. Should `cmrss()` take the deck's rule as its default now, or only
+after Xinran has answered the deck?

@@ -1,0 +1,17 @@
+zeta 50000, m = 100 (a/q = 49999/1): 32 s, repairs 0, neighbours settled by: bits 40 98908, rule 1091
+   k =  99901: t from ranks 1..1001 (top 1001); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+   k =  99950: t from ranks 1..1050 (top 1050); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+   k = 100000: t from ranks 902..1100 (top 1100); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+zeta 50000, m = 1000 (a/q = 49999/1): 62 s, repairs 0, neighbours settled by: bits 40 99888, rule 111
+   k =  99001: t from ranks 1..1001 (top 1001); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+   k =  99500: t from ranks 1..1500 (top 1500); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+   k = 100000: t from ranks 2..2000 (top 2000); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+zeta 23238.89, m = 100 (a/q = 2323789/100): 62 s, repairs 0, neighbours settled by: bits 40 98913, rule 1086
+   k =  99901: t from ranks 1..1001 (top 1001); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+   k =  99950: t from ranks 1..1050 (top 1050); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+   k = 100000: t from ranks 902..1100 (top 1100); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+zeta 23238.89, m = 1000 (a/q = 2323789/100): 131 s, repairs 0, neighbours settled by: bits 40 99894, rule 105
+   k =  99001: t from ranks 1..1001 (top 1001); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+   k =  99500: t from ranks 1..1500 (top 1500); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+   k = 100000: t from ranks 2..2000 (top 2000); draws at or above t: 100000;  direct check on 2000 draws agrees: TRUE
+Rscript    302.99s user 7.57s system 97% cpu 5:18.41 total

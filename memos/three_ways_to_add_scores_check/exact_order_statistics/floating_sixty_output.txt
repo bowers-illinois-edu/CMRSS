@@ -1,0 +1,2 @@
+m =   100: draws unresolved against a neighbour at 60 floating digits: 76888 of 100000 (true ties among neighbours: 0)
+m =  1000: draws unresolved against a neighbour at 60 floating digits: 12949 of 100000 (true ties among neighbours: 0)

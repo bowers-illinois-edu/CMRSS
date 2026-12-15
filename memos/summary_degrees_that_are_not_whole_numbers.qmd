@@ -1,0 +1,160 @@
+---
+title: "Rounding error in p-values when $\\zeta$ is not a whole number"
+author: "Claude, for Jake"
+date: "2026-12-14"
+format:
+  pdf:
+    documentclass: article
+    fontsize: 10pt
+    geometry: margin=0.8in
+---
+
+## Why this memo
+
+On 2026-12-14 you decided that CMRSS computes each transformed rank as a
+whole number and keeps the randomization p-value.
+
+You decided that, when the user names none, `cmrss()` should use the
+polynomial rank transformation $\phi(x) = x^{\zeta - 1}$ with the values of
+$\zeta$ that we get from the recommendations in your deck of 2026-12-11.
+With those recommendations the smallest $\zeta$ is 1.01 and the largest is
+$n/2$. Most values of $\zeta$ between 1.01 and $n/2$ are not whole numbers.
+When $\zeta$ is not a whole number, we can get the wrong p-value from R's
+rounded numbers. Below I recommend a way to compute the p-value. I cannot write that part of
+`cmrss()`, or prepare the CMRSS release for the AOAS resubmission, until you
+choose.
+
+## What is wrong now
+
+This memo is about rounding error in R's arithmetic. In every example below
+we enumerate all assignments, so each p-value is exact in Fisher's sense.
+
+As in the paper, the test statistic is $\sum_i Z_i \,
+\phi\{\text{rank}_i(Y)/(n+1)\}$. Let $t$ be its observed value and $T$ the
+test statistic under the null distribution. When $\zeta$ is not a whole
+number, R rounds each transformed rank $\phi\{r/(n+1)\}$ to about 16
+digits. R rounds again when it adds the transformed ranks of the treated
+units. So R computes $t$ and every value of $T$ with rounding error. CMRSS
+0.2.24 computes $P(T \geq t - 10^{-9})$ from those rounded numbers. So with
+CMRSS 0.2.24 we treat every value of $T$ that is less than $10^{-9}$ below
+$t$ as at or above $t$.
+
+For example, take a completely randomized experiment with $n = 60$, $Y = 1,
+\ldots, 60$, and $m = 2$ treated units, with ranks 11 and 60. We enumerate
+all $\binom{60}{2} = 1770$ assignments. We test the null hypothesis of no
+effects with $\zeta = 29.5$, which is close to the largest value that we
+get from your recommendations for $n = 60$, namely 30. The p-value as we define it in the paper is $49/1770 = 0.0277$. We can
+find the 49 without relying on R's arithmetic. Because $\phi$ is
+increasing, $T \geq t$ whenever the unit with rank 60 is treated together with
+a unit with a rank from 11 to 59, which makes 49 assignments. In every
+assignment in which the unit with rank 60 is a control unit, $T$ is below
+$t$ by at least $4 \times 10^{-5}$, far more than R's
+rounding error. CMRSS 0.2.24 returns $59/1770 = 0.0333$. With CMRSS 0.2.24 we also count the
+ten assignments in which the unit with rank 60 is treated together with a
+unit with a rank from 1 to 10. Their test statistics are below $t$ by less than $10^{-9}$.
+
+## The method I recommend: transformed ranks as whole numbers
+
+We would compute each transformed rank as a whole number with many more
+digits than R keeps. We cannot get those digits from R's decimal, because
+only its first 16 digits are correct. So we would compute the transformed
+rank again, with arithmetic on whole numbers alone. We can do that because
+a transformed rank is a root of a whole number, up to a factor that is the
+same for every rank.
+
+For example, with $\zeta = 1.5$ the transformed rank of rank 2 is
+$\sqrt{2/61}$, which is $\sqrt{2}$ times the factor $1/\sqrt{61}$. R stores
+$\sqrt{2}$ as 1.414213562373095. With arithmetic on whole numbers we can
+compute $\sqrt{2} \times 10^{40}$ as the whole number
+
+    14142135623730950488016887242096980785696
+
+All 41 digits of that whole number are correct. The 41 is only for this
+example.
+
+With $\zeta = 29.5$ the transformed rank of rank $r$ is $(r/61)^{28.5}$,
+which is the square root of $r^{57}$ times a factor that is the same for
+every rank. With $\zeta = 1.01$ the transformed rank is the 100th root of $r$
+times such a factor. A factor that is the same for every rank changes no comparison
+between test statistics, so we can leave it out. Sums of whole numbers have
+no rounding error. When $\zeta$ is a whole number, CMRSS 0.2.24 already
+computes test statistics as sums of whole numbers.
+
+We cannot know in advance how many digits a set of test statistics needs.
+We can check afterward. Each stored whole number falls short of the true
+value by less than a known amount. So we know the largest error in each
+comparison between $T$ and $t$. When $T$ and $t$ differ by more than that
+error, their order is certain. When they differ by less, we would first
+check in CMRSS whether they are equal on paper. For example, with $\zeta = 1.5$ the
+test statistic is the same when the units with ranks 1 and 36 are treated
+as when the units with ranks 4 and 25 are treated, because $\sqrt{1} +
+\sqrt{36} = \sqrt{4} + \sqrt{25}$. 
+We can make that check because CMRSS would store each transformed rank as a
+whole-number multiple of a root that several ranks share. For the check we rely on a theorem of
+Besicovitch (1940, *J. London Math. Soc.* 15: 3--6, Corollary 1 on
+p. 6). By that theorem two
+such sums are equal on paper exactly when, for each shared root, their
+whole-number multiples add to the same total. If the two are not equal on paper, CMRSS would
+recompute that comparison with more digits. I have not written this check.
+In the prototype the smallest difference between two test statistics was
+at least $2^{102}$ times that largest error, in every one of the test cases in the
+next paragraph.
+
+I tested this method in the experiment above at eight values of $\zeta$:
+1.01, 1.503, 2.472, 4.379, 8.128, 15.501, 29.5, and 1.5. From the recommendations in your deck
+of 2026-12-11 we get seven values of $\zeta$ for $n = 60$. The first six in the list are the six of those seven that are not
+whole numbers. The seventh is 30. The last two in the list are the values
+of $\zeta$ in the two examples above. For each value
+of $\zeta$ I let each of the 1770 assignments in turn be the observed
+assignment. So I computed $8 \times 1770 = 14{,}160$ p-values. I also
+computed each of the 14,160 p-values with arithmetic carried to 120 digits.
+With whole numbers I got the same p-value as with 120 digits in all 14,160
+cases. CMRSS 0.2.24 returned a larger p-value in 2124 of the 14,160 cases.
+
+For this method we need three things. We need the R package gmp, or new
+code in RIQITE, for arithmetic on whole numbers of any size. We need to
+round the values of $\zeta$ to two decimals. Then every root is at most a
+100th root, so we can compute the roots quickly. We need not
+keep every transformed rank in full. With $n = 100{,}000$ and $\zeta = n/2$
+the transformed rank of the unit 250 places below the top is less than
+$10^{-54}$ times the top one. I tested 60 digits of the largest transformed rank there,
+at the three largest values of $\zeta$ and with 100,000 drawn assignments.
+With 50,000 treated units no two test statistics came within the largest
+error of each other. With 1,000 or 100 treated units, up to 97 percent did,
+because most drawn assignments treat no unit among the few hundred top
+ranks. So with few treated units we need a different way to store the
+transformed ranks. I have not worked it out. 
+
+## Experiments that are too large for whole numbers
+
+If 60 digits turn out not to be enough in the largest experiments, we would
+keep R's rounded sums there. We would replace
+$10^{-9}$ by the largest rounding error in R's sum of $m$ transformed ranks,
+which is $(\zeta + m) \times 2.2 \times 10^{-16} \times t$. Here $2.2 \times
+10^{-16}$ is the gap between 1 and the next number that R stores. In the example
+above that is $4.4 \times 10^{-15}$.
+
+You wrote that a p-value should be neither too high nor too low. With R's
+rounded sums we cannot meet that, whatever the tolerance. In the example
+above we get 0.0333 with a tolerance of $4.4 \times 10^{-15}$, as with CMRSS
+0.2.24. The transformed rank of rank 11 is $6.3 \times 10^{-22}$. The
+transformed rank of rank 60 is 0.624. R returns 0.624 for the sum of those
+two. So from R's sums we cannot tell that $T$ is below $t$ when the units with
+ranks 10 and 60 are treated. In the 14,160 cases, with R's sums and this tolerance I never
+got a p-value below the one as we define it in the paper. I got a larger p-value
+in 605 cases.
+
+So I recommend transformed ranks as whole numbers wherever the whole
+numbers fit in memory. I recommend R's sums with the smaller tolerance only
+in experiments that are too large for whole numbers.
+
+## Two facts that hold either way
+
+We change no number in the paper. In the paper's completely randomized
+analyses we use the Stephenson transformation, whose values are whole
+numbers. CMRSS 0.2.24 already computes those test statistics without
+rounding error.
+
+Everything above is about completely randomized experiments. In a
+stratified experiment a solver computes the observed statistic. The solver
+rounds.

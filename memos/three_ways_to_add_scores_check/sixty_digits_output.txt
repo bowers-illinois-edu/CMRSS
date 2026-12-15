@@ -1,0 +1,10 @@
+values of zeta for n = 100,000: [1.01, 1.6, 2.86, 5.58, 11.43, 24.02, 51.1, 109.36, 234.73, 504.47, 1084.84, 2333.57, 5020.3, 10801.06, 23238.89, 50000.0]
+zeta  10801.06  K =  1313  m =  50000  statistics within 2(K+1) units of another:      0 of 100000  smallest nonzero gap: 10^-10  (1 s)
+zeta  10801.06  K =  1313  m =   1000  statistics within 2(K+1) units of another:      0 of 100000  smallest nonzero gap: 10^-54  (2 s)
+zeta  10801.06  K =  1313  m =    100  statistics within 2(K+1) units of another:  67140 of 100000  smallest nonzero gap: 10^-60  (4 s)
+zeta  23238.89  K =   612  m =  50000  statistics within 2(K+1) units of another:      0 of 100000  smallest nonzero gap: 10^-9  (1 s)
+zeta  23238.89  K =   612  m =   1000  statistics within 2(K+1) units of another:   2543 of 100000  smallest nonzero gap: 10^-60  (1 s)
+zeta  23238.89  K =   612  m =    100  statistics within 2(K+1) units of another:  89585 of 100000  smallest nonzero gap: 10^-60  (2 s)
+zeta   50000.0  K =   285  m =  50000  statistics within 2(K+1) units of another:      0 of 100000  smallest nonzero gap: 10^-12  (0 s)
+zeta   50000.0  K =   285  m =   1000  statistics within 2(K+1) units of another:  39271 of 100000  smallest nonzero gap: 10^-60  (1 s)
+zeta   50000.0  K =   285  m =    100  statistics within 2(K+1) units of another:  97371 of 100000  smallest nonzero gap: 10^-60  (1 s)

@@ -1,0 +1,10 @@
+k = 100000: t's three highest ranks 99735, 99726, 99717; draws at or above t: 92995
+k =  99997: t's three highest ranks 99705, 99554, 99508; draws at or above t: 94859
+k =  99990: t's three highest ranks 98928, 98884, 98719; draws at or above t: 99996
+k =  99900: t's three highest ranks 91579, 91566, 91540; draws at or above t: 100000
+k =  99001: t's three highest ranks 1080, 999, 998; draws at or above t: 100000
+k =  1e+05: count 92995; draw below t is below: True; draw above is at or above: True
+k =  99997: count 94859; draw below t is below: True; draw above is at or above: True
+k =  99990: count 99996; draw below t is below: True; draw above is at or above: True
+k =  99900: count 1e+05; draw below t is below: True; draw above is at or above: True
+k =  99001: count 1e+05; draw below t is below: True; draw above is at or above: True

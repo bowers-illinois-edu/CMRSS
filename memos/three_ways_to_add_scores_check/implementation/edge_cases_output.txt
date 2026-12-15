@@ -1,0 +1,6 @@
+
+m = 0: pval_cre 1, comb_p_val_cre 1 (1 and 1 expected)
+m = 30: pval_cre 1, comb_p_val_cre 1 (1 and 1 expected)
+degree 1: 1 (1 expected)
+one treated unit: 401 reference 401 
+n = 2000, m = 1000, degrees 1.503 and 15.501, 10,000 draws: p = 0.0071, 3.3 s

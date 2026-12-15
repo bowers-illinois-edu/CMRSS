@@ -1,0 +1,146 @@
+
+m 100 degree 200.5 budget 2.5e+07 k 400 listed               CMRSS      575  reference      575  same
+m 100 degree 200.5 budget 2.5e+07 k 400 drawn                CMRSS      575  reference      575  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 200.5 budget 2.5e+07 k 397 listed               CMRSS     1954  reference     1954  same
+m 100 degree 200.5 budget 2.5e+07 k 397 drawn                CMRSS     1954  reference     1954  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 200.5 budget 2.5e+07 observed near draw 5       CMRSS      921  reference      921  same
+m 100 degree 200.5 budget 2.5e+07 observed near draw 6       CMRSS     1271  reference     1271  same
+m 100 degrees 1.01, 200.5 budget 2.5e+07 combined            CMRSS      967  reference      967  same
+m 100 degree 200.5 budget 20000 k 400 listed                 CMRSS      575  reference      575  same
+m 100 degree 200.5 budget 20000 k 400 drawn                  CMRSS      575  reference      575  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 200.5 budget 20000 k 397 listed                 CMRSS     1954  reference     1954  same
+m 100 degree 200.5 budget 20000 k 397 drawn                  CMRSS     1954  reference     1954  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 200.5 budget 20000 observed near draw 5         CMRSS      921  reference      921  same
+m 100 degree 200.5 budget 20000 observed near draw 6         CMRSS     1271  reference     1271  same
+m 100 degrees 1.01, 200.5 budget 20000 combined              CMRSS      967  reference      967  same
+m 100 degree 15.501 budget 2.5e+07 k 400 listed              CMRSS     1594  reference     1594  same
+m 100 degree 15.501 budget 2.5e+07 k 400 drawn               CMRSS     1594  reference     1594  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 15.501 budget 2.5e+07 k 397 listed              CMRSS     1971  reference     1971  same
+m 100 degree 15.501 budget 2.5e+07 k 397 drawn               CMRSS     1971  reference     1971  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 15.501 budget 2.5e+07 observed near draw 5      CMRSS     1020  reference     1020  same
+m 100 degree 15.501 budget 2.5e+07 observed near draw 6      CMRSS      531  reference      531  same
+m 100 degrees 1.01, 15.501 budget 2.5e+07 combined           CMRSS     1855  reference     1855  same
+m 100 degree 15.501 budget 20000 k 400 listed                CMRSS     1594  reference     1594  same
+m 100 degree 15.501 budget 20000 k 400 drawn                 CMRSS     1594  reference     1594  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 15.501 budget 20000 k 397 listed                CMRSS     1971  reference     1971  same
+m 100 degree 15.501 budget 20000 k 397 drawn                 CMRSS     1971  reference     1971  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 15.501 budget 20000 observed near draw 5        CMRSS     1020  reference     1020  same
+m 100 degree 15.501 budget 20000 observed near draw 6        CMRSS      531  reference      531  same
+m 100 degrees 1.01, 15.501 budget 20000 combined             CMRSS     1855  reference     1855  same
+m 100 degree 2 budget 2.5e+07 k 400 listed                   CMRSS     1837  reference     1837  same
+m 100 degree 2 budget 2.5e+07 k 400 drawn                    CMRSS     1837  reference     1837  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 2 budget 2.5e+07 k 397 listed                   CMRSS     1971  reference     1971  same
+m 100 degree 2 budget 2.5e+07 k 397 drawn                    CMRSS     1971  reference     1971  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 2 budget 2.5e+07 observed near draw 5           CMRSS      252  reference      252  same
+m 100 degree 2 budget 2.5e+07 observed near draw 6           CMRSS     1668  reference     1668  same
+m 100 degrees 1.01, 2 budget 2.5e+07 combined                CMRSS     1894  reference     1894  same
+m 100 degree 2 budget 20000 k 400 listed                     CMRSS     1837  reference     1837  same
+m 100 degree 2 budget 20000 k 400 drawn                      CMRSS     1837  reference     1837  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 2 budget 20000 k 397 listed                     CMRSS     1971  reference     1971  same
+m 100 degree 2 budget 20000 k 397 drawn                      CMRSS     1971  reference     1971  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 2 budget 20000 observed near draw 5             CMRSS      252  reference      252  same
+m 100 degree 2 budget 20000 observed near draw 6             CMRSS     1668  reference     1668  same
+m 100 degrees 1.01, 2 budget 20000 combined                  CMRSS     1894  reference     1894  same
+m 100 degree 1.01 budget 2.5e+07 k 400 listed                CMRSS     1903  reference     1903  same
+m 100 degree 1.01 budget 2.5e+07 k 400 drawn                 CMRSS     1903  reference     1903  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 1.01 budget 2.5e+07 k 397 listed                CMRSS     1993  reference     1993  same
+m 100 degree 1.01 budget 2.5e+07 k 397 drawn                 CMRSS     1993  reference     1993  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 1.01 budget 2.5e+07 observed near draw 5        CMRSS      112  reference      112  same
+m 100 degree 1.01 budget 2.5e+07 observed near draw 6        CMRSS     1840  reference     1840  same
+m 100 degrees 1.01, 1.01 budget 2.5e+07 combined             CMRSS     1903  reference     1903  same
+m 100 degree 1.01 budget 20000 k 400 listed                  CMRSS     1903  reference     1903  same
+m 100 degree 1.01 budget 20000 k 400 drawn                   CMRSS     1903  reference     1903  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 1.01 budget 20000 k 397 listed                  CMRSS     1993  reference     1993  same
+m 100 degree 1.01 budget 20000 k 397 drawn                   CMRSS     1993  reference     1993  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 100 degree 1.01 budget 20000 observed near draw 5          CMRSS      112  reference      112  same
+m 100 degree 1.01 budget 20000 observed near draw 6          CMRSS     1840  reference     1840  same
+m 100 degrees 1.01, 1.01 budget 20000 combined               CMRSS     1903  reference     1903  same
+m 300 degree 200.5 budget 2.5e+07 k 400 listed               CMRSS     1644  reference     1644  same
+m 300 degree 200.5 budget 2.5e+07 k 400 drawn                CMRSS     1644  reference     1644  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 200.5 budget 2.5e+07 k 397 listed               CMRSS     1994  reference     1994  same
+m 300 degree 200.5 budget 2.5e+07 k 397 drawn                CMRSS     1994  reference     1994  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 200.5 budget 2.5e+07 observed near draw 5       CMRSS      407  reference      407  same
+m 300 degree 200.5 budget 2.5e+07 observed near draw 6       CMRSS     1897  reference     1897  same
+m 300 degrees 1.01, 200.5 budget 2.5e+07 combined            CMRSS     1910  reference     1910  same
+m 300 degree 200.5 budget 20000 k 400 listed                 CMRSS     1644  reference     1644  same
+m 300 degree 200.5 budget 20000 k 400 drawn                  CMRSS     1644  reference     1644  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 200.5 budget 20000 k 397 listed                 CMRSS     1994  reference     1994  same
+m 300 degree 200.5 budget 20000 k 397 drawn                  CMRSS     1994  reference     1994  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 200.5 budget 20000 observed near draw 5         CMRSS      407  reference      407  same
+m 300 degree 200.5 budget 20000 observed near draw 6         CMRSS     1897  reference     1897  same
+m 300 degrees 1.01, 200.5 budget 20000 combined              CMRSS     1910  reference     1910  same
+m 300 degree 15.501 budget 2.5e+07 k 400 listed              CMRSS     1804  reference     1804  same
+m 300 degree 15.501 budget 2.5e+07 k 400 drawn               CMRSS     1804  reference     1804  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 15.501 budget 2.5e+07 k 397 listed              CMRSS     1924  reference     1924  same
+m 300 degree 15.501 budget 2.5e+07 k 397 drawn               CMRSS     1924  reference     1924  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 15.501 budget 2.5e+07 observed near draw 5      CMRSS      648  reference      648  same
+m 300 degree 15.501 budget 2.5e+07 observed near draw 6      CMRSS     1488  reference     1488  same
+m 300 degrees 1.01, 15.501 budget 2.5e+07 combined           CMRSS     1897  reference     1897  same
+m 300 degree 15.501 budget 20000 k 400 listed                CMRSS     1804  reference     1804  same
+m 300 degree 15.501 budget 20000 k 400 drawn                 CMRSS     1804  reference     1804  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 15.501 budget 20000 k 397 listed                CMRSS     1924  reference     1924  same
+m 300 degree 15.501 budget 20000 k 397 drawn                 CMRSS     1924  reference     1924  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 15.501 budget 20000 observed near draw 5        CMRSS      648  reference      648  same
+m 300 degree 15.501 budget 20000 observed near draw 6        CMRSS     1488  reference     1488  same
+m 300 degrees 1.01, 15.501 budget 20000 combined             CMRSS     1897  reference     1897  same
+m 300 degree 2 budget 2.5e+07 k 400 listed                   CMRSS     1618  reference     1618  same
+m 300 degree 2 budget 2.5e+07 k 400 drawn                    CMRSS     1618  reference     1618  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 2 budget 2.5e+07 k 397 listed                   CMRSS     1755  reference     1755  same
+m 300 degree 2 budget 2.5e+07 k 397 drawn                    CMRSS     1755  reference     1755  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 2 budget 2.5e+07 observed near draw 5           CMRSS      673  reference      673  same
+m 300 degree 2 budget 2.5e+07 observed near draw 6           CMRSS     1627  reference     1627  same
+m 300 degrees 1.01, 2 budget 2.5e+07 combined                CMRSS     1717  reference     1717  same
+m 300 degree 2 budget 20000 k 400 listed                     CMRSS     1618  reference     1618  same
+m 300 degree 2 budget 20000 k 400 drawn                      CMRSS     1618  reference     1618  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 2 budget 20000 k 397 listed                     CMRSS     1755  reference     1755  same
+m 300 degree 2 budget 20000 k 397 drawn                      CMRSS     1755  reference     1755  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 2 budget 20000 observed near draw 5             CMRSS      673  reference      673  same
+m 300 degree 2 budget 20000 observed near draw 6             CMRSS     1627  reference     1627  same
+m 300 degrees 1.01, 2 budget 20000 combined                  CMRSS     1717  reference     1717  same
+m 300 degree 1.01 budget 2.5e+07 k 400 listed                CMRSS     1693  reference     1693  same
+m 300 degree 1.01 budget 2.5e+07 k 400 drawn                 CMRSS     1693  reference     1693  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 1.01 budget 2.5e+07 k 397 listed                CMRSS     1843  reference     1843  same
+m 300 degree 1.01 budget 2.5e+07 k 397 drawn                 CMRSS     1843  reference     1843  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 1.01 budget 2.5e+07 observed near draw 5        CMRSS      608  reference      608  same
+m 300 degree 1.01 budget 2.5e+07 observed near draw 6        CMRSS     1764  reference     1764  same
+m 300 degrees 1.01, 1.01 budget 2.5e+07 combined             CMRSS     1693  reference     1693  same
+m 300 degree 1.01 budget 20000 k 400 listed                  CMRSS     1693  reference     1693  same
+m 300 degree 1.01 budget 20000 k 400 drawn                   CMRSS     1693  reference     1693  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 1.01 budget 20000 k 397 listed                  CMRSS     1843  reference     1843  same
+m 300 degree 1.01 budget 20000 k 397 drawn                   CMRSS     1843  reference     1843  same
+  state of the generator afterwards                          CMRSS     TRUE  reference     TRUE  same
+m 300 degree 1.01 budget 20000 observed near draw 5          CMRSS      608  reference      608  same
+m 300 degree 1.01 budget 20000 observed near draw 6          CMRSS     1764  reference     1764  same
+m 300 degrees 1.01, 1.01 budget 20000 combined               CMRSS     1693  reference     1693  same
+comparisons that differ: 0 

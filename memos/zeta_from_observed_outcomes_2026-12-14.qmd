@@ -1,0 +1,85 @@
+---
+title: "The lowest $\\zeta$ computed from the observed outcomes"
+author: "Claude, for Jake"
+date: "2026-12-14"
+format:
+  pdf:
+    documentclass: article
+    fontsize: 10pt
+    linestretch: 0.95
+    geometry: margin=0.65in
+---
+
+## The decision
+
+You decide whether `cmrss()` should compute the lowest $\zeta$ from the
+observed outcomes when the user names no $\zeta$. I recommend that it should
+not. I cannot finish the default values of $\zeta$, or the release for the
+AOAS resubmission, until you choose.
+
+## What is wrong
+
+On slide 7 of your deck of 2026-12-11 we recommend a lowest $\zeta$ of
+$\frac{1}{2}(1 + 1/\ln(1/b))$ when a share $b > 0.38$ of the units have the
+lowest outcome. The uncommitted code computes $b$ from the observed $Y$.
+
+Under Fisher's sharp null hypothesis of no effects, $Y$ is the same at every
+assignment $Z$. So $b$ and the values of $\zeta$ are the same at every $Z$. Then
+$P(p \leq \alpha) \leq \alpha$.
+
+Under $H_{k,c}$ some units may have effects. Then $Y$ changes with $Z$, so
+$b$ changes with $Z$, so the values of $\zeta$ change with $Z$. In the proof
+that $P(p \leq \alpha) \leq \alpha$ under $H_{k,c}$ we use one null
+distribution of the combined statistic. For that proof we need the same values of
+$\zeta$ at every $Z$.
+
+The independent reviewer found an example. I ran it again. Take $n = 10$,
+$m = 5$, and $y_0 = (0, 0, 0, 6, 0, 0, 5, 2, 0, 1)$. Unit 1 has effect $-6$.
+Unit 10 has effect $-1$. The other effects are 0. So $H_{10,0}$, that no
+effect is above 0, is true. In the 126 assignments in which unit 1 is
+treated, its outcome $-6$ is alone at the lowest value. You decided that one
+unit alone is not a tie, so $b = 0$ and the lowest $\zeta$ is 1.01. In the
+other 126 assignments the lowest outcome is 0. Six units are at 0 in the 56
+assignments in which unit 10 is a control unit. There $b = 0.6$ and the
+lowest $\zeta$ is 1.48. Seven units are at 0 in the 70 assignments in which
+unit 10 is treated. There $b = 0.7$ and the lowest $\zeta$ is 1.90. With the lowest $\zeta$ computed
+from the observed $b$, 38 of the 252 assignments have $p \leq 37/252$. So
+$P(p \leq 37/252) = 38/252$, above the level $37/252$. With the lowest
+$\zeta$ fixed at 1.01, or fixed at 1.48, $P(p \leq t) \leq t$ at every $t$. The script is
+`memos/test_review_2026-12-14_check/size_case.R`.
+
+The reviewer searched 645 small random cases. This excess of $1/252$ was the
+largest. I have no bound on the excess.
+
+## Three choices
+
+1. `cmrss()` always starts at $\zeta = 1.01$ unless the user supplies $b$ or
+   the lowest $\zeta$. The help page tells the user to choose from
+   information that cannot depend on $Z$, such as an outcome measured
+   before assignment. When the observed $b$ is above 0.38, `cmrss()` prints
+   a message that points to that argument. We keep
+   $P(p \leq \alpha) \leq \alpha$ under $H_{k,c}$ for every user who follows
+   the help page. We give up power for a user with many units at the lowest outcome
+   who supplies nothing. On slide 7, with 80 percent of the units at
+   $y_0 = 0$, the set of $\zeta$ that starts at 1.01 had 4.5 percentage
+   points less power than the best set with 200 units. It had 4.6 points
+   less with 1,000 units.
+2. `cmrss()` keeps computing $b$ from the observed $Y$. The help page says
+   that $P(p \leq \alpha) \leq \alpha$ is proved under the sharp null
+   hypothesis only. We would run a simulation of the rejection rate under
+   true $H_{k,c}$ with effects that create or remove ties. POINT.md promises
+   coverage of at least 0.95, so we would have to weaken that promise.
+3. We look for a proof, or a corrected null distribution, for the
+   data-computed $b$. I do not know that one exists.
+
+I recommend choice 1. With it we also no longer need the simulation for
+control units that you sent to the paper repository
+(`BRIEF_control_ties.md`), because `cmrss()` computes no $b$.
+
+A researcher who follows slide 7 with $b$ from the observed outcomes has
+the same problem. You may want to tell Xinran.
+
+## The decision this memo needs
+
+Choose 1, 2, or 3. You chose 3 on 2026-12-14. The result is in
+`memos/zeta_proof_search_2026-12-14.pdf`.
