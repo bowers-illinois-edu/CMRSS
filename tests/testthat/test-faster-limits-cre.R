@@ -312,7 +312,11 @@ test_that("a complete analysis gives the results of CMRSS 0.2.25", {
                  scores = scores, s = parameters[[scores]], nperm = 1001,
                  tol = 0.01)
     state <- .Random.seed
-    expect_identical(state, before[[scores]]$state)
+    # The first number codes the methods that R uses. The development version
+    # of R has a new method for rbinom(), which CMRSS does not call, and
+    # writes 110403 where R 4.6 writes 10403. So compare the rest, which says
+    # how many random numbers CMRSS drew.
+    expect_identical(state[-1], before[[scores]]$state[-1])
     expect_identical(fit$test$p.value, before[[scores]]$p)
     # Limits are multiples of 0.01, so this still detects one that moved.
     expect_equal(fit$bounds$lower, before[[scores]]$lower)
