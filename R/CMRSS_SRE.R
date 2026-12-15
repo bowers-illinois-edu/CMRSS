@@ -1287,16 +1287,20 @@ com_block_conf_quant_larger_trt <- function(Z, Y,
         return(stat.min - tie_tolerance(stat.min) - thres)
       }
 
-      tmp1 <- f(c.min)
-      tmp2 <- f(c.max)
-      if (tmp1 <= 0) {
+      # Each value of f solves an optimization problem, so f is computed once
+      # at each end and uniroot() is given both values. They are computed
+      # again for the next k, because f depends on k.
+      f.min <- f(c.min)
+      f.max <- f(c.max)
+      if (f.min <= 0) {
         c.sol <- -Inf
       }
-      if (tmp2 > 0) {
+      if (f.max > 0) {
         c.sol <- c.max
       }
-      if (tmp1 > 0 & tmp2 <= 0) {
-        c.sol <- uniroot(f, interval = c(c.min, c.max), extendInt = "downX", tol = tol)$root
+      if (f.min > 0 & f.max <= 0) {
+        c.sol <- uniroot(f, interval = c(c.min, c.max), f.lower = f.min, f.upper = f.max,
+                         extendInt = "downX", tol = tol)$root
         c.sol <- round(c.sol, digits = -log10(tol))
 
         if (f(c.sol) <= 0) {
@@ -1353,17 +1357,20 @@ com_block_conf_quant_larger_trt <- function(Z, Y,
         return(stat.min - tie_tolerance(stat.min) - thres)
       }
 
-      tmp1 <- f(c.min)
-      tmp2 <- f(c.max)
-      if (tmp1 <= 0) {
+      # Each value of f solves an optimization problem, so f is computed once
+      # at each end and uniroot() is given both values. They are computed
+      # again for the next k, because f depends on k.
+      f.min <- f(c.min)
+      f.max <- f(c.max)
+      if (f.min <= 0) {
         c.sol <- -Inf
       }
-      if (tmp2 > 0) {
+      if (f.max > 0) {
         c.sol <- c.max
       }
-      if (f(c.min) > 0 & f(c.max) <= 0) {
-        c.sol <- uniroot(f, interval = c(c.min, c.max), extendInt = "downX",
-                         tol = tol)$root
+      if (f.min > 0 & f.max <= 0) {
+        c.sol <- uniroot(f, interval = c(c.min, c.max), f.lower = f.min, f.upper = f.max,
+                         extendInt = "downX", tol = tol)$root
         c.sol <- round(c.sol, digits = -log10(tol))
         if (f(c.sol) <= 0) {
           while (f(c.sol) <= 0) {

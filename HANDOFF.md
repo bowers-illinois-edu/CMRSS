@@ -9,7 +9,26 @@ waiting_for:
 
 # HANDOFF: CMRSS paper-vs-code audit
 
-## Faster confidence limits, and the branch goes to main (2026-12-15)
+## Fewer optimization problems for stratified limits (2026-12-15)
+
+For each confidence limit in a stratified experiment, CMRSS solved two
+optimization problems and then solved the same two again. Codex proposed
+solving each once. The function is `com_block_conf_quant_larger()`. Two agents evaluated the proposal. Jake approved
+the change, and Claude committed it with Codex's tests as CMRSS 0.2.27.
+`devtools::check()` gave 0 errors, 0 warnings and 0 notes. The paper's
+stratified analysis gives the same limits with 0.2.10, 0.2.26 and the change.
+Its `renv.lock` still names 0.2.26.
+
+- The evaluation is in `memos/sre_endpoints_evaluation_2026-12-15/README.md`.
+- The limits and times from 0.2.26 are in `memos/sre_baseline_2026-12-15/`.
+  Codex can compare a faster sampler with them.
+- `memos/fastRI-blocked-sampler/README.md` is Codex's proposal to draw the
+  stratified assignments with fastRI. Nobody has evaluated it for CMRSS.
+- Jake keeps these memos out of the public CMRSS repositories. Copies are in
+  the private repository `combined_stephenson_tests`, in
+  `Memos/cmrss_speed_2026-12/`.
+
+## CMRSS 0.2.26 computes limits faster and is on main (2026-12-15)
 
 Codex proposed five changes that make the confidence limits in completely
 randomized experiments faster. Jake approved the tests and the code, and
