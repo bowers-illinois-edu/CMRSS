@@ -38,120 +38,39 @@
 #' @param s Score parameters, one rank statistic per value; the test
 #'   combines them. They are zeta for polynomial scores and s for Stephenson
 #'   scores. The default depends on the design and is described in the
-#'   section "Choosing s" below. With Stephenson scores, an s above a
-#'   block's size is lowered to that size; polynomial scores are never 0 and
-#'   need no change.
-#' @param alpha One minus the confidence level. Also enters the default `s`.
+#'   section "Choosing s" below. With polynomial scores in a
+#'   block-randomized experiment the default is a list with one set of
+#'   values of zeta for each block. Values that the user gives are used in
+#'   every block. With Stephenson scores, an s above a block's size is
+#'   lowered to that size. Polynomial scores are never 0 and need no change.
+#' @param tied_share With the default polynomial scores, the share b of the
+#'   units at the lowest outcome that sets the lowest value of zeta: one
+#'   number from 0 to 1, or, in a block-randomized experiment, one number
+#'   for each block, with the block labels as names, or without names in
+#'   the order of the levels of the block when it is a factor and of its
+#'   sorted labels otherwise. The default, `NULL`, starts every set at 1.01.
+#'   `cmrss()` does not compute b from the outcomes. It warns, with a
+#'   warning of class `"cmrss_tied_share_warning"`, when the observed share
+#'   would raise the lowest value of zeta, and the warning gives the value
+#'   to copy. See the section "Choosing s" for when the test keeps its
+#'   level with a b taken from the observed outcomes. `tied_share` is not
+#'   used when `s` is given or with `scores = "stephenson"`.
+#' @param alpha One minus the confidence level. With
+#'   `scores = "stephenson"` it also enters the default `s`.
 #' @param nperm Number of simulated random assignments used to approximate
 #'   the randomization distribution.
 #' @param tol Precision of the confidence bounds.
 #' @param opt.method Solver for block-randomized experiments; see
 #'   [pval_comb_block()].
 #'
-#' @section Choosing s:
-#'
-#' A polynomial rank statistic with parameter s gives the unit at rank r,
-#' counting from the smallest outcome, the score (r/(n + 1))^(s - 1), and
-#' sums the scores of the treated units. Write u = r/(n + 1). The top 1/s of
-#' the ranks carry about the fraction 1 - (1 - 1/s)^s of the total score:
-#' 0.75 at s = 2, and no less than 1 - 1/e = 0.63 for any s. So s = 2, whose
-#' score is proportional to the rank and gives the Wilcoxon statistic,
-#' detects effects shared by most units, and a large s detects large effects
-#' confined to a few units. A Stephenson score with the same s,
-#' choose(r - 1, s - 1), divided by the top unit's score, is the product of
-#' (r - j)/(n - j) over j = 1, ..., s - 1, which is close to (r/n)^(s - 1)
-#' when r is much larger than s. So the two families put nearly the same
-#' relative weight on each rank in large samples.
-#'
-#' The default uses three values: 2, s_max, and their geometric middle,
-#' sqrt(2 x s_max) rounded to an integer. s_max depends on the number of
-#' treated units, m, and the number of units, n, through two steps.
-#'
-#' First, q_min is the fewest treated units whose effects could be detected
-#' at level `alpha`. Suppose only q treated units respond, their effects give
-#' them the q largest outcomes, and no other unit has an effect. The data
-#' most unlike the null hypothesis of no effect are then those in which the
-#' q largest outcomes all belong to treated units. Under no effect that
-#' happens with probability
-#' (m/n)((m - 1)/(n - 1)) ... ((m - q + 1)/(n - q + 1)). q_min is the
-#' smallest q for which this probability is at most `alpha`. With n = 200,
-#' m = 100 and alpha = 0.05, q = 4 gives 0.061 and q = 5 gives 0.030, so
-#' q_min = 5.
-#'
-#' Second, s_max = 4 m / q_min, rounded down and never above n / 2. In a
-#' simulation of a completely randomized experiment with n = 200 and
-#' m = 100, in which a fraction p of the units responded with a large effect
-#' and the rest had none, the most powerful single Stephenson statistic had
-#' s between about 2/p and 4/p. With q treated responders, p is about q / m,
-#' so 4/p is 4 m / q. In the scenario with about 5 treated responders, power
-#' peaked at s = 80 = 4 x 100 / 5. Above about s = n / 2 the scores put
-#' nearly all their weight on the few top ranks, and power stopped changing.
-#'
-#' | Design | q_min | s_max | Default s |
-#' |---|---|---|---|
-#' | n = 200, m = 100 | 5 | 80 | 2, 13, 80 |
-#' | `electric_teachers`: n = 233, m = 164 | 9 | 72 | 2, 12, 72 |
-#' | n = 30, m = 15 | 4 | 15 | 2, 5, 15 |
-#' | n = 100, m = 20 | 2 | 40 | 2, 9, 40 |
-#'
-#' In a block-randomized experiment q_min and s_max are computed from the
-#' total n and the total m, and the same values of s are used in every
-#' block. A polynomial score is never 0, so a block smaller than s keeps
-#' every unit in the statistic. With a large s almost all of the block's
-#' weight sits on its top unit: in a block of 5 with s = 80, the top unit
-#' scores (5/6)^79 = 6 x 10^-7 and the next unit (4/6)^79 = 1 x 10^-14. A
-#' Stephenson score with s above the block's size would be 0 for every unit
-#' in the block, so with `scores = "stephenson"` such an s is lowered to the
-#' block's size n_b. The score choose(r - 1, n_b - 1) is then 1 for the top
-#' rank and 0 below it, so the block counts toward the statistic exactly
-#' when its highest outcome belongs to a treated unit.
-#'
-#' Why three values. The combined test rejects when the smallest of the
-#' separate p-values is at or below a cutoff, the 5th percentile (for
-#' `alpha = 0.05`) of that smallest p-value over random assignments under no
-#' effect. With one statistic the cutoff is `alpha`. Each added statistic
-#' can only lower the cutoff, and that is the only way it can lower power:
-#' the test keeps the smallest p-value, so a statistic that carries no
-#' information never makes the smallest p-value larger. The cutoff falls
-#' most when the added statistic differs from those already present.
-#' Statistics with nearby s values reach small p-values on the same
-#' assignments; under no effect, the polynomial statistics with s = 6 and
-#' s = 10 have correlation 0.96. So the range of s, not the number of
-#' values, sets the cutoff.
-#'
-#' The table gives simulated power at level 0.05 for polynomial scores with
-#' n = 200 and m = 100, standard normal control outcomes, and a fraction of
-#' units responding with the stated effect, from 2000 replications (Monte
-#' Carlo standard error at most 0.011). The last row gives each set's cutoff.
-#'
-#' | Units responding, effect | s = 2 | 2, 80 | 2, 13, 80 | 2, 4, 8, 16, 32, 64, 80 |
-#' |---|---|---|---|---|
-#' | 200, 0.35 | 0.79 | 0.73 | 0.72 | 0.72 |
-#' | 100, 0.8 | 0.87 | 0.84 | 0.85 | 0.86 |
-#' | 40, 1.6 | 0.60 | 0.71 | 0.79 | 0.80 |
-#' | 20, 2.5 | 0.32 | 0.73 | 0.77 | 0.78 |
-#' | 10, 4 | 0.15 | 0.64 | 0.60 | 0.59 |
-#' | 5, 6 | 0.10 | 0.24 | 0.22 | 0.21 |
-#' | cutoff | 0.050 | 0.027 | 0.022 | 0.019 |
-#'
-#' Three values came within 0.02 of the seven-value grid in every scenario.
-#' Two values lost 0.79 - 0.71 = 0.08 when 40 units responded, because no
-#' value near the best s for that scenario, about 10, was present. Relative
-#' to s = 2 alone, the three-value default gave up 0.79 - 0.72 = 0.07 when
-#' every unit responded and gained 0.60 - 0.15 = 0.45 when 10 responded.
-#' Stephenson scores with the same s values, on the same simulated data,
-#' had power within 0.01 of these in every cell.
-#'
-#' These numbers come from one outcome distribution, effects that are
-#' either large or zero, and the null of no effect rather than the quantile
-#' hypotheses; they show a pattern, not a guarantee. Supply your own `s`
-#' when you have reason to expect effects confined to a smaller or larger
-#' share of units than the default covers.
-#'
 #' @return An object of class `"cmrss"`: a list with `bounds`, a data frame
 #'   with one row per sorted effect in `set` (columns `k`, `proportion`,
 #'   `lower`), `test` (when `quantile` is given: `k`, `c`, `p.value`), and
-#'   the settings used.
+#'   the settings used. Among them `s` holds the values of zeta or s, a list
+#'   with one set for each block when the default polynomial scores are
+#'   used in a block-randomized experiment, and `tied_share` holds the share
+#'   that `cmrss()` used for each block: the argument `tied_share`, or 0 in
+#'   every block when the argument is `NULL`.
 #'
 #' @examples
 #' data(electric_teachers)
@@ -180,6 +99,7 @@
 #' @export
 cmrss <- function(formula, data, quantile = NULL, c = 0, set = "all",
                   scores = c("polynomial", "stephenson"), s = NULL,
+                  tied_share = NULL,
                   alpha = 0.05, nperm = 10^4, tol = 0.01,
                   opt.method = "ILP_auto") {
   set <- match.arg(set, c("all", "treat", "control"))
@@ -203,10 +123,37 @@ cmrss <- function(formula, data, quantile = NULL, c = 0, set = "all",
     })
   }
 
-  if (is.null(s)) s <- default_score_parameters(n, m, alpha)
   nb <- if (is.null(block)) n else as.vector(table(block))
-  ml_all <- if (scores == "polynomial") polynomial_methods(s, nb) else
-    stephenson_methods(s, nb)
+  # The share b of the units at the lowest outcome, within each block, sets
+  # the lowest default value of zeta (R/cmrss_scores.R). cmrss() uses the b
+  # that the user gives and does not compute it from the outcomes, and warns
+  # when the outcomes suggest that the user set it (R/cmrss_tied_share.R).
+  labels <- if (is.null(block)) { NULL } else { levels(block) }
+  if (is.null(tied_share) && is.null(s) && scores == "polynomial") {
+    groups <- if (is.null(block)) { rep(1, n) } else { block }
+    warn_tied_share(y, groups, nb, labels)
+  }
+  tied_share <- tied_share_for_blocks(tied_share, nb, labels)
+  # print() explains a default set that starts above 1.01.
+  default_s <- is.null(s)
+  if (is.null(s)) {
+    if (scores == "stephenson") {
+      s <- default_score_parameters(n, m, alpha)
+    } else if (is.null(block)) {
+      s <- default_degrees(n, tied_share = tied_share)
+    } else {
+      s <- default_degrees_strata(nb, tied_share)
+    }
+  }
+  # A list holds one set of values of zeta for each block; a vector is used
+  # in every block.
+  if (scores == "stephenson") {
+    ml_all <- stephenson_methods(s, nb)
+  } else if (is.list(s)) {
+    ml_all <- polynomial_methods_sets(s)
+  } else {
+    ml_all <- polynomial_methods(s, nb)
+  }
   # The completely randomized functions take one specification per statistic.
   ml <- if (is.null(block)) lapply(ml_all, `[[`, 1) else ml_all
 
@@ -234,6 +181,8 @@ cmrss <- function(formula, data, quantile = NULL, c = 0, set = "all",
                         lower = lower),
     test = test, set = set, scores = scores, s = s, c = c, alpha = alpha,
     nperm = nperm, n = n, m = m, blocked = !is.null(block),
+    block_sizes = nb, tied_share = tied_share, default_s = default_s,
+    block_names = if (is.null(block)) { NULL } else { levels(block) },
     outcome = paste(deparse(formula[[2]]), collapse = " "), call = match.call()
   ), class = "cmrss")
 }

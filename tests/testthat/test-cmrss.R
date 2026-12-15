@@ -15,10 +15,15 @@
 #   3. The user gives Stephenson parameters as a vector s; any s larger than
 #      a block's size becomes that block's size, so a small block scores 1
 #      when its highest outcome is treated instead of dropping out.
-#   3a. The default s is 2, round(sqrt(2 * s_max)) and s_max, where
-#      s_max = min(floor(4 m / q_min), floor(n / 2)) and q_min is the smallest
-#      q with (m/n)((m-1)/(n-1))...((m-q+1)/(n-q+1)) <= alpha. See the
-#      section "Choosing s" in ?cmrss for the reasoning.
+#   3a. With scores = "stephenson" the default s is 2, round(sqrt(2 * s_max))
+#      and s_max, where s_max = min(floor(4 m / q_min), floor(n / 2)) and
+#      q_min is the smallest q with
+#      (m/n)((m-1)/(n-1))...((m-q+1)/(n-q+1)) <= alpha. Until 2026-12-13 this
+#      was also the default for polynomial scores. Jake decided that day
+#      that polynomial scores take the values of zeta of the deck he sent
+#      to Xinran Li, which test-cmrss-default-degrees.R states. The tests
+#      below that use the default polynomial scores get those values of
+#      zeta from default_degrees() and default_degrees_strata().
 #   4. The tie warning (see test-outcome-ties-warning.R) comes once per call.
 
 # A small completely randomized experiment and a small stratified one. The
@@ -37,8 +42,24 @@ make_sre <- function() {
   z <- unlist(lapply(sizes, function(nb) sample(rep(c(1, 0), c(ceiling(nb / 2), floor(nb / 2))))))
   data.frame(site = site, z = z, y = rnorm(sum(sizes)) + 2 * z)
 }
-# make_cre(): n = 30, m = 15 -> q_min = 4, s_max = 15, default 2, 5, 15.
+# make_cre(): n = 30, m = 15 -> q_min = 4, s_max = 15, so the default for
+# Stephenson scores is 2, 5, 15.
 s_default <- c(2, 5, 15)
+# The default values of zeta for make_cre(), and one list of score
+# specifications per statistic for make_sre(), where statistic h uses the
+# h-th value of zeta in each stratum's own set. They are functions so that
+# this file can be read before default_degrees() exists. Jake decided on
+# 2026-12-14 that the default values of zeta are rounded to two decimals.
+# For make_cre() they are 1.01, 1.5, 2.45, 4.3, 7.92, and 15.
+degrees_cre <- function() { CMRSS:::default_degrees(30) }
+methods_sre <- function() {
+  sets <- CMRSS:::default_degrees_strata(c(5, 12, 13))
+  lapply(seq_along(sets[[1]]), function(h) {
+    lapply(sets, function(degrees) {
+      list(name = "Polynomial", r = degrees[h], std = TRUE, scale = FALSE)
+    })
+  })
+}
 # make_sre(): n = 30, m = 16 -> q_min = 5 (probability 0.0307),
 # s_max = min(floor(64 / 5), 15) = 12, default 2, 5, 12.
 s_sre_default <- c(2, 5, 12)
@@ -111,7 +132,7 @@ test_that("CRE bounds equal com_conf_quant_larger_cre with the same seed", {
   set.seed(1)
   fit <- cmrss(y ~ z, data = d, set = "treat", nperm = 500, alpha = 0.1)
   set.seed(1)
-  by_hand <- com_conf_quant_larger_cre(d$z, d$y, poly(s_default), nperm = 500,
+  by_hand <- com_conf_quant_larger_cre(d$z, d$y, poly(degrees_cre()), nperm = 500,
                                        set = "treat", alpha = 0.1, tol = 0.01)
   expect_equal(fit$bounds$lower, by_hand)
   expect_equal(fit$bounds$k, 1:15)
@@ -119,14 +140,21 @@ test_that("CRE bounds equal com_conf_quant_larger_cre with the same seed", {
 })
 
 test_that("CRE test: quantile 0.9 of the treated becomes k = n - m + floor(0.9 m)", {
+  # We use c = 1.5 so that the p-value depends on k and on the values of
+  # zeta. With this seed and the default values of zeta, rounded to two
+  # decimals as Jake decided on 2026-12-14, comb_p_val_cre gives 0.262 at
+  # k = 27, 0.132 at k = 28, and 0.054 at k = 29, and with the values of
+  # zeta 2, 5, 15 it gives 0.120 at k = 28. Until 2026-12-13 we used c = 1,
+  # where the p-value is 0.004 at k = 28, at k = 29, and with either set of
+  # values of zeta, so a wrong k or the old default would have passed.
   d <- make_cre()
   set.seed(2)
-  fit <- cmrss(y ~ z, data = d, quantile = 0.9, c = 1, set = "treat",
+  fit <- cmrss(y ~ z, data = d, quantile = 0.9, c = 1.5, set = "treat",
                nperm = 500)
   set.seed(2)
   # comb_p_val_cre counts k over all n units: the floor(0.9 * 15) = 13th
   # smallest treated effect is the (30 - 15 + 13) = 28th in its numbering.
-  p_by_hand <- comb_p_val_cre(d$z, d$y, k = 28, c = 1, poly(s_default),
+  p_by_hand <- comb_p_val_cre(d$z, d$y, k = 28, c = 1.5, poly(degrees_cre()),
                               nperm = 500)
   expect_equal(fit$test$k, 13)
   expect_equal(fit$test$p.value, p_by_hand)
@@ -138,7 +166,7 @@ test_that("a minus sign on the outcome tests effects on -y", {
   set.seed(3)
   fit <- cmrss(-y ~ z, data = d, set = "treat", nperm = 500)
   set.seed(3)
-  by_hand <- com_conf_quant_larger_cre(d$z, -d$y, poly(s_default),
+  by_hand <- com_conf_quant_larger_cre(d$z, -d$y, poly(degrees_cre()),
                                        nperm = 500, set = "treat",
                                        alpha = 0.05, tol = 0.01)
   expect_equal(fit$bounds$lower, by_hand)
@@ -153,7 +181,7 @@ test_that("SRE bounds equal com_block_conf_quant_larger with the default polynom
   fit <- cmrss(y ~ z | site, data = d, set = "treat", nperm = 300,
                tol = 0.05, opt.method = "ILP_highs")
   set.seed(4)
-  ml <- CMRSS:::polynomial_methods(s_sre_default, nb = c(5, 12, 13))
+  ml <- methods_sre()
   by_hand <- com_block_conf_quant_larger(d$z, d$y, d$site, set = "treat",
                                          methods.list.all = ml,
                                          opt.method = "ILP_highs",
@@ -170,7 +198,7 @@ test_that("SRE test: quantile 0.9 of the treated becomes k = floor(0.9 m)", {
   fit <- cmrss(y ~ z | site, data = d, quantile = 0.9, c = 1, set = "treat",
                nperm = 300, opt.method = "ILP_highs")
   set.seed(5)
-  ml <- CMRSS:::polynomial_methods(s_sre_default, nb = c(5, 12, 13))
+  ml <- methods_sre()
   # pval_comb_block counts k over the treated units only.
   p_by_hand <- pval_comb_block(d$z, d$y, k = floor(0.9 * m), c = 1, d$site,
                                ml, null.max = 300, opt.method = "ILP_highs",
@@ -219,7 +247,7 @@ test_that("quantile = 1 tests the largest effect: with -y, the null that no one 
   fit <- cmrss(-y ~ z, data = d, quantile = 1, c = 0, set = "treat",
                nperm = 500, tol = 0.1)
   set.seed(10)
-  p_by_hand <- comb_p_val_cre(d$z, -d$y, k = 30, c = 0, poly(s_default),
+  p_by_hand <- comb_p_val_cre(d$z, -d$y, k = 30, c = 0, poly(degrees_cre()),
                               nperm = 500)
   expect_equal(fit$test$k, 15)
   expect_equal(fit$test$p.value, p_by_hand)

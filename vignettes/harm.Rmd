@@ -159,8 +159,7 @@ Both analyses used the default rank statistics of `cmrss()`: polynomial
 rank scores with zeta = `r paste(helped$s, collapse = ", ")`, combined into
 one test. The section "Choosing s" of the
 [`cmrss()` documentation](https://bowers-illinois-edu.github.io/CMRSS/reference/cmrss.html#choosing-s)
-explains how `cmrss()` chooses these values from the numbers of treated and
-control units.
+explains how `cmrss()` chooses these values from the number of units.
 
 For the k-th smallest effect, $\tau_{(k)}$, the analysis of `y` gives a lower
 bound, `helped$bounds$lower[k]`. The analysis of `-y` gives an upper bound.
@@ -192,8 +191,13 @@ plot_bounds <- function(lower, upper, truth = NULL, zeta = NULL, mark_k = NULL,
   plot(NA, xlim = c(1, n), ylim = range(finite), xaxt = "n",
        xlab = paste(unit, "sorted from smallest to largest effect (k)"),
        ylab = ylab)
-  if (!is.null(zeta)) title(main = paste("Polynomial rank scores, zeta =",
-                                         paste(zeta, collapse = ", ")),
+  # With blocks, cmrss() keeps one set of values of zeta for each block.
+  if (is.list(zeta)) {
+    zeta_text <- paste(length(zeta[[1]]), "values of zeta in each site")
+  } else {
+    zeta_text <- paste("zeta =", paste(zeta, collapse = ", "))
+  }
+  if (!is.null(zeta)) title(main = paste("Polynomial rank scores,", zeta_text),
                             font.main = 1, cex.main = 0.9, line = 1.6)
   axis(1, at = unique(c(1, pretty(k)[pretty(k) > 1 & pretty(k) < n], n)))
   abline(h = 0, lty = 2, col = "grey50")
@@ -310,8 +314,10 @@ bounds.
 
 The same plot for the teachers, analyzed within sites, shows which sorted
 effects we can place above or below 0. These analyses also used the
-default polynomial rank scores, here with zeta =
-`r if (has_highs) paste(t_helped$s, collapse = ", ") else "(not computed)"`.
+default polynomial rank scores. Each site has its own set of values of
+zeta, from 1.01 to the number of teachers in the site, with
+`r if (has_highs) length(t_helped$s[[1]]) else "(not computed)"` values in
+every site.
 
 ```{r teachers-plot, eval = has_highs, fig.width = 7, fig.height = 5, fig.alt = "Lower and upper 95 percent bounds for each of the 233 sorted effects of the professional development program on gain."}
 t_lower <- t_helped$bounds$lower
@@ -399,14 +405,15 @@ compute the same test. `cmrss()` with `set = "treat"` calls
 For a block-randomized experiment the function is `pval_comb_block()`. It
 counts k over the treated units only, so the largest treated effect is
 `k = sum(Z)`, and it needs one list of score specifications per block for
-each statistic.
+each statistic. `cmrss()` kept one set of values of zeta for each site.
+Statistic h uses the h-th value of each site's set.
 
 ```{r teachers-noharm-direct, eval = has_highs}
 d <- electric_teachers
-n_sites <- length(unique(d$Site))
-ml_sites <- lapply(t_no_harm$s, function(s) {
-  lapply(seq_len(n_sites), function(b) {
-    list(name = "Polynomial", r = s, std = TRUE, scale = FALSE)
+sets <- t_no_harm$s    # one set of values of zeta for each site
+ml_sites <- lapply(seq_along(sets[[1]]), function(h) {
+  lapply(sets, function(zeta) {
+    list(name = "Polynomial", r = zeta[h], std = TRUE, scale = FALSE)
   })
 })
 pval_comb_block(d$TxAny, -d$gain, k = sum(d$TxAny), c = 0,
@@ -440,8 +447,10 @@ $(r/(n + 1))^{s - 1}$. With s = 2 the score is proportional to the rank, so
 every rank counts. With a large s nearly all the score sits on the few
 largest outcomes. With a small s the combined test has more power against
 effects shared by most units. With a large s it has more power against
-large effects in a few units. The default combines three values of s, from
-2 up to a maximum set by the numbers of treated and control units. In the
+large effects in a few units. The default combines values of s from 1.01
+up to n / 2, or up to a site's size within sites. It uses as few values
+as keep the statistic at every s in between at a correlation of at least
+0.98 with the statistic at one of them, when no unit has an effect. In the
 simulation above they were `r paste(helped$s, collapse = ", ")`. The section
 "Choosing s" in `?cmrss` gives the rule, the simulations behind it, and the
 alternative Stephenson scores (`scores = "stephenson"`).
