@@ -53,7 +53,11 @@ jobs:
           extra-packages: any::rcmdcheck, any::roxygen2, any::testthat, any::highs, any::gmp
           needs: check
 
+      # Skipped on the development version of R, where pkgload 1.5.3 cannot
+      # load a package with compiled code (r-lib/pkgload issue 348, opened
+      # 2026-12-14). Remove the if: line when a fixed pkgload is on CRAN.
       - name: Document package
+        if: matrix.config.r != 'devel'
         run: roxygen2::roxygenize()
         shell: Rscript {0}
 
