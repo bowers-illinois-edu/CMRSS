@@ -30,8 +30,10 @@ in `~/repos/combined_stephenson_tests` from CMRSS 0.2.23 to 0.2.26 (9b271aa),
 with RIQITE 1.0.2 and gmp, and pushed that change (2dd4f68). Claude ran
 the paper's `code/cre_elec_teacher_run.R` with both versions. Every limit
 from the combined test is the same. Some limits from the Caughey et al. and
-Chen and Li methods differ, by at most 0.001. Nobody has run the simulation for
-the paper's Figure 1 with 0.2.26. A simulation that installs CMRSS from David's
+Chen and Li methods differ, by at most 0.001. Claude also ran
+the simulation for the paper's Figure 1 on koelsch with 0.2.26. All 25,000
+limits from the combined test equal those in the paper's `data/` folder. The
+limits from the single Stephenson statistics differ by less than 1e-13. A simulation that installs CMRSS from David's
 `main` gets 0.2.26.
 
 The next section is out of date about where the repositories stand, about `devtools::check()`, about the missing NEWS entry, and about
