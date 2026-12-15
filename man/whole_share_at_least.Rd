@@ -2,9 +2,12 @@
 % Please edit documentation in R/whole_sums.R
 \name{whole_share_at_least}
 \alias{whole_share_at_least}
+\alias{whole_share_at_least_r}
 \title{Share of whole-number null statistics at or above a whole number}
 \usage{
 whole_share_at_least(stat.null, stat.min)
+
+whole_share_at_least_r(stat.null, stat.min)
 }
 \arguments{
 \item{stat.null}{Null statistics from \code{whole_null()}.}
@@ -17,5 +20,10 @@ The share of the null statistics at least as large as
 }
 \description{
 Share of whole-number null statistics at or above a whole number
+}
+\details{
+The search is in C++, because finding the confidence limits needs
+it tens of thousands of times. \code{whole_share_at_least_r()} does the
+same search in R. The tests compare the two, and nothing else calls it.
 }
 \keyword{internal}

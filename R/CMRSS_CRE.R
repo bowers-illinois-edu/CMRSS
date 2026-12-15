@@ -535,36 +535,56 @@ comb_null_dist_cre = function(n, m, methods.list, Z.perm = NULL, nperm = 10^4, s
 #' @param methods.list A list of method specifications.
 #' @param Z.perm Optional permutation matrix.
 #' @param nperm Number of permutations for null distribution.
-#' @param stat.null.mult Optional pre-computed null distribution matrix.
+#' @param stat.null.mult Optional pre-computed null distribution: a matrix
+#'   with one row for each statistic, or a list from \code{null_stats_cre()}.
+#' @param ind.sort.treat Optional indices of the treated units in increasing
+#'   order of their outcomes, from \code{sort_treat()}. A caller that tests
+#'   many hypotheses on the same data sorts once and passes the order.
 #'
 #' @return A numeric minimum p-value.
 #'
 #' @keywords internal
-min_p_multiple_rank_sum <- function(Z, Y, k, c, methods.list, Z.perm = NULL, nperm, stat.null.mult = NULL){
-  
+min_p_multiple_rank_sum <- function(Z, Y, k, c, methods.list, Z.perm = NULL, nperm,
+                                    stat.null.mult = NULL, ind.sort.treat = NULL){
+
   n = length(Z)
   m = sum(Z)
-  
+  H = length(methods.list)
+
   # As in comb_null_dist_cre(): a list from null_stats_cre(), or the rows of
   # a matrix of ordinary numbers that the caller supplied.
   if(is.null(stat.null.mult)){
     stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
   }
-
-  H = length(methods.list)
-  pval.vec = rep(NA, H)
-  for (i in 1 : H){
-    method.list = methods.list[[i]]
-    if(is.list(stat.null.mult)){
-      stat.null = stat.null.mult[[i]]
-    } else {
-      stat.null = stat.null.mult[i, ]
-    }
-    pval.vec[i] = pval_cre(Z = Z, Y = Y, k = k, c = c, Z.perm = Z.perm, method.list = method.list, stat.null = stat.null)
+  if(!is.list(stat.null.mult)){
+    stat.null.mult = lapply(seq_len(H), function(h){ stat.null.mult[h, ] })
   }
 
-  min.pval = min(pval.vec)
-  return(min.pval)
+  # The ranks depend on k and c and not on the score, so one ranking serves
+  # every score. They must be computed again for every k and c.
+  treated = treated_ranks_under_hypothesis(Z, Y, k, c, ind.sort.treat)
+
+  # Each score is compared as pval_cre() compares it. The observed sums of
+  # the whole-number scores come from one call. sums has a place for every
+  # score, so that each sum stays with its own null statistics when the list
+  # also holds other kinds of score.
+  whole = vapply(stat.null.mult, is_whole_null, logical(1))
+  sums = vector("list", H)
+  if(any(whole)){
+    sums[whole] = whole_sums_at_ranks(treated, lapply(stat.null.mult[whole], function(x){ x$scores }))
+  }
+  pval.vec = vapply(seq_len(H), function(h){
+    stat.null = stat.null.mult[[h]]
+    if(whole[h]){
+      return( whole_share_at_least(stat.null, sums[[h]]) )
+    }
+    if(is_exact_null(stat.null)){
+      return( exact_share_at_least(stat.null, treated) )
+    }
+    share_at_least( stat.null, sum( rank_score(n, methods.list[[h]])[treated] ) )
+  }, numeric(1))
+
+  return(min(pval.vec))
 }
 
 
@@ -708,7 +728,7 @@ com_conf_quant_larger_trt <- function( Z, Y, methods.list = NULL,
   c.min = Y1.min - Y0.max - tol
 
 
-  # sort the treated units
+  # sort the treated units: once, because their order does not depend on k or c
   if(is.null(ind.sort.treat)){
     ind.sort.treat = sort_treat(Y, Z)
   }
@@ -727,19 +747,26 @@ com_conf_quant_larger_trt <- function( Z, Y, methods.list = NULL,
       }
       ## XL: an alternative way that using minus min pval as the test statistic
       f <- function(c){
-        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult)
+        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult,
+                                           ind.sort.treat = ind.sort.treat)
         return(-min.pval - tie_tolerance(min.pval) - thres.minus.min.pval)
       }
 
       # check whether f(-Inf) = f(c.min) > 0 #
-      if( f(c.min) <= 0 ){
+      # Each value of f is a combined test, so f is computed once at each
+      # end and uniroot() is given both values. They are computed again for
+      # the next k, because f depends on k.
+      f.min = f(c.min)
+      f.max = f(c.max)
+      if( f.min <= 0 ){
         c.sol = -Inf
       }
-      if( f(c.max) > 0){
+      if( f.max > 0){
         c.sol = c.max
       }
-      if( f(c.min) > 0 & f(c.max) <= 0 ){
-        c.sol = uniroot(f, interval = c(c.min, c.max), extendInt = "downX", tol = tol)$root
+      if( f.min > 0 & f.max <= 0 ){
+        c.sol = uniroot(f, interval = c(c.min, c.max), f.lower = f.min, f.upper = f.max,
+                        extendInt = "downX", tol = tol)$root
         # find the min c st p-value > alpha <==> f <= 0 #
         c.sol = round(c.sol, digits = -log10(tol))
         if( f(c.sol) <= 0 ){
@@ -775,19 +802,26 @@ com_conf_quant_larger_trt <- function( Z, Y, methods.list = NULL,
       }
       ## XL: an alternative way that using minus min pval as the test statistic
       f <- function(c){
-        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult)
+        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult,
+                                           ind.sort.treat = ind.sort.treat)
         return(-min.pval - tie_tolerance(min.pval) - thres.minus.min.pval)
       }
 
       # check whether f(-Inf) = f(c.min) > 0 #
-      if( f(c.min) <= 0 ){
+      # Each value of f is a combined test, so f is computed once at each
+      # end and uniroot() is given both values. They are computed again for
+      # the next k, because f depends on k.
+      f.min = f(c.min)
+      f.max = f(c.max)
+      if( f.min <= 0 ){
         c.sol = -Inf
       }
-      if( f(c.max) > 0){
+      if( f.max > 0){
         c.sol = c.max
       }
-      if( f(c.min) > 0 & f(c.max) <= 0 ){
-        c.sol = uniroot(f, interval = c(c.min, c.max), extendInt = "downX", tol = tol)$root
+      if( f.min > 0 & f.max <= 0 ){
+        c.sol = uniroot(f, interval = c(c.min, c.max), f.lower = f.min, f.upper = f.max,
+                        extendInt = "downX", tol = tol)$root
         # find the min c st p-value > alpha <==> f <= 0 #
         c.sol = round(c.sol, digits = -log10(tol))
         if( f(c.sol) <= 0 ){

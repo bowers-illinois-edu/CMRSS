@@ -12,7 +12,8 @@ min_p_multiple_rank_sum(
   methods.list,
   Z.perm = NULL,
   nperm,
-  stat.null.mult = NULL
+  stat.null.mult = NULL,
+  ind.sort.treat = NULL
 )
 }
 \arguments{
@@ -30,7 +31,12 @@ min_p_multiple_rank_sum(
 
 \item{nperm}{Number of permutations for null distribution.}
 
-\item{stat.null.mult}{Optional pre-computed null distribution matrix.}
+\item{stat.null.mult}{Optional pre-computed null distribution: a matrix
+with one row for each statistic, or a list from \code{null_stats_cre()}.}
+
+\item{ind.sort.treat}{Optional indices of the treated units in increasing
+order of their outcomes, from \code{sort_treat()}. A caller that tests
+many hypotheses on the same data sorts once and passes the order.}
 }
 \value{
 A numeric minimum p-value.

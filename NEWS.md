@@ -1,3 +1,32 @@
+# CMRSS 0.2.26
+
+## Faster
+
+- `com_conf_quant_larger_cre()`, and `cmrss()` for a completely randomized
+  experiment, compute the confidence limits faster and return the same
+  limits. With 500 units and 10,000 assignments per call, the combined test
+  and all 500 limits took 2.0 seconds where 0.2.25 took 9.8 with four
+  Stephenson scores, and 8.6 seconds where 0.2.25 took 16.4 with the default
+  polynomial scores. CMRSS now computes the test once at each end of the
+  range it searches, sorts the treated outcomes once, and ranks the units
+  once for all the scores.
+- For Stephenson scores two steps are now in C++. CMRSS has compiled code
+  for the first time, so installing it from GitHub needs a C++ compiler:
+  Xcode's command line tools on a Mac, or Rtools on Windows.
+
+## Changed
+
+- When the user gives no `s`, `cmrss()` with polynomial scores now combines
+  values of zeta from 1.01 to n / 2, with the ratio of successive values of
+  2 zeta - 1 at most 2.24. In a block-randomized experiment each block has
+  its own set, from 1.01 to the number of units in the block. With matched
+  pairs `cmrss()` uses zeta = 2 alone. Through
+  0.2.25 the default was three values, the same in every block. Results from
+  the default call therefore change. See "Choosing s" in `?cmrss`.
+- `cmrss()` has a new argument, `tied_share`, for outcomes in which many
+  units share the lowest value. It sets the lowest zeta of the default set.
+  `cmrss()` warns when the observed share would raise that lowest zeta.
+
 # CMRSS 0.2.25
 
 ## Fixed

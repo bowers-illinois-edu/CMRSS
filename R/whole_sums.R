@@ -25,7 +25,9 @@
 # The arithmetic is RIQITE's. RIQITE keeps a whole number of any size in
 # several doubles, and "RIQITE's form" below means whole numbers kept that
 # way. Every call that CMRSS makes to RIQITE's whole-number functions is in
-# this file, so that a change in those functions changes one file here.
+# this file, so that a change in those functions changes one file here. The
+# C++ code in src/whole_numbers.cpp reads RIQITE's form directly, so it must
+# change if that form does. Only this file calls it.
 #
 # Polynomial scores, at any degree, take another route (R/exact_order.R),
 # because their whole numbers can be too long to keep: at zeta = 50,000 one
@@ -207,6 +209,26 @@ is_whole_null <- function(x) {
   inherits(x, "cmrss_whole_null")
 }
 
+#' Sums of several sets of scores over the treated units, without rounding
+#'
+#' The confidence limits need the observed statistic of every score at
+#' thousands of values of c. This C++ code adds the scores at the treated
+#' ranks directly, where \code{RIQITE::whole_sums()} multiplies a whole
+#' matrix of scores by a column of 0s and 1s for each score.
+#'
+#' @param ranks The ranks of the treated units, each a different whole number
+#'   from 1 to the number of units.
+#' @param scores A list of whole-number scores in RIQITE's form, each with
+#'   one score for every rank.
+#'
+#' @return A list with one whole number in RIQITE's form for each element of
+#'   \code{scores}, in the same order.
+#'
+#' @keywords internal
+whole_sums_at_ranks <- function(ranks, scores) {
+  .Call(C_whole_sums_at_ranks, ranks, scores)
+}
+
 #' Share of whole-number null statistics at or above a whole number
 #'
 #' @param stat.null Null statistics from \code{whole_null()}.
@@ -215,8 +237,22 @@ is_whole_null <- function(x) {
 #' @return The share of the null statistics at least as large as
 #'   \code{stat.min}, with equal numbers tied and no others.
 #'
+#' @details The search is in C++, because finding the confidence limits needs
+#'   it tens of thousands of times. \code{whole_share_at_least_r()} does the
+#'   same search in R. The tests compare the two, and nothing else calls it.
+#'
 #' @keywords internal
 whole_share_at_least <- function(stat.null, stat.min) {
+  # share_at_least() in R/ties.R, which handles ordinary numbers, also
+  # returns a count divided by nperm. The combined test compares shares
+  # from both functions, and equal counts then give equal shares.
+  .Call(C_whole_count_at_least, stat.null$sorted, stat.min) /
+    length(stat.null$ascending)
+}
+
+#' @rdname whole_share_at_least
+#' @keywords internal
+whole_share_at_least_r <- function(stat.null, stat.min) {
   nperm <- length(stat.null$ascending)
   # Find how many sorted statistics are below stat.min by halving the
   # range that can hold the answer. That takes about log2(nperm)
@@ -234,9 +270,6 @@ whole_share_at_least <- function(stat.null, stat.min) {
       upper <- middle - 1
     }
   }
-  # share_at_least() in R/ties.R, which handles ordinary numbers, also
-  # returns a count divided by nperm. The combined test compares shares
-  # from both functions, and equal counts then give equal shares.
   (nperm - below) / nperm
 }
 
