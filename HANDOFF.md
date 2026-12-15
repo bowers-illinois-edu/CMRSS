@@ -1,5 +1,5 @@
 ---
-next: Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. HANDOFF.md quotes the warning in full in the section "The default values of zeta and the warning about ties (2026-12-14)". After that Jake says whether Claude may run devtools::check() on the branch whole-number-polynomial.
+next: Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. The full text of the warning is in the section "The default values of zeta and the warning about ties (2026-12-14)". After that Jake says whether Claude may run devtools::check() on the branch whole-number-polynomial.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -14,8 +14,7 @@ waiting_for:
 This section records the work of 2026-12-14 on the branch
 `whole-number-polynomial`. That night, at Jake's request, Claude committed
 all of it. Claude pushed the branch to Jake's fork and then, at Jake's
-request, to David's repository. Afterward `git status` showed no
-uncommitted file.
+request, to David's repository. No file was left uncommitted.
 
 ### Where the repositories stand at the end of 2026-12-14
 
@@ -32,10 +31,9 @@ uncommitted file.
   - aea06e3: the default values of zeta, the argument `tied_share`, and
     the warning, with their tests and help pages. DESCRIPTION still says
     0.2.25. No NEWS entry describes this work.
-  - 8b5b46b, f44fb3d, d58dfae, 973fa13, and the commit that adds this
-    section: changes to HANDOFF.md only.
-- `main` is at 5a42ef2 in both repositories: CMRSS 0.2.24 and a repair of
-  the check and site workflows. Nothing on `whole-number-polynomial` is in
+  - Every commit after aea06e3 changes HANDOFF.md only.
+- `main` is at 5a42ef2 in both repositories. That commit is CMRSS 0.2.24
+  with a repair of the check and site workflows. Nothing on `whole-number-polynomial` is in
   `main`. Whether and when the branch goes to `main` is Jake's decision.
   Nobody has asked him yet.
 - The local branch `whole-number-cre` (17afcc1) is already contained in
@@ -49,12 +47,13 @@ uncommitted file.
 Before committing aea06e3, Claude ran `devtools::test()`. R evaluated 1578
 expectations. None failed. Four tests were skipped: the tests of
 `perm_pvalue()` in `test-perm-pvalue-correction.R`, which wait on PLAN.md
-item 4A, as before. Two warnings came from the tests that use
-`electric_teachers`. They are CMRSS's intended warning that 29 of 233
+item 4A, as before. R gave two warnings in the tests that use
+`electric_teachers`. Both are CMRSS's intended warning that 29 of 233
 units share the outcome 10. Nobody has run `devtools::check()` on aea06e3.
-The last package check was of the rounding work (a094203 and 575f9db), in
-a clean copy without the tests of the default values of zeta. It gave 0
-errors, 0 warnings, and 1 note, about the .git file of the clean copy.
+Claude last ran a package check on the rounding work (a094203 and
+575f9db), in a clean copy of the repository without the tests of the
+default values of zeta. It gave 0 errors, 0 warnings, and 1 note. The note
+was about the .git file of the clean copy.
 
 ### What Jake decided and what Claude wrote
 
@@ -150,8 +149,9 @@ Work that Claude still owes:
 
 ### The next: line as it stood during 2026-12-13 and 2026-12-14
 
-On 2026-12-14 the header's next: line had grown to hold each of its earlier
-versions. They are kept here verbatim, newest first, because several record
+On 2026-12-13 and 2026-12-14, each session that rewrote the header's next:
+line kept the old text after the words "Earlier text of this line". Those
+versions are kept here verbatim, newest first. Several of them record
 decisions that no other section records: cases 2 to 6 of the default values
 of zeta, rounding zeta to two decimals, reading supplied scores as their
 15-significant-digit decimals, and the test of 60 digits at n = 100,000.
