@@ -15,20 +15,23 @@ Jake asked Claude to take `memos/` out of the public CMRSS repositories. The
 147 files that were on `main` are in `combined_stephenson_tests`, in
 `Memos/cmrss_memos/`. They are still in the Git history of CMRSS. On GitHub
 the branch `whole-number-polynomial` still has all 147 files and the branch
-`min-stat-breakpoints` has 2 of them. A path below that starts with `memos/` refers to that folder,
-except for the paths in the next section. Those are in
-`Memos/cmrss_speed_2026-12/`.
+`min-stat-breakpoints` has 2 of them.
+
+Paths that start with `memos/` in the rest of this file are the old ones. Look
+for those files in `Memos/cmrss_memos/`. The files that the next section names
+are in `Memos/cmrss_speed_2026-12/` instead.
 
 Jake also has `memos/` on his laptop, where Git ignores it. If he checks out
 an older commit or a branch that has these files and then returns to `main`,
 Git deletes them from the laptop. The copies in the paper's repository stay.
 
-## Fewer optimization problems for stratified limits (2026-12-15)
+## CMRSS 0.2.27: stratified limits (2026-12-15)
 
 For each confidence limit in a stratified experiment, CMRSS solved two
 optimization problems and then solved the same two again. Codex proposed
-solving each once. The function is `com_block_conf_quant_larger()`. Two agents evaluated the proposal. Jake approved
-the change, and Claude committed it with Codex's tests as CMRSS 0.2.27.
+solving each once. The function is `com_block_conf_quant_larger()`. Two agents
+evaluated the proposal. Jake approved the change, and Claude committed it with
+Codex's tests as CMRSS 0.2.27.
 `devtools::check()` gave 0 errors, 0 warnings and 0 notes. The paper's
 stratified analysis gives the same limits with 0.2.10, 0.2.26 and the change.
 Its `renv.lock` still names 0.2.26.
