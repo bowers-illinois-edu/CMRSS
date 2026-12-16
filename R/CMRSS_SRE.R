@@ -985,6 +985,20 @@ com_null_dist_block_stratum <- function(Z, block, methods.list.all,
 #' @return The p-value (and test statistic) for testing the specified
 #'   null hypothesis of interest.
 #'
+#' @section When HiGHS does not reach an optimum:
+#' The p-value needs the minimum of an integer program. HiGHS solves it
+#' first with presolve on and, if that stops with an error or without an
+#' optimum, with presolve off. For the combined program
+#' (\code{comb.method = 1}) it then solves the program with finite bounds on
+#' the statistics, with presolve on and then off. If no solve reaches an
+#' optimum, the function stops with an error that
+#' suggests \code{opt.method = "LP_highs"} (the relaxed program, whose
+#' minimum is no larger, so its p-value is at least the one the integer
+#' program would give) or
+#' \code{opt.method = "ILP_gurobi"}. A simulation that must keep going can
+#' set \code{options(CMRSS.solver_failure = "na")}; the p-value is then
+#' \code{NA}, with a warning.
+#'
 #' @examples
 #' \dontrun{
 #' # Load the electric teachers dataset
@@ -1033,6 +1047,8 @@ pval_comb_block <- function(Z, Y, k, c,
                             opt.method = "ILP_auto",
                             comb.method = 1) {
 
+  check_outcome_ties(Y)
+
   # Parse optimization method to get solver and exactness
   opt_params <- parse_opt_method(opt.method)
   exact <- opt_params$exact
@@ -1047,11 +1063,23 @@ pval_comb_block <- function(Z, Y, k, c,
   # With p = m - k, the LP is feasible only when k is in 1..m; outside this
   # range the LP is infeasible, the test statistic returns Inf, and the
   # function previously reported p.value = 0 silently (false rejection).
+  # The message speaks to the user: it says what k counts and gives the
+  # range, rather than citing a source line they cannot see.
   if (!is.numeric(k) || length(k) != 1L || k < 1 || k > m) {
-    stop(sprintf(
-      "k = %s is outside the feasible range 1..sum(Z) = %d for the current LP coverage constraint p = m - k at R/CMRSS_SRE.R:1034.",
+    stop(sprintf(paste0(
+      "k = %s, but pval_comb_block() tests the k-th smallest effect among ",
+      "the treated units, so k must be between 1 and sum(Z) = %d. ",
+      "For the 90th percentile of treated effects use k = floor(0.9 * sum(Z)). ",
+      "For quantiles of all units' effects use ",
+      "com_block_conf_quant_larger(set = \"all\")."),
       format(k), m
     ))
+  }
+  # tau_(2.5) is not a quantile, so a fractional k would answer a question
+  # nobody can state; the LP would accept it without complaint.
+  if (k != round(k)) {
+    stop(sprintf("k = %s must be a whole number between 1 and sum(Z) = %d.",
+                 format(k), m))
   }
 
   block.sum <- summary_block(Z, block)
@@ -1076,7 +1104,11 @@ pval_comb_block <- function(Z, Y, k, c,
     coeflists <- comb_matrix_block(Z, Y, block, c, methods.list.all, scores.list.all, block.sum)
     stat.min <- solve_optimization(Z, block, weight, coeflists, p, ms_list,
                                     exact, block.sum, solver)$obj
-    pval <- mean(stat.null >= stat.min)
+    # Null draws equal to stat.min up to rounding count as at or above it
+    # (R/ties.R): stat.min comes from an integer program and the draws from
+    # sums over permuted assignments, so equal values can differ in the last
+    # digits.
+    pval <- share_at_least(stat.null, stat.min)
 
   } else {
     # Method 2: Max across methods within each stratum first, then combine
@@ -1093,7 +1125,11 @@ pval_comb_block <- function(Z, Y, k, c,
     coeflist <- max_comb_matrix_block_stratum(Z, Y, block, c, methods.list.all,
                                               scores.list.all, block.sum = NULL, weight = weight)
     stat.min <- solve_stratum_optimization(coeflist, p, exact = exact, solver = solver)$obj
-    pval <- mean(stat.null >= stat.min)
+    # Null draws equal to stat.min up to rounding count as at or above it
+    # (R/ties.R): stat.min comes from an integer program and the draws from
+    # sums over permuted assignments, so equal values can differ in the last
+    # digits.
+    pval <- share_at_least(stat.null, stat.min)
   }
 
   if (statistic == TRUE) {
@@ -1208,6 +1244,15 @@ com_block_conf_quant_larger_trt <- function(Z, Y,
     }
   }
 
+  # The critical value's position must count the simulated assignments
+  # actually used. A caller-supplied Z.perm or stat.null can differ in length
+  # from null.max; using null.max then picks the wrong order statistic (with
+  # 2000 draws and null.max = 10^4, alpha = 0.10 became alpha = 0.50).
+  null.max <- length(stat.null)
+  # pval_comb_block() counts draws at or above stat.min - tie_tolerance(stat.min)
+  # (R/ties.R), so it rejects iff that count is at most floor(null.max * alpha),
+  # iff thres < stat.min - tolerance. The target functions below test exactly
+  # that, so the interval agrees with the p-value.
   thres <- sort(stat.null, decreasing = TRUE)[floor(null.max * alpha) + 1]
 
   # The statistic changes only at the within-block treated-minus-control
@@ -1242,7 +1287,7 @@ com_block_conf_quant_larger_trt <- function(Z, Y,
       stat.min <- solve_stratum_optimization(build_coef(c), p, exact = exact,
                                              solver = solver)$obj
     }
-    stat.min - thres
+    stat.min - tie_tolerance(stat.min) - thres
   }
 
   Y1.max <- max(Y[Z == 1])
@@ -1266,15 +1311,18 @@ com_block_conf_quant_larger_trt <- function(Z, Y,
 
       f <- function(c) excess(c, p)
 
-      tmp1 <- f(c.min)
-      tmp2 <- f(c.max)
-      if (tmp1 <= 0) {
+      # Each value of f solves an optimization problem, so f is computed once
+      # at each end. It is computed again for the next k, because f depends
+      # on k.
+      f.min <- f(c.min)
+      f.max <- f(c.max)
+      if (f.min <= 0) {
         c.sol <- -Inf
       }
-      if (tmp2 > 0) {
+      if (f.max > 0) {
         c.sol <- c.max
       }
-      if (tmp1 > 0 & tmp2 <= 0) {
+      if (f.min > 0 & f.max <= 0) {
         c.sol <- search_limit(f, breakpoints, probes, c.min, c.max)
       }
       quantiles[k] <- c.sol
@@ -1309,15 +1357,18 @@ com_block_conf_quant_larger_trt <- function(Z, Y,
 
       f <- function(c) excess(c, p)
 
-      tmp1 <- f(c.min)
-      tmp2 <- f(c.max)
-      if (tmp1 <= 0) {
+      # Each value of f solves an optimization problem, so f is computed once
+      # at each end. It is computed again for the next k, because f depends
+      # on k.
+      f.min <- f(c.min)
+      f.max <- f(c.max)
+      if (f.min <= 0) {
         c.sol <- -Inf
       }
-      if (tmp2 > 0) {
+      if (f.max > 0) {
         c.sol <- c.max
       }
-      if (tmp1 > 0 & tmp2 <= 0) {
+      if (f.min > 0 & f.max <= 0) {
         c.sol <- search_limit(f, breakpoints, probes, c.min, c.max)
       }
       quantiles[j] <- c.sol
@@ -1378,13 +1429,21 @@ com_block_conf_quant_larger_trt <- function(Z, Y,
 #'   }
 #' @param stat.null An vector whose empirical distribution
 #'   approximates the randomization distribution of the combined
-#'   stratified rank sum statistic.
+#'   stratified rank sum statistic. With \code{set = "control"} it must be
+#'   the null distribution for the relabeled experiment, in which the
+#'   control units are treated. It cannot be used with \code{set = "all"},
+#'   because the two halves need different null distributions; supply
+#'   \code{Z.perm} instead.
 #' @param null.max A positive integer representing the number of
 #'   permutations for approximating the randomization distribution of
-#'   the rank sum statistic.
+#'   the rank sum statistic. Ignored when \code{Z.perm} or
+#'   \code{stat.null} is supplied: the number of columns of \code{Z.perm},
+#'   or the length of \code{stat.null}, is used instead.
 #' @param Z.perm Optional pre-computed n x null.max matrix of permuted
-#'   treatment assignments. If provided, this matrix will be used instead
-#'   of generating new permutations. Can be generated using
+#'   treatment assignments, in the original labeling (1 = treated). If
+#'   provided, this matrix will be used instead of generating new
+#'   permutations; for the control bounds the function uses
+#'   \code{1 - Z.perm}. Can be generated using
 #'   \code{assign_block(summary_block(Z, block), null.max)}.
 #' @param tol A numerical object specifying the precision of the
 #'   obtained confidence intervals. For example, if tol = 10^(-3),
@@ -1474,7 +1533,22 @@ com_block_conf_quant_larger <- function(Z, Y,
                                         tol = 0.01,
                                         alpha = 0.1) {
 
+  check_outcome_ties(Y)
   n <- length(Z)
+
+  # The control bounds come from the relabeled experiment (Z <- 1 - Z,
+  # Y <- -Y). Simulated assignments must be relabeled the same way, as
+  # com_conf_quant_larger_cre does; otherwise every column scores the wrong
+  # units.
+  Z.perm.control <- if (is.null(Z.perm)) NULL else 1 - Z.perm
+
+  # One null distribution cannot serve both halves: the relabeled experiment
+  # has nb - mb treated units per stratum rather than mb.
+  if (set == "all" && !is.null(stat.null)) {
+    stop("stat.null cannot be used with set = \"all\": the treated and ",
+         "control halves need different null distributions. Supply Z.perm ",
+         "instead, or call set = \"treat\" and set = \"control\" separately.")
+  }
 
   if (set == "treat") {
     ci.treat <- com_block_conf_quant_larger_trt(Z, Y, block,
@@ -1497,7 +1571,7 @@ com_block_conf_quant_larger <- function(Z, Y,
                                                   weight.name,
                                                   opt.method,
                                                   comb.method,
-                                                  stat.null, null.max, Z.perm, tol,
+                                                  stat.null, null.max, Z.perm.control, tol,
                                                   alpha)
     ci.control <- ci.control[(n - sum(Z) + 1):n]
     return(ci.control)
@@ -1523,7 +1597,7 @@ com_block_conf_quant_larger <- function(Z, Y,
                                                   weight.name,
                                                   opt.method,
                                                   comb.method,
-                                                  stat.null, null.max, Z.perm, tol,
+                                                  stat.null, null.max, Z.perm.control, tol,
                                                   alpha = alpha / 2)
     ci.control <- ci.control[(n - sum(Z) + 1):n]
 

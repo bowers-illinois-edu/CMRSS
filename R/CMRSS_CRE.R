@@ -73,8 +73,14 @@ assign_CRE <- function(n, m, nperm){
 #'   \itemize{
 #'     \item \code{name}: "Wilcoxon", "Stephenson", or "Polynomial"
 #'     \item \code{s}: (for Stephenson) the parameter s
+#'     \item \code{divide_by_top}: (for Stephenson) logical. TRUE, and also
+#'       when left out, divides every score by the top unit's score
+#'       choose(n - 1, s - 1), so scores run from 0 to 1. FALSE gives the
+#'       binomial coefficients choose(r - 1, s - 1) themselves.
 #'     \item \code{r}: (for Polynomial) the power parameter
 #'     \item \code{std}: (for Polynomial) logical, use Puri(1965) normalization
+#'     \item \code{j}: (for TopCount and Ramp) the number of top ranks the
+#'       score looks at, a whole number from 1 to n
 #'     \item \code{scale}: logical, standardize scores to mean 0 and sd 1
 #'   }
 #'
@@ -82,16 +88,61 @@ assign_CRE <- function(n, m, nperm){
 #'
 #' @details
 #' Polynomial scores optionally use Puri(1965) normalization.
-#' Stephenson scores use binomial coefficients.
+#' Stephenson scores use binomial coefficients, by default divided by the
+#' top unit's score. The division is computed on the log scale,
+#' exp(lchoose(r - 1, s - 1) - lchoose(n - 1, s - 1)), because the
+#' coefficients themselves exceed the largest double once they pass about
+#' 1e308: with s = 500, from n = 1,032 on, where the undivided scores are Inf
+#' and every p-value is NA. Without strata the division changes no p-value,
+#' since the observed statistic and every null draw are multiplied by the
+#' same constant. With strata of unequal size it changes the test, because
+#' each stratum's scores are divided by a different number: undivided, a
+#' stratum of 100 with s = 10 has top score choose(99, 9) = 1.7e12 and a
+#' stratum of 20 has choose(19, 9) = 92,378, so the larger stratum carries
+#' nearly all the weight.
 #' Wilcoxon scores are simply the ranks 1 to n.
+#' TopCount scores are 1 at the top j ranks and 0 below, so the rank sum
+#' over the treated units is the number of treated units among the top j
+#' ranks, which under complete randomization and no effect is
+#' hypergeometric. Ramp scores are 0 below rank n - j and rise in equal
+#' steps, 1/j, 2/j, ..., 1, over the top j ranks, so they order the units
+#' within the top j where the count does not. Every nondecreasing score is a
+#' nonnegative mixture of TopCount scores over j (its increments are the
+#' weights), which is how a polynomial score averages top-rank counts over
+#' many j; these two are the ends of that construction, for use beside the
+#' polynomial and Stephenson scores in the combined test. Both are
+#' nondecreasing, as the worst case over the exempt units requires.
 #'
 #' @examples
 #' rank_score(5, list(name = "Wilcoxon", scale = FALSE))
 #' rank_score(5, list(name = "Stephenson", s = 3, scale = FALSE))
+#' rank_score(5, list(name = "Stephenson", s = 3, divide_by_top = FALSE, scale = FALSE))
 #' rank_score(5, list(name = "Polynomial", r = 2, std = TRUE, scale = FALSE))
+#' rank_score(5, list(name = "TopCount", j = 2))
+#' rank_score(5, list(name = "Ramp", j = 3))
 #'
 #' @export
 rank_score <- function(n, method.list = list(name = "Polynomial", r, std = TRUE, scale = FALSE) ){
+  known = c("Polynomial", "Stephenson", "Wilcoxon", "TopCount", "Ramp")
+  if(is.null(method.list$name) || !(method.list$name %in% known)){
+    stop(sprintf("rank_score() knows the scores %s, not '%s'.",
+                 paste(known, collapse = ", "), as.character(method.list$name)))
+  }
+  if(method.list$name %in% c("TopCount", "Ramp")){
+    j = method.list$j
+    if(is.null(j) || length(j) != 1L || !is.numeric(j) || j != round(j) || j < 1 || j > n){
+      stop(sprintf("%s scores need j, a whole number of top ranks from 1 to n = %d.", method.list$name, n))
+    }
+    if(method.list$name == "TopCount"){
+      score = as.numeric(c(1:n) > n - j)
+    } else {
+      # 0 up to rank n - j, then 1/j, 2/j, ..., 1 at ranks n - j + 1 to n
+      score = pmax(0, (c(1:n) - n + j) / j)
+    }
+    if(isTRUE(method.list$scale)){
+      score = as.numeric(scale(score))
+    }
+  }
   if(method.list$name == "Polynomial"){
     r = method.list$r
     if(isTRUE(method.list$std)) {
@@ -105,7 +156,14 @@ rank_score <- function(n, method.list = list(name = "Polynomial", r, std = TRUE,
     }
   }
   if(method.list$name == "Stephenson"){
-    score = choose( c(1:n) - 1, method.list$s - 1)
+    s = method.list$s
+    if(isFALSE(method.list$divide_by_top)){
+      score = choose( c(1:n) - 1, s - 1)
+    } else {
+      # Divided by the top score on the log scale, so the scores cannot
+      # overflow; lchoose() is -Inf below rank s, which exp() makes 0.
+      score = exp(lchoose(c(1:n) - 1, s - 1) - lchoose(n - 1, s - 1))
+    }
     if(isTRUE(method.list$scale)){
       score = as.numeric(scale(score))
     }
@@ -294,18 +352,9 @@ min_stat <- function(Z, Y, k, c, method.list = NULL,
     score = rank_score(n, method.list)
   }
 
-  # sort the treated units
-  if(is.null(ind.sort.treat)){
-    ind.sort.treat = sort_treat(Y, Z)
-  }
-
-  # get xi vector
-  xi = rep(c, n)
-  if(k < n){
-    xi[ ind.sort.treat[ ( m + 1 - min(m, n-k) ):m ] ] = Inf
-  }
-
-  stat.min = sum( score[ rank( Y - Z * xi, ties.method = "first" )[Z==1] ] )
+  # The ranks come from the function that the whole-number route uses too
+  # (R/whole_sums.R), so that both routes test one hypothesis.
+  stat.min = sum( score[ treated_ranks_under_hypothesis(Z, Y, k, c, ind.sort.treat) ] )
 
   return(stat.min)
 }
@@ -337,6 +386,37 @@ pval_cre <- function(Z, Y, k, c,
   n = length(Z)
   m = sum(Z)
 
+  # Scores that CMRSS builds from a name are compared without rounding and
+  # with no tolerance: polynomial scores by the exact order of
+  # R/exact_order.R, the others as whole numbers (R/whole_sums.R). Scores
+  # that the caller supplies are added as whole numbers too, when
+  # whole_supplied_score() can turn them into whole numbers. Null
+  # statistics that the caller supplies keep the route below.
+  if(is.null(stat.null)){
+    if(!is.null(Z.perm)){
+      nperm = ncol(Z.perm)
+    }
+    if(is.null(score)){
+      # A numeric vector when the scores have no whole-number form.
+      stat.null = null_stats_cre(n, m, list(method.list), nperm = nperm, Z.perm = Z.perm)[[1]]
+    } else {
+      equal_counts = is.null(Z.perm) || all(colSums(Z.perm) == m)
+      whole.supplied = whole_supplied_score(score, equal_counts)
+      if(!is.null(whole.supplied)){
+        stat.null = null_stats_cre(n, m, NULL, nperm = nperm, Z.perm = Z.perm,
+                                   whole.supplied = whole.supplied)[[1]]
+      }
+    }
+  }
+  if(is_exact_null(stat.null)){
+    treated = treated_ranks_under_hypothesis(Z, Y, k, c, ind.sort.treat)
+    return( exact_share_at_least( stat.null, treated ) )
+  }
+  if(is_whole_null(stat.null)){
+    stat.min = whole_min_stat(Z, Y, k, c, stat.null$scores, ind.sort.treat = ind.sort.treat)
+    return( whole_share_at_least( stat.null, stat.min ) )
+  }
+
   # get score if score is null #
   if(is.null(score)){
     score = rank_score( n, method.list )
@@ -354,7 +434,9 @@ pval_cre <- function(Z, Y, k, c,
   stat.min = min_stat(Z, Y, k, c, score = score, ind.sort.treat = ind.sort.treat, method.list = method.list )
 
   # p-value #
-  pval = mean( stat.null >= stat.min )
+  # A null draw that equals stat.min up to rounding counts as at or above it
+  # (see R/ties.R); a plain >= let rounding decide and could make p too small.
+  pval = share_at_least( stat.null, stat.min )
 
   return(pval)
 }
@@ -391,22 +473,48 @@ comb_null_dist_cre = function(n, m, methods.list, Z.perm = NULL, nperm = 10^4, s
 
   H = length(methods.list)
 
+  # Without a supplied null distribution the statistics are added without
+  # rounding where the scores allow it (R/whole_sums.R). null_stats_cre()
+  # returns a list with one element for each statistic. A matrix that the
+  # caller supplies holds ordinary numbers, one row for each statistic.
   if(is.null(stat.null.mult)){
-    stat.null.mult = null_dist_multiple(n, m, methods.list, nperm, Z.perm)
+    stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
+  }
+  if(!is.list(stat.null.mult)){
+    stat.null.mult = lapply(seq_len(H), function(j){ stat.null.mult[j, ] })
   }
 
+  # Each draw's tail share is the share of draws at or above it, counted with
+  # the rule pval_cre() uses for the observed statistic (R/ties.R), so that
+  # the observed and null shares are comparable. Before 0.2.21 this was
+  # 1 - (rank - 1) / nperm with rank() deciding near-ties by rounding, and
+  # 1 - 997/1000 is not the 3/1000 that pval_cre() computes as a count over
+  # nperm. findInterval(..., left.open = TRUE) counts the sorted draws
+  # strictly below each threshold, which gives every draw's share in
+  # O(nperm log nperm) rather than one comparison of all draws per draw.
+  #
   # How many draws there are is a property of the null distribution we now
-  # hold, not of the nperm argument.  null_dist_multiple() already takes
-  # nperm from ncol(Z.perm) when a permutation matrix is supplied, so reading
-  # the width here keeps the two in step.  Before 0.2.10 a caller who passed
-  # Z.perm together with a larger nperm got a tail.prob matrix of the wrong
-  # width and R recycled the values into it, which made comb_p_val_cre return
+  # hold, not of the nperm argument, so each row below takes its length from
+  # the statistics themselves. Before 0.2.10 a caller who passed Z.perm
+  # together with a larger nperm got a tail.prob matrix of the wrong width
+  # and R recycled the values into it, which made comb_p_val_cre return
   # p = 0 on data where the same permutations gave p = 0.8.
-  nperm = ncol(stat.null.mult)
-
-  tail.prob = matrix(NA, nrow = H, ncol = nperm)
+  tail.prob = NULL
   for(j in 1 : H){
-    tail.prob[j, ] = 1 - (rank(stat.null.mult[j,], ties.method = "min") - 1) / nperm
+    x = stat.null.mult[[j]]
+    if(is_exact_null(x)){
+      # Polynomial scores are ordered on paper (R/exact_order.R): equal
+      # statistics are tied and no others are.
+      shares = exact_tail_shares(x)
+    } else if(is_whole_null(x)){
+      # Whole numbers are compared as they are: equal statistics are tied
+      # and no others are.
+      shares = whole_tail_shares(x)
+    } else {
+      below = findInterval(x - tie_tolerance(x), sort(x), left.open = TRUE)
+      shares = (length(x) - below) / length(x)
+    }
+    tail.prob = rbind(tail.prob, shares)
   }
 
   result = apply(tail.prob, 2, min)
@@ -427,29 +535,56 @@ comb_null_dist_cre = function(n, m, methods.list, Z.perm = NULL, nperm = 10^4, s
 #' @param methods.list A list of method specifications.
 #' @param Z.perm Optional permutation matrix.
 #' @param nperm Number of permutations for null distribution.
-#' @param stat.null.mult Optional pre-computed null distribution matrix.
+#' @param stat.null.mult Optional pre-computed null distribution: a matrix
+#'   with one row for each statistic, or a list from \code{null_stats_cre()}.
+#' @param ind.sort.treat Optional indices of the treated units in increasing
+#'   order of their outcomes, from \code{sort_treat()}. A caller that tests
+#'   many hypotheses on the same data sorts once and passes the order.
 #'
 #' @return A numeric minimum p-value.
 #'
 #' @keywords internal
-min_p_multiple_rank_sum <- function(Z, Y, k, c, methods.list, Z.perm = NULL, nperm, stat.null.mult = NULL){
-  
+min_p_multiple_rank_sum <- function(Z, Y, k, c, methods.list, Z.perm = NULL, nperm,
+                                    stat.null.mult = NULL, ind.sort.treat = NULL){
+
   n = length(Z)
   m = sum(Z)
-  
-  if(is.null(stat.null.mult)){
-    stat.null.mult = null_dist_multiple(n, m, methods.list, nperm, Z.perm)
-  }
-
   H = length(methods.list)
-  pval.vec = rep(NA, H)
-  for (i in 1 : H){
-    method.list = methods.list[[i]]
-    pval.vec[i] = pval_cre(Z = Z, Y = Y, k = k, c = c, Z.perm = Z.perm, method.list = method.list, stat.null = stat.null.mult[i, ])
+
+  # As in comb_null_dist_cre(): a list from null_stats_cre(), or the rows of
+  # a matrix of ordinary numbers that the caller supplied.
+  if(is.null(stat.null.mult)){
+    stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
+  }
+  if(!is.list(stat.null.mult)){
+    stat.null.mult = lapply(seq_len(H), function(h){ stat.null.mult[h, ] })
   }
 
-  min.pval = min(pval.vec)
-  return(min.pval)
+  # The ranks depend on k and c and not on the score, so one ranking serves
+  # every score. They must be computed again for every k and c.
+  treated = treated_ranks_under_hypothesis(Z, Y, k, c, ind.sort.treat)
+
+  # Each score is compared as pval_cre() compares it. The observed sums of
+  # the whole-number scores come from one call. sums has a place for every
+  # score, so that each sum stays with its own null statistics when the list
+  # also holds other kinds of score.
+  whole = vapply(stat.null.mult, is_whole_null, logical(1))
+  sums = vector("list", H)
+  if(any(whole)){
+    sums[whole] = whole_sums_at_ranks(treated, lapply(stat.null.mult[whole], function(x){ x$scores }))
+  }
+  pval.vec = vapply(seq_len(H), function(h){
+    stat.null = stat.null.mult[[h]]
+    if(whole[h]){
+      return( whole_share_at_least(stat.null, sums[[h]]) )
+    }
+    if(is_exact_null(stat.null)){
+      return( exact_share_at_least(stat.null, treated) )
+    }
+    share_at_least( stat.null, sum( rank_score(n, methods.list[[h]])[treated] ) )
+  }, numeric(1))
+
+  return(min(pval.vec))
 }
 
 
@@ -510,19 +645,25 @@ comb_p_val_cre = function(Z, Y, k, c, methods.list,
                           Z.perm = NULL, nperm,
                           stat.null.mult = NULL
                           ){
+  check_outcome_ties(Y)
   H = length(methods.list)
   pval.vec = rep(NA, H)
   n = length(Z)
   m = sum(Z)
 
+  # One set of null statistics serves the null distribution of the smallest
+  # share and the observed shares, so both come from the same assignments.
   if(is.null(stat.null.mult)){
-    stat.null.mult = null_dist_multiple(n, m, methods.list, nperm, Z.perm)
+    stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
   }
 
   null.dist.comb = comb_null_dist_cre(n, m, methods.list, Z.perm, nperm, stat.null.mult)
 
   min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult)
-  result = mean(null.dist.comb <= min.pval) # XL: I changed
+  # Both sides are shares, a count divided by the number of assignments, so
+  # two that differ are at least 1 / nperm apart and the tie rule of
+  # R/ties.R cannot join them unless nperm is above 1e9.
+  result = share_at_most(null.dist.comb, min.pval)
   return(result)
 }
 
@@ -561,10 +702,19 @@ com_conf_quant_larger_trt <- function( Z, Y, methods.list = NULL,
     nperm = ncol(Z.perm)
   }
 
-  stat.null.mult = null_dist_multiple(n, m, methods.list, nperm, Z.perm)
+  # Added without rounding where the scores allow it (R/whole_sums.R), as in
+  # comb_p_val_cre(), so that a limit excludes c exactly when the p-value at
+  # c is at most alpha.
+  stat.null.mult = null_stats_cre(n, m, methods.list, nperm, Z.perm)
   null.dist.comb = comb_null_dist_cre(n, m, methods.list, Z.perm, nperm, stat.null.mult)
 
   # find threshold such that valid p-value <= alpha <===> min_pval < something <===>  -min_pval > -something #
+  # thres.minus.min.pval is -q, where q is the (floor(nperm * alpha) + 1)-th
+  # smallest null draw. comb_p_val_cre() counts draws at or below
+  # min.pval + tie_tolerance(min.pval) (R/ties.R), so it rejects iff that
+  # count is at most floor(nperm * alpha), iff q > min.pval + tolerance. The
+  # target functions below test exactly that, so the interval agrees with
+  # the p-value.
   thres.minus.min.pval = sort(-1*null.dist.comb, decreasing = TRUE)[ floor(nperm * alpha) + 1 ]
   thres = alpha
 
@@ -578,7 +728,7 @@ com_conf_quant_larger_trt <- function( Z, Y, methods.list = NULL,
   c.min = Y1.min - Y0.max - tol
 
 
-  # sort the treated units
+  # sort the treated units: once, because their order does not depend on k or c
   if(is.null(ind.sort.treat)){
     ind.sort.treat = sort_treat(Y, Z)
   }
@@ -597,19 +747,26 @@ com_conf_quant_larger_trt <- function( Z, Y, methods.list = NULL,
       }
       ## XL: an alternative way that using minus min pval as the test statistic
       f <- function(c){
-        stat.min = -1 * min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult)
-        return(stat.min - thres.minus.min.pval)
+        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult,
+                                           ind.sort.treat = ind.sort.treat)
+        return(-min.pval - tie_tolerance(min.pval) - thres.minus.min.pval)
       }
 
       # check whether f(-Inf) = f(c.min) > 0 #
-      if( f(c.min) <= 0 ){
+      # Each value of f is a combined test, so f is computed once at each
+      # end and uniroot() is given both values. They are computed again for
+      # the next k, because f depends on k.
+      f.min = f(c.min)
+      f.max = f(c.max)
+      if( f.min <= 0 ){
         c.sol = -Inf
       }
-      if( f(c.max) > 0){
+      if( f.max > 0){
         c.sol = c.max
       }
-      if( f(c.min) > 0 & f(c.max) <= 0 ){
-        c.sol = uniroot(f, interval = c(c.min, c.max), extendInt = "downX", tol = tol)$root
+      if( f.min > 0 & f.max <= 0 ){
+        c.sol = uniroot(f, interval = c(c.min, c.max), f.lower = f.min, f.upper = f.max,
+                        extendInt = "downX", tol = tol)$root
         # find the min c st p-value > alpha <==> f <= 0 #
         c.sol = round(c.sol, digits = -log10(tol))
         if( f(c.sol) <= 0 ){
@@ -645,19 +802,26 @@ com_conf_quant_larger_trt <- function( Z, Y, methods.list = NULL,
       }
       ## XL: an alternative way that using minus min pval as the test statistic
       f <- function(c){
-        stat.min = -1 * min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult)
-        return(stat.min - thres.minus.min.pval)
+        min.pval = min_p_multiple_rank_sum(Z, Y, k, c, methods.list, Z.perm, nperm, stat.null.mult,
+                                           ind.sort.treat = ind.sort.treat)
+        return(-min.pval - tie_tolerance(min.pval) - thres.minus.min.pval)
       }
 
       # check whether f(-Inf) = f(c.min) > 0 #
-      if( f(c.min) <= 0 ){
+      # Each value of f is a combined test, so f is computed once at each
+      # end and uniroot() is given both values. They are computed again for
+      # the next k, because f depends on k.
+      f.min = f(c.min)
+      f.max = f(c.max)
+      if( f.min <= 0 ){
         c.sol = -Inf
       }
-      if( f(c.max) > 0){
+      if( f.max > 0){
         c.sol = c.max
       }
-      if( f(c.min) > 0 & f(c.max) <= 0 ){
-        c.sol = uniroot(f, interval = c(c.min, c.max), extendInt = "downX", tol = tol)$root
+      if( f.min > 0 & f.max <= 0 ){
+        c.sol = uniroot(f, interval = c(c.min, c.max), f.lower = f.min, f.upper = f.max,
+                        extendInt = "downX", tol = tol)$root
         # find the min c st p-value > alpha <==> f <= 0 #
         c.sol = round(c.sol, digits = -log10(tol))
         if( f(c.sol) <= 0 ){
@@ -780,6 +944,7 @@ com_conf_quant_larger_cre <- function( Z, Y, methods.list,
                                        tol = 10^(-3)
 ){
 
+  check_outcome_ties(Y)
   H = length(methods.list)
   n = length(Z)
 

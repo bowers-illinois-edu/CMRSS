@@ -8,3 +8,13 @@
 ^\.github$
 ^memos$
 ^references$
+^AGENTS\.md$
+^CLAUDE\.md$
+^HANDOFF\.md$
+^PLAN\.md$
+^Makefile$
+^load\.R$
+^\.lintr$
+^\.claude$
+^KOELSCH_HANDOFF_2026-10-18\.md$
+^POINT\.md$

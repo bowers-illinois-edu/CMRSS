@@ -56,6 +56,155 @@ get_default_solver <- function() {
 }
 
 
+# HiGHS ignores constraint-matrix entries with absolute value at most 1e-9
+# and warns once per solve. Stephenson scores with a large s produce such
+# entries, and a confidence interval solves hundreds of problems, so the
+# warnings swamped the output. Removing the entries ourselves gives HiGHS the
+# matrix it would have used anyway, so no solution changes.
+drop_tiny_entries <- function(i, j, x, tiny = 1e-9) {
+  keep <- abs(x) > tiny
+  list(i = i[keep], j = j[keep], x = x[keep])
+}
+
+# HiGHS's presolve, the pass that simplifies a program before solving it,
+# sometimes stops with a C++ error ("vector::reserve") on a program that
+# HiGHS solves without presolve. On the Illinois Campus Cluster (Linux,
+# x86-64, highs 1.14.0.2) it did so in 16 of 180,000 replications of a
+# stratified simulation, and the program that failed reached the same
+# optimum with presolve off there as with presolve on elsewhere. So a solve
+# that fails is run once more with presolve off.
+#
+# One program in 20 strata of 50 units failed with presolve on and off, and
+# solved under either setting once the variables holding the statistics had
+# finite bounds (highs_com_bounds()). CMRSS 0.2.21 gave every program those
+# bounds, but on other programs they led HiGHS to return, with the status
+# "optimal", a solution that is not the minimum: 0.9009 where the minimum
+# is 0.2546 (tests/testthat/test-highs-solve-order.R). A minimum that is too
+# large gives a p-value that is too small. So the bounded program, when
+# there is one (`bounded`, a function that returns its lower and upper
+# bounds), is solved only after both unbounded solves fail, again with
+# presolve on and then off. A program that solved under 0.2.20 therefore
+# gets the same answer.
+#
+# A solve fails when it stops with an error or ends with a status other than
+# optimal. When every solve fails, the last result that came back without
+# an error goes to highs_objective(), which stops or gives NA; when every
+# solve stopped with an error, the errors are raised together.
+highs_solve_presolve_fallback <- function(..., lower, upper, bounded = NULL) {
+  attempts <- list(
+    list(what = "presolve on", lower = lower, upper = upper, presolve = NULL),
+    list(what = "presolve off", lower = lower, upper = upper, presolve = "off")
+  )
+  if (!is.null(bounded)) {
+    bnd <- bounded()
+    attempts <- c(attempts, list(
+      list(what = "bounded, presolve on", lower = bnd$lower, upper = bnd$upper, presolve = NULL),
+      list(what = "bounded, presolve off", lower = bnd$lower, upper = bnd$upper, presolve = "off")
+    ))
+  }
+  failures <- character(0)
+  returned <- NULL
+  for (a in attempts) {
+    control <- if (is.null(a$presolve)) {
+      highs::highs_control(log_to_console = FALSE)
+    } else {
+      highs::highs_control(log_to_console = FALSE, presolve = a$presolve)
+    }
+    result <- tryCatch(highs::highs_solve(..., lower = a$lower, upper = a$upper, control = control),
+                       error = function(e) e)
+    if (inherits(result, "error")) {
+      failures <- c(failures, paste0(a$what, " (", conditionMessage(result), ")"))
+      next
+    }
+    if (result$status == 7) return(result)  # 7 = kOptimal in HiGHS
+    failures <- c(failures, paste0(a$what, " (status: ", result$status_message, ")"))
+    returned <- result
+  }
+  if (!is.null(returned)) return(returned)
+  stop("HiGHS failed on every solve: ", paste(failures, collapse = "; "), call. = FALSE)
+}
+
+# Finite bounds for the variables of HiGHS_sol_com()'s program that hold
+# the statistics (eta_h) and their largest standardized value (theta).
+# Without bounds, HiGHS 1.14.0.2 sometimes stopped on the program with a
+# C++ error ("vector::reserve" on Linux, "vector" on macOS); in a
+# simulation in 20 strata of 50 units one program failed with presolve on
+# and off, and it solved with either once these variables had bounds
+# (tests/testthat/test-highs-bounded-statistics.R). Since 0.2.22 the
+# bounded program is solved only after the unbounded one fails
+# (highs_solve_presolve_fallback()).
+#
+# The bounds exclude no choice of the x's, so no optimum changes. The
+# program sets one x to 1 in each stratum (in the relaxation, the x's of a
+# stratum are weights that sum to 1), so eta_h is a sum over strata of one
+# coefficient per stratum, or of a weighted average of them, and lies
+# between the sum of each stratum's smallest coefficient and the sum of its
+# largest. theta is at least every (eta_h - mu_h) / sigma_h, so it is at
+# least the largest of the standardized lower ends; at the optimum it
+# equals the largest (eta_h - mu_h) / sigma_h, which is at most the largest
+# of the standardized upper ends. The bounds are widened by a millionth,
+# relative, so that rounding cannot cut off a choice: the program computes
+# theta's rows with 1 / sigma_h, and drop_tiny_entries() moves each
+# stratum's coefficients by at most 1e-9. They are widened by a further
+# 0.001 because when every stratum's coefficients are equal a variable's
+# lower and upper ends coincide, and HiGHS 1.14.0.2 failed on the nearly
+# fixed variables that the millionth alone left ("Solve error" with
+# objective 0 where the optimum was -3.266, or "Infeasible" with presolve
+# off). Jake chose the 0.001 on 2026-10-18.
+highs_com_bounds <- function(coeflists, weight, mb, ms_list) {
+  H <- length(coeflists)
+  B <- length(coeflists[[1]])
+  lo <- hi <- numeric(H)
+  for (h in seq_len(H)) {
+    ## each stratum's coefficients in statistic h's row, as HiGHS_sol_com() writes them
+    t_b <- lapply(seq_len(B), function(b) weight[b] * (1 / mb[b]) * coeflists[[h]][[b]][2, ])
+    lo[h] <- sum(vapply(t_b, min, numeric(1)))
+    hi[h] <- sum(vapply(t_b, max, numeric(1)))
+  }
+  lower <- c(lo, max((lo - ms_list$mu) / ms_list$sigma))
+  upper <- c(hi, max((hi - ms_list$mu) / ms_list$sigma))
+  lower <- lower - 1e-6 * pmax(1, abs(lower)) - 1e-3
+  upper <- upper + 1e-6 * pmax(1, abs(upper)) + 1e-3
+  ## a bound that is not a finite number (a sigma of 0, say) leaves its
+  ## variable unbounded, as CMRSS wrote it before 0.2.21
+  lower[!is.finite(lower)] <- -Inf
+  upper[!is.finite(upper)] <- Inf
+  list(lower = lower, upper = upper)
+}
+
+# HiGHS can finish a solve without reaching an optimum and still return an
+# objective value. A stratified p-value rests on the minimum of the
+# program, so a number that is not the minimum gives a wrong p-value (an
+# objective above the minimum gives one that is too small). Through 0.2.20
+# CMRSS warned and used the number anyway. Jake decided on 2026-10-18 that
+# in ordinary use CMRSS stops and says what to try, and that a simulation,
+# which must keep going, can set options(CMRSS.solver_failure = "na") to
+# get NA, and so an NA p-value, with a warning.
+highs_objective <- function(result) {
+  if (result$status == 7) {  # 7 = kOptimal in HiGHS
+    return(result$objective_value)
+  }
+  mode <- getOption("CMRSS.solver_failure", "error")
+  if (!(identical(mode, "error") || identical(mode, "na"))) {
+    stop("options(CMRSS.solver_failure) must be \"error\" or \"na\", not ",
+         deparse(mode), ".", call. = FALSE)
+  }
+  msg <- paste0("HiGHS did not find an optimal solution (status: ",
+                result$status_message, ").")
+  if (mode == "na") {
+    warning(msg, " The objective is NA because options(CMRSS.solver_failure = \"na\") is set.",
+            call. = FALSE)
+    return(NA_real_)
+  }
+  stop(msg, " The p-value needs the minimum of the program, so CMRSS cannot",
+       " report one from this solve. Two things to try: opt.method = \"LP_highs\"",
+       " solves the relaxed program, whose minimum is no larger, so its p-value",
+       " is at least the one the integer program would give; or",
+       " opt.method = \"ILP_gurobi\" if Gurobi is",
+       " installed. In a simulation, options(CMRSS.solver_failure = \"na\")",
+       " returns an NA p-value with a warning instead of stopping.", call. = FALSE)
+}
+
 #' Optimization function using HiGHS solver
 #'
 #' Solves the integer/linear programming problem for computing the minimum test
@@ -200,7 +349,9 @@ HiGHS_sol_com <- function(Z, block, weight, coeflists, p, ms_list, exact = TRUE,
 
   ## Create sparse constraint matrix
   n_constraints <- B + 1 + H + H
-  A <- Matrix::sparseMatrix(i = Ai, j = Aj, x = Ax, dims = c(n_constraints, n_vars))
+  kept <- drop_tiny_entries(Ai, Aj, Ax)
+  A <- Matrix::sparseMatrix(i = kept$i, j = kept$j, x = kept$x,
+                            dims = c(n_constraints, n_vars))
 
   ## Right-hand side values
   ## Constraints 1 (B equalities): rhs = 1
@@ -216,10 +367,15 @@ HiGHS_sol_com <- function(Z, block, weight, coeflists, p, ms_list, exact = TRUE,
 
   ## Variable bounds
   ## x's: [0, 1] for LP, binary for ILP
-  ## eta's: [-Inf, Inf]
-  ## theta: [-Inf, Inf]
+  ## eta's and theta: none, as through 0.2.20. The bounds of
+  ## highs_com_bounds(), which exclude no choice of the x's, are used only
+  ## if HiGHS fails without them (highs_solve_presolve_fallback()).
   lower_bounds <- c(rep(0, nn), rep(-Inf, H + 1))
   upper_bounds <- c(rep(1, nn), rep(Inf, H + 1))
+  bounded <- function() {
+    bnd <- highs_com_bounds(coeflists, weight, mb, ms_list)
+    list(lower = c(rep(0, nn), bnd$lower), upper = c(rep(1, nn), bnd$upper))
+  }
 
   ## Variable types
   ## HiGHS uses: "C" = continuous, "I" = integer
@@ -231,7 +387,7 @@ HiGHS_sol_com <- function(Z, block, weight, coeflists, p, ms_list, exact = TRUE,
   }
 
   ## Solve with HiGHS
-  result <- highs::highs_solve(
+  result <- highs_solve_presolve_fallback(
     L = obj,
     lower = lower_bounds,
     upper = upper_bounds,
@@ -240,15 +396,11 @@ HiGHS_sol_com <- function(Z, block, weight, coeflists, p, ms_list, exact = TRUE,
     rhs = rhs,
     types = types,
     maximum = FALSE,  # minimize
-    control = highs::highs_control(log_to_console = FALSE)
+    bounded = bounded
   )
 
-  ## Check if solution was found
-  if (result$status != 7) {  # 7 = kOptimal in HiGHS
-    warning("HiGHS solver did not find optimal solution. Status: ", result$status_message)
-  }
-
-  return(list(sol = result$primal_solution, obj = result$objective_value))
+  ## A solve without an optimum stops, or gives NA (highs_objective())
+  return(list(sol = result$primal_solution, obj = highs_objective(result)))
 }
 
 
@@ -369,10 +521,48 @@ Gurobi_sol_com <- function(Z, block, weight, coeflists, p, ms_list, exact = TRUE
   }
 
 
-  params <- list(OutputFlag = 0)
+  params <- add_thread_param(list(OutputFlag = 0))
   result <- gurobi::gurobi(model, params)
 
   return(list(sol = result$x, obj = result$objval))
+}
+
+
+#' Add a thread cap to a Gurobi parameter list
+#'
+#' Gurobi's default is to use every core on the machine for one solve. That is
+#' the right default for a caller solving one problem at a time, and the wrong
+#' one for a caller that is already running in parallel: a `foreach` loop over
+#' 14 workers, each solving with 14 threads, puts roughly 150 runnable threads
+#' on 14 cores and the workers queue behind each other instead of solving.
+#'
+#' Only the caller knows whether it is already parallel, so the thread count is
+#' the caller's to set, through `options(CMRSS.gurobi.threads = 1)`. Forked
+#' workers inherit R options, so setting it once before a parallel loop reaches
+#' every worker. Unset, which is the default, this returns `params` untouched
+#' and Gurobi chooses as it always has.
+#'
+#' Threads is a resource setting rather than a modelling one, so capping it
+#' does not change the solution; `tests/testthat/test-gurobi-threads.R` checks
+#' that on a four-block problem.
+#'
+#' @param params A list of Gurobi parameters.
+#'
+#' @return `params`, with `Threads` added when the option is set.
+#'
+#' @keywords internal
+add_thread_param <- function(params) {
+  threads <- getOption("CMRSS.gurobi.threads", NULL)
+  if (is.null(threads)) {
+    return(params)
+  }
+  if (!is.numeric(threads) || length(threads) != 1L || !is.finite(threads) ||
+      threads < 1) {
+    stop("option CMRSS.gurobi.threads must be a single positive integer, not ",
+         deparse(threads), call. = FALSE)
+  }
+  params$Threads <- as.integer(threads)
+  params
 }
 
 
@@ -554,7 +744,7 @@ Gurobi_sol_stratum_com <- function(coeflist, p, exact = TRUE) {
   if (exact) {
     model$vtype <- "B"
   }
-  params <- list(OutputFlag = 0)
+  params <- add_thread_param(list(OutputFlag = 0))
   result <- gurobi::gurobi(model, params)
   return(list(sol = result$x, obj = result$objval))
 }
@@ -605,7 +795,9 @@ HiGHS_sol_stratum_com <- function(coeflist, p, exact = TRUE) {
     Ai[(indx[i] + 1):indx[i + 1]] <- i
     Ax[(n + indx[i] + 1):(n + indx[i + 1])] <- coeflist[[i]][1, ]
   }
-  A <- Matrix::sparseMatrix(i = Ai, j = Aj, x = Ax, dims = c(B + 1, n))
+  kept <- drop_tiny_entries(Ai, Aj, Ax)
+  A <- Matrix::sparseMatrix(i = kept$i, j = kept$j, x = kept$x,
+                            dims = c(B + 1, n))
 
   # Right-hand side and bounds
   rhs <- c(rep(1, B), p)
@@ -622,7 +814,7 @@ HiGHS_sol_stratum_com <- function(coeflist, p, exact = TRUE) {
   }
 
   # Solve with HiGHS
-  result <- highs::highs_solve(
+  result <- highs_solve_presolve_fallback(
     L = Q,
     lower = lower_bounds,
     upper = upper_bounds,
@@ -630,15 +822,11 @@ HiGHS_sol_stratum_com <- function(coeflist, p, exact = TRUE) {
     lhs = lhs,
     rhs = rhs,
     types = types,
-    maximum = FALSE,
-    control = highs::highs_control(log_to_console = FALSE)
+    maximum = FALSE
   )
 
-  if (result$status != 7) {
-    warning("HiGHS solver did not find optimal solution. Status: ", result$status_message)
-  }
-
-  return(list(sol = result$primal_solution, obj = result$objective_value))
+  ## A solve without an optimum stops, or gives NA (highs_objective())
+  return(list(sol = result$primal_solution, obj = highs_objective(result)))
 }
 
 

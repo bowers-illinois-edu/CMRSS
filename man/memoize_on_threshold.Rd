@@ -22,7 +22,7 @@ that consumes them depends on \code{k} through the coverage bound
 \code{p}.  The confidence-interval loop runs over every \code{k} and
 revisits the same thresholds, so without a cache the same matrices are
 rebuilt many times.  Profiling in
-\code{memos/memo_cmrss_reuse_2026-09-07.qmd} recorded 520 rebuilds in a
+\code{Memos/cmrss_memos/memo_cmrss_reuse_2026-09-07.qmd} recorded 520 rebuilds in a
 single interval.
 }
 \details{

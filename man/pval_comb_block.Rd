@@ -87,6 +87,22 @@ index \eqn{k} ranges over \eqn{1, \ldots, m}; values outside that range
 make the underlying LP coverage constraint \eqn{p = m - k} infeasible and
 raise an error.
 }
+\section{When HiGHS does not reach an optimum}{
+
+The p-value needs the minimum of an integer program. HiGHS solves it
+first with presolve on and, if that stops with an error or without an
+optimum, with presolve off. For the combined program
+(\code{comb.method = 1}) it then solves the program with finite bounds on
+the statistics, with presolve on and then off. If no solve reaches an
+optimum, the function stops with an error that
+suggests \code{opt.method = "LP_highs"} (the relaxed program, whose
+minimum is no larger, so its p-value is at least the one the integer
+program would give) or
+\code{opt.method = "ILP_gurobi"}. A simulation that must keep going can
+set \code{options(CMRSS.solver_failure = "na")}; the p-value is then
+\code{NA}, with a warning.
+}
+
 \examples{
 \dontrun{
 # Load the electric teachers dataset
