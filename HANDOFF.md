@@ -12,8 +12,8 @@ waiting_for:
 ## `min-stat-breakpoints` is on `main` as CMRSS 0.3.0 (2026-12-15)
 
 On 2026-09-09 Jake decided to keep this branch off `main` until the paper is
-published. On 2026-12-15 he decided to merge it, and Claude did. Later sections of this file that say the branch stays off `main` are
-out of date. The Phipson and Smyth correction (PLAN item 4A) stays off `main`
+published. On 2026-12-15 he decided to merge it, and Claude did. Later
+sections of this file that say the branch stays off `main` are out of date. The Phipson and Smyth correction (PLAN item 4A) stays off `main`
 until the paper is published.
 
 For a stratified experiment CMRSS now finds each confidence limit among the
@@ -30,9 +30,6 @@ Nobody has checked whether the order of the rows changes the paper's counts for
 the completely randomized design. The evidence is in the private repository
 `combined_stephenson_tests`, in `limits_at_zero.md` and `README.md` in
 `Memos/cmrss_speed_2026-12/breakpoints_2026-12-15/`.
-
-`POINT.md` still says that Jake holds this branch off `main`. He has not yet
-approved a new wording.
 
 ## The memos moved to the private repository of the paper (2026-12-15)
 

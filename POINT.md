@@ -47,10 +47,10 @@ always return the same value.
 
 CMRSS does not claim that `main` gives the numbers of the paper as submitted.
 Versions 0.2.19 and 0.2.21 changed some p-values, for the reasons that
-`NEWS.md` gives. Two more finished changes would also change the paper's
-numbers, and Jake is holding both off `main` until the paper is published.
-The first is a new way to compute the confidence limits, on the branch
-`min-stat-breakpoints`. The second replaces the p-value count / draws with
-(count + 1) / (draws + 1), where draws is the number of assignments drawn and
-count is the number of them whose test statistic is at least as large as the
-observed one.
+`NEWS.md` gives. Version 0.3.0 computes the confidence limits for stratified
+experiments in a new way, which lowers some of the paper's limits. One more
+finished change would also change the paper's numbers, and Jake is holding it
+off `main` until the paper is published. It replaces the p-value count /
+draws with (count + 1) / (draws + 1), where draws is the number of
+assignments drawn and count is the number of them whose test statistic is at
+least as large as the observed one.
