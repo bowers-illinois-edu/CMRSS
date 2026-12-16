@@ -11,8 +11,11 @@ waiting_for:
 
 ## `min-stat-breakpoints` is up to date with 0.2.27 (2026-12-15)
 
-Jake approved updating this branch, which is CMRSS 0.3.0. Claude merged
-`main` into it and rewrote five tests that expected limits rounded to `tol`.
+This branch is CMRSS 0.3.0. For a stratified experiment it finds each limit
+among the differences between treated and control outcomes, and `main` rounds
+each limit to a multiple of `tol`. Jake approved updating the branch. Claude
+merged `main` into it, rewrote five tests that expected rounded limits, and
+added one test.
 `devtools::check()` gave 0 errors and 0 warnings. Its one note was about the
 file `.git` in the temporary folder where Claude ran it. The branch stays off
 `main` until the paper is published. When `main` changes, merge it into the
