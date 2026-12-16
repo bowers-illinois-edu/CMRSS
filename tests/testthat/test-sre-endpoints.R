@@ -1,19 +1,20 @@
-# To find the limit for the k-th smallest effect in a stratified experiment,
-# CMRSS searches between a lowest and a highest value of c. At each of the two
-# it solves an optimization problem, and it gives both solutions to uniroot()
-# so that uniroot() does not solve the same problems again. The solution at
-# the same c is different for each k, so CMRSS must solve again for the next k.
+# The lower limit for the k-th smallest effect is the place where the p-value
+# for H_{k,c} rises above alpha as c increases. In a stratified experiment the
+# p-value can change only where c passes a treated outcome minus a control
+# outcome in the same block. So every finite limit is one of these
+# differences, whatever tol is, and CMRSS finds it by a binary search over
+# them. Each step of the search solves an optimization problem. Its solution
+# at the same c is different for each k.
 #
-# The first three tests check the limits against values worked out by hand.
-# The last one checks that CMRSS solves each problem once for each k and gives
-# uniroot() the right two solutions. Codex wrote these tests on 2026-12-15
-# (Memos/cmrss_speed_2026-12/fastRI-sre-endpoints).
+# The first four tests check the limits against values worked out by hand.
+# The last one checks which values of c CMRSS solves for, and that it solves
+# no problem twice. Codex wrote the first version of these tests for
+# uniroot() on 2026-12-15 (Memos/cmrss_speed_2026-12/fastRI-sre-endpoints).
 # (Memos/ is in combined_stephenson_tests, the private repository of the paper.)
 
-# If CMRSS kept the solution at the lowest c from k = 8, it would look for a
-# finite limit for k = 6, where the limit is -Inf. It would then step down by
-# tol without end. So each test stops with an error after two minutes. Each
-# takes about a second when the code is right.
+# A search that uses a solution from another k may not end. So each test
+# stops with an error after two minutes. Each takes about a second when the
+# code is right.
 seconds_allowed <- 120
 
 # Each column is one assignment. Exactly one unit per pair is treated.
@@ -33,14 +34,17 @@ sre_pair_limits <- function(d, method, indices, alpha, fun) {
       tol = 0.01, alpha = alpha)
 }
 
-test_that("at exact equality with alpha we still reject, including row-order ties", {
+test_that("we reject when the p-value equals alpha, and the limits are differences of outcomes", {
   skip_if_not_installed("highs")
   setTimeLimit(elapsed = seconds_allowed)
   on.exit(setTimeLimit(elapsed = Inf))
   d <- sre_pairs()
-  # Four wins occur once in 16 assignments. At c = 1 the first pair
-  # ties. The earlier row is the control, so the treated unit still wins.
-  # At 1.01 it loses. After relabeling with 1 - z and -y it loses at 1.
+  # Four wins occur once in 16 assignments, so with alpha = 1/16 we reject
+  # only when the treated unit wins in all four pairs. The difference in the
+  # first pair is 1 and the others are larger. Below c = 1 the treated unit
+  # wins in every pair, and above c = 1 it loses in the first. So the limit
+  # is 1. It is also 1 for the control units, because relabeling with 1 - z
+  # and -y leaves the differences the same.
   wins <- colSums(d$draws[c(2, 4, 6, 8), ])
   expect_identical(mean(wins >= 4), 1 / 16)
   expect_identical(mean(wins >= 3), 5 / 16)
@@ -52,24 +56,51 @@ test_that("at exact equality with alpha we still reject, including row-order tie
         Z.perm = d$draws, comb.method = method, opt.method = "ILP_highs"
       )
     }
-    expect_equal(limits("treat", 1 / 16), c(rep(-Inf, 3), 1.01))
+    expect_equal(limits("treat", 1 / 16), c(rep(-Inf, 3), 1))
     expect_equal(limits("control", 1 / 16), c(rep(-Inf, 3), 1))
-    expect_equal(limits("all", 2 / 16), c(rep(-Inf, 6), 1, 1.01))
+    expect_equal(limits("all", 2 / 16), c(rep(-Inf, 6), 1, 1))
     # At 1/32 per side we cannot reject even for four wins.
     expect_identical(limits("all", 1 / 16), rep(-Inf, 8))
     expect_identical(limits("treat", 0.06), rep(-Inf, 4))
   }
 })
 
-test_that("the same lower endpoint requires a new calculation when k changes", {
+test_that("the order of the rows and the value of tol do not change a limit", {
   skip_if_not_installed("highs")
   setTimeLimit(elapsed = seconds_allowed)
   on.exit(setTimeLimit(elapsed = Inf))
   d <- sre_pairs()
-  # With alpha = 5/16 we reject for three or four wins. For k = 8
-  # the second pair must also lose, at 2.01. For k = 7 one effect can
-  # exceed c, so we can remove a win. For k = 6 we can remove two.
-  expected <- c(rep(-Inf, 6), 1.01, 2.01)
+  # At c = 1 the two units of the first pair tie, and CMRSS ranks tied units
+  # by the order of their rows. So the p-value at c = 1 itself depends on
+  # which unit comes first. The limit must not, because the p-values just
+  # below and just above c = 1 do not. Here we swap the rows of each pair.
+  swap <- c(2, 1, 4, 3, 6, 5, 8, 7)
+  for (method in 1:2) {
+    limits <- function(rows, tol) {
+      CMRSS::com_block_conf_quant_larger(
+        d$z[rows], d$y[rows], d$block[rows], set = "all", alpha = 2 / 16, tol = tol,
+        methods.list.all = CMRSS:::polynomial_methods(2:3, rep(2, 4)),
+        Z.perm = d$draws[rows, ], comb.method = method, opt.method = "ILP_highs"
+      )
+    }
+    for (tol in c(0.1, 0.01)) {
+      expect_equal(limits(1:8, tol), c(rep(-Inf, 6), 1, 1))
+      expect_equal(limits(swap, tol), c(rep(-Inf, 6), 1, 1))
+    }
+  }
+})
+
+test_that("the same value of c needs a new solution when k changes", {
+  skip_if_not_installed("highs")
+  setTimeLimit(elapsed = seconds_allowed)
+  on.exit(setTimeLimit(elapsed = Inf))
+  d <- sre_pairs()
+  # The differences in the four pairs are 1, 2, 3 and 4. With alpha = 5/16
+  # we reject for three or four wins. For k = 8 we stop rejecting when the
+  # first two pairs have lost, so the limit is 2. For k = 7 one effect can
+  # exceed c, which removes one win, and the limit is 1. For k = 6 it
+  # removes two, and we never reject.
+  expected <- c(rep(-Inf, 6), 1, 2)
   for (method in 1:2) {
     limits <- function(indices) {
       sre_pair_limits(d, method, indices, 5 / 16,
@@ -105,68 +136,64 @@ test_that("unequal treated fractions give the right limits on both sides", {
       methods.list.all = CMRSS:::polynomial_methods(2:3, c(2, 3, 3)),
       Z.perm = draws, comb.method = method, opt.method = "ILP_highs"
     )
-    expect_equal(limits, c(rep(-Inf, 6), 2, 2.01))
+    expect_equal(limits, c(rep(-Inf, 6), 2, 2))
   }
 })
 
-# Count calls to the real optimizer in a private copy. Include any
-# calls hidden in lazy arguments passed to uniroot(). Exclude iterations
-# inside the search and the checks after rounding the answer.
-observe_sre_search <- function(method, indices) {
+# Record each value of c at which CMRSS solves an optimization problem. The
+# problems are grouped by p = 8 - k, the number of effects that may exceed c.
+# The real solver still runs, in a private copy of the function.
+record_solves <- function(method, indices) {
   d <- sre_pairs()
   fun <- CMRSS:::com_block_conf_quant_larger_trt
   scope <- new.env(parent = environment(fun))
   environment(fun) <- scope
-  calls <- vector("list", 3L)
-  starts <- list()
-  budgets <- numeric()
-  # The caller is the local function f(c). Record the actual candidate
-  # effect for each solve, grouped by the permitted number p = 8 - k.
+  solved <- vector("list", 3L)
+  # The caller is the function of c that the search evaluates.
   scope$solve_optimization <- function(Z, block, weight, coeflists, p, ...) {
-    calls[[p + 1L]] <<- c(calls[[p + 1L]], parent.frame()[["c"]])
+    solved[[p + 1L]] <<- c(solved[[p + 1L]], parent.frame()[["c"]])
     CMRSS:::solve_optimization(Z, block, weight, coeflists, p, ...)
   }
   scope$solve_stratum_optimization <- function(coeflist, p, ...) {
-    calls[[p + 1L]] <<- c(calls[[p + 1L]], parent.frame()[["c"]])
+    solved[[p + 1L]] <<- c(solved[[p + 1L]], parent.frame()[["c"]])
     CMRSS:::solve_stratum_optimization(coeflist, p, ...)
   }
-  scope$uniroot <- function(f, interval, ..., f.lower = f(interval[1]),
-                            f.upper = f(interval[2])) {
-    force(f.lower)
-    force(f.upper)
-    p <- environment(f)$p
-    budgets <<- c(budgets, p)
-    starts[[length(starts) + 1L]] <<- sort(calls[[p + 1L]])
-    # Take the snapshot first. Only the test makes these extra calls
-    # to rule out passing stale values with the correct signs.
-    expect_equal(f.lower, f(interval[1]), tolerance = 0)
-    expect_equal(f.upper, f(interval[2]), tolerance = 0)
-    stats::uniroot(f, interval, ..., f.lower = f.lower, f.upper = f.upper)
-  }
   limits <- sre_pair_limits(d, method, indices, 5 / 16, fun)
-  list(limits = limits, budgets = budgets, starts = starts, unbounded = calls[[3L]])
+  list(limits = limits, solved = solved)
 }
 
-test_that("each bracket takes only two solves before searching", {
+test_that("for each k CMRSS solves at two ends and then at a few values between the differences", {
   skip_if_not_installed("highs")
   setTimeLimit(elapsed = seconds_allowed)
   on.exit(setTimeLimit(elapsed = Inf))
+  differences <- 1:4
   for (method in 1:2) {
     for (indices in list(NULL, c(8, 6, 7))) {
-      out <- observe_sre_search(method, indices)
-      expected <- c(rep(-Inf, 6), 1.01, 2.01)
+      out <- record_solves(method, indices)
+      expected <- c(rep(-Inf, 6), 1, 2)
       if (!is.null(indices)) {
         expected <- expected[sort(indices)]
       }
       expect_equal(out$limits, expected)
-      expect_equal(out$budgets, c(0, 1))
-      # Initially the ends are 1 - 30 - 0.01 and 34 - 0 + 0.01.
-      # The next upper end is the just-computed limit for k = 8.
-      expect_equal(out$starts, list(c(-29.01, 34.01), c(-29.01, 2.01)))
-      # At k = 6 the lower endpoint already implies an unbounded limit.
-      # An early return may avoid the upper evaluation too.
-      allowed <- if (length(out$unbounded) == 1L) { -29.01 } else { c(-29.01, 1.01) }
-      expect_equal(sort(out$unbounded), allowed)
+      # The ends for k = 8 are 1 - 30 - 0.01 and 34 - 0 + 0.01. For the next
+      # k the upper end is the limit just found, because the limits cannot
+      # decrease as k increases.
+      expect_equal(out$solved[[1]][1:2], c(-29.01, 34.01))
+      expect_equal(out$solved[[2]][1:2], c(-29.01, 2))
+      for (solved in out$solved[1:2]) {
+        # Solving twice at the same c for the same k would waste time.
+        expect_identical(anyDuplicated(solved), 0L)
+        # At a difference two units tie and the row order decides, so the
+        # search must use values of c strictly between the differences.
+        searched <- solved[-(1:2)]
+        expect_false(any(searched %in% differences))
+        # A binary search over four differences needs at most three values.
+        expect_lte(length(searched), 3L)
+      }
+      # For k = 6 we do not reject even at the lowest c, so the limit is
+      # -Inf and there is nothing to search.
+      expect_equal(out$solved[[3]][1], -29.01)
+      expect_lte(length(out$solved[[3]]), 2L)
     }
   }
 })

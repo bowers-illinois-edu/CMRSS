@@ -195,8 +195,9 @@ test_that("when every null draw is the observed assignment, the p-value is 1", {
   }
 })
 
-## The interval functions find, for each k, the smallest c on a grid of
-## step tol that the combined test does not reject. So at each limit L the
+## In a completely randomized experiment the interval function finds, for
+## each k, the smallest c on a grid of step tol that the combined test does
+## not reject. So at each limit L the
 ## whole-number p-value must exceed alpha, and at L - tol it must be at
 ## most alpha. Two limits need no check: -Inf, where no c was rejected, and
 ## a limit equal to the next k's limit, which caps it.
@@ -225,17 +226,43 @@ test_that("the completely randomized interval's limits agree with the p-values c
   }
 })
 
+## In a stratified experiment each finite limit is a treated outcome minus a
+## control outcome in the same block. At that c the two units tie and the row
+## order decides the p-value, so we do not check the p-value there. Between
+## two neighboring differences the p-value is constant. So the whole-number
+## p-value must be at most alpha halfway to the next lower difference, and
+## above alpha halfway to the next higher one. For a limit equal to the next
+## k's limit both still hold, because the p-value for k is at least the
+## p-value for k + 1 at every c.
+expect_limits_where_p_crosses <- function(L, e, whole_p, alpha, what) {
+  differences <- sort(unique(unlist(lapply(split(seq_len(e$n), e$block), function(i) {
+    outer(e$Y[i][e$Z[i] == 1], e$Y[i][e$Z[i] == 0], "-")
+  }))))
+  # Values beyond the lowest and the highest difference, so that each limit
+  # has a neighbor on both sides.
+  around <- c(min(differences) - 1, differences, max(differences) + 1)
+  for (k in which(is.finite(L))) {
+    at <- which.min(abs(around - L[k]))
+    expect_equal(L[k], around[at], tolerance = 1e-12,
+                 label = sprintf("%s, k %d: the limit", what, k))
+    expect_lte(whole_p(k, mean(around[c(at - 1, at)])), alpha,
+               label = sprintf("%s, k %d: p just below its limit", what, k))
+    expect_gt(whole_p(k, mean(around[c(at, at + 1)])), alpha,
+              label = sprintf("%s, k %d: p just above its limit", what, k))
+  }
+}
+
 test_that("the stratified interval's limits agree with the p-values computed in whole numbers", {
   skip_if_not(solver_available("highs"), "HiGHS not available")
-  alpha <- 0.1; tol <- 0.01
+  alpha <- 0.1
   for (seed in 1:3) {
     e <- sre_experiment(seed)
     L <- com_block_conf_quant_larger(e$Z, e$Y, e$block, set = "treat",
                                      methods.list.all = CMRSS:::polynomial_methods(2, rep(e$nb, e$B)),
                                      opt.method = "ILP_highs", stat.null = sre_null(e, 2),
-                                     tol = tol, alpha = alpha)
-    ## L[j] is the limit for the j-th smallest treated effect, k = j
-    expect_limits_match(L, function(j) j, function(k, c) sre_whole_p(e, 2, k, c),
-                        alpha, tol, sprintf("seed %d", seed))
+                                     alpha = alpha)
+    ## L[k] is the limit for the k-th smallest treated effect
+    expect_limits_where_p_crosses(L, e, function(k, c) { sre_whole_p(e, 2, k, c) },
+                                  alpha, sprintf("seed %d", seed))
   }
 })
