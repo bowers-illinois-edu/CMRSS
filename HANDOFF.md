@@ -13,8 +13,9 @@ waiting_for:
 
 On 2026-09-09 Jake decided to keep this branch off `main` until the paper is
 published. On 2026-12-15 he decided to merge it, and Claude did. Later
-sections of this file that say the branch stays off `main` are out of date. The Phipson and Smyth correction (PLAN item 4A) stays off `main`
-until the paper is published.
+sections of this file that say the branch stays off `main` are out of date.
+The Phipson and Smyth correction (PLAN item 4A) stays off `main` until the
+paper is published.
 
 For a stratified experiment CMRSS now finds each confidence limit among the
 differences between treated and control outcomes. Through 0.2.27 it rounded
@@ -24,8 +25,9 @@ each limit to a multiple of `tol`. Completely randomized experiments still use
 The paper's `renv.lock` still names CMRSS 0.2.26. For the stratified
 experiment the paper reports that at least 31 percent of the teachers benefited
 with one combined method and at least 34 percent with the other. With 0.3.0 and
-100,000 draws Claude got 30 and 31 percent. Nobody has run it with
-1,000,000 draws, and Jake has not decided whether the paper will use 0.3.0.
+100,000 draws Claude got 30 and 31 percent. Nobody has run that
+analysis with 0.3.0 and 1,000,000 draws. Jake has not decided whether the
+paper will use 0.3.0.
 Nobody has checked whether the order of the rows changes the paper's counts for
 the completely randomized design. The evidence is in the private repository
 `combined_stephenson_tests`, in `limits_at_zero.md` and `README.md` in
