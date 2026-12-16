@@ -1,5 +1,5 @@
 ---
-next: Jake reads the rewritten tests for the branch `min-stat-breakpoints` and says whether Claude may commit its merge with CMRSS 0.2.27. They are in the private repository `combined_stephenson_tests`, in `Memos/cmrss_speed_2026-12/breakpoints_2026-12-15/tests_for_review/`. After that, Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. The full text of the warning is in the section "The default values of zeta and the warning about ties (2026-12-14)". The warning is on main since 2026-12-15, so a change in its wording would be a new commit there.
+next: Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. The full text of the warning is in the section "The default values of zeta and the warning about ties (2026-12-14)". The warning is on main since 2026-12-15, so a change in its wording would be a new commit there.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -9,13 +9,23 @@ waiting_for:
 
 # HANDOFF: CMRSS paper-vs-code audit
 
+## `min-stat-breakpoints` is up to date with 0.2.27 (2026-12-15)
+
+Jake approved updating this branch, which is CMRSS 0.3.0. Claude merged
+`main` into it and rewrote five tests that expected limits rounded to `tol`.
+`devtools::check()` gave 0 errors and 0 warnings. Its one note was about the
+file `.git` in the temporary folder where Claude ran it. The branch stays off
+`main` until the paper is published. When `main` changes, merge it into the
+branch again. The evaluation is in the private repository
+`combined_stephenson_tests`, in
+`Memos/cmrss_speed_2026-12/breakpoints_2026-12-15/README.md`.
+
 ## The memos moved to the private repository of the paper (2026-12-15)
 
 Jake asked Claude to take `memos/` out of the public CMRSS repositories. The
 147 files that were on `main` are in `combined_stephenson_tests`, in
-`Memos/cmrss_memos/`. They are still in the Git history of CMRSS. On GitHub
-the branch `min-stat-breakpoints` still has 2 of them. Claude deleted the
-branch `whole-number-polynomial` from both repositories on 2026-12-15, after
+`Memos/cmrss_memos/`. They are still in the Git history of CMRSS. Claude deleted
+the branch `whole-number-polynomial` from both repositories on 2026-12-15, after
 every commit on it was in `main` and GitHub's checks of `main` succeeded.
 
 Paths that start with `memos/` in the rest of this file are the old ones. Look
@@ -105,7 +115,7 @@ request, to David's repository. No file was left uncommitted.
   Nobody has asked him yet.
 - The local branch `whole-number-cre` (17afcc1) is already contained in
   `main`. It is on neither remote. Claude has not deleted it.
-- `min-stat-breakpoints` is unchanged at 7b983ab. It stays off `main`
+- `min-stat-breakpoints` was at 7b983ab that day. It stays off `main`
   until the paper is published.
 - Both repositories are public, so the memos in be1a9ab are public.
 
