@@ -22,16 +22,25 @@ differences between treated and control outcomes. Through 0.2.27 it rounded
 each limit to a multiple of `tol`. Completely randomized experiments still use
 `uniroot()`. `devtools::check()` gave 0 errors, 0 warnings and 0 notes.
 
-The paper's `renv.lock` still names CMRSS 0.2.26. For the stratified
-experiment the paper reports that at least 31 percent of the teachers benefited
-with one combined method and at least 34 percent with the other. With 0.3.0 and
-100,000 draws Claude got 30 and 31 percent. Nobody has run that
-analysis with 0.3.0 and 1,000,000 draws. Jake has not decided whether the
-paper will use 0.3.0.
-Nobody has checked whether the order of the rows changes the paper's counts for
-the completely randomized design. The evidence is in the private repository
-`combined_stephenson_tests`, in `limits_at_zero.md` and `README.md` in
-`Memos/cmrss_speed_2026-12/breakpoints_2026-12-15/`.
+### The paper moves to CMRSS 0.3.0 (2026-12-16)
+
+On 2026-12-16 Jake decided that the paper uses CMRSS 0.3.0 in place of 0.2.26. He
+approved the changes to the paper on 2026-12-17. Claude committed and pushed them to
+the paper's repository, `combined_stephenson_tests`, as 186b1f7, 705b256 and bd2d1c7.
+
+Commit 186b1f7 has the new `renv.lock`, the new results for the stratified teacher
+experiment, the new stratified simulations and their figures. The paper now reports
+that at least 29 percent of the teachers benefited with one combined method and at
+least 31 percent with the other. The submitted paper reported 31 and 34 percent. Nobody has
+checked whether the order of the rows changes the percentages for the completely
+randomized design.
+
+In commit 705b256 Claude corrected `code/sre_simulation_run.R`. When Gurobi failed
+during a replicate, R ran the replicate again with new random data. Now R sets the
+replicate's seed again first, so the second try uses the same data.
+
+Commit bd2d1c7 adds `Memos/cmrss_speed_2026-12/sre_simulations_2026-12-16/`. Its README
+says which machine ran which replicates and how the new limits compare with the old.
 
 ## The memos moved to the private repository of the paper (2026-12-15)
 
