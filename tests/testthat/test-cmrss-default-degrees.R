@@ -464,6 +464,12 @@ test_that("with 60 percent of the outcomes at the lowest value, cmrss() starts a
   # argument that the user can copy.
   expect_match(text, "1.48", fixed = TRUE)
   expect_match(text, "tied_share = 0.6", fixed = TRUE)
+  # The call that the warning offers uses a share computed from the
+  # observed outcomes, which is the case where P(p <= alpha) can be above
+  # alpha. The warning says so right after the call (Jake, 2026-12-17).
+  expect_match(text, paste("tied_share = 0.6. This 0.6 comes from the observed",
+                           "outcomes. With such a tied_share, we have proved"),
+               fixed = TRUE)
   # With tied_share = 0.6 the set is the one slide 7 recommends for
   # b = 0.6, and cmrss() gives no warning.
   sent <- tied_share_warnings(fit <- cmrss(y ~ z, data = d, set = "treat",
@@ -581,6 +587,11 @@ test_that("cmrss() gives one warning when two strata each have more than 38 perc
   expect_match(text, "2.74", fixed = TRUE)
   expect_match(text, "1.22", fixed = TRUE)
   expect_match(text, "tied_share = c(a = 0.8, b = 0.5, c = 0)", fixed = TRUE)
+  # As without blocks, the warning says that the shares in the call it
+  # offers come from the observed outcomes.
+  expect_match(text, paste("c = 0). These shares come from the observed outcomes.",
+                           "With such a tied_share, we have proved"),
+               fixed = TRUE)
   sent <- tied_share_warnings(fit <- cmrss(y ~ z | site, data = d, set = "treat",
                                            tied_share = c(a = 0.8, b = 0.5, c = 0),
                                            nperm = 100, tol = 0.1,

@@ -1,5 +1,5 @@
 ---
-next: Jake reads the warning that cmrss() gives when many units share the lowest outcome and says whether its wording is right. The full text of the warning is in the section "The default values of zeta and the warning about ties (2026-12-14)". The warning is on main since 2026-12-15, so a change in its wording would be a new commit there.
+next: Jake says what tied_share and its warning should refer to when cmrss() is asked about the control units (set = "control", and the control half of set = "all"). CMRSS ranks -y there, and both still use the share of units at the lowest value of y. This is open question 2 in the section "The default values of zeta and the warning about ties (2026-12-14)".
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -192,9 +192,9 @@ their lowest zeta in the presence of such ties". Claude wrote both:
   units have the lowest outcome. cmrss() used values of zeta that start at
   1.01. For such a share we recommend a lowest zeta of 1.48, which had more
   power in our simulations. To use it, call cmrss() with tied_share = 0.6.
-  If you take tied_share from the observed outcomes, we have proved
-  P(p <= alpha) <= alpha only if treatment moves no unit onto or off the
-  lowest outcome. Otherwise P(p <= alpha) can be above alpha. See the
+  This 0.6 comes from the observed outcomes. With such a tied_share, we have
+  proved P(p <= alpha) <= alpha only if treatment moves no unit onto or off
+  the lowest outcome. Otherwise P(p <= alpha) can be above alpha. See the
   section 'Choosing s' of ?cmrss."
 - `cmrss()` gives no warning with matched pairs, where the set is zeta = 2
   whatever b is. It also gives none when the lowest zeta for the observed
@@ -213,7 +213,10 @@ to run it.
 
 Open questions for Jake, one at a time:
 
-1. Does he accept the wording of the warning?
+1. Does he accept the wording of the warning? Answered on 2026-12-17: yes,
+   with one change. The warning now says that the `tied_share` it suggests
+   comes from the observed outcomes. The quotation above has the new wording.
+   `devtools::check()` gave 0 errors, 0 warnings and 0 notes.
 2. With `set = "control"`, and in the control half of the default
    `set = "all"`, CMRSS ranks -y. `tied_share` and the warning still refer
    to the lowest value of the outcome as the user gave it.

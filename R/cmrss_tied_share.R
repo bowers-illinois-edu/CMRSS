@@ -95,7 +95,8 @@ warn_tied_share <- function(y, groups, nb, labels) {
       "%s have their block's lowest outcome. cmrss() used values of zeta that",
       "start at 1.01 in every block. For such shares we recommend a lowest",
       "zeta of %s, which had more power in our simulations. To use %s, call",
-      "cmrss() with tied_share = c(%s)."),
+      "cmrss() with tied_share = c(%s). These shares come from the observed",
+      "outcomes."),
       in_words(sprintf("%s percent of the units of block %s", percent, labels[raised])),
       in_words(sprintf("%s in block %s", each(lowest[raised]), labels[raised])),
       if (length(raised) == 1) { "it" } else { "them" },
@@ -105,12 +106,14 @@ warn_tied_share <- function(y, groups, nb, labels) {
       "%s percent of the units have the lowest outcome. cmrss() used values",
       "of zeta that start at 1.01. For such a share we recommend a lowest",
       "zeta of %s, which had more power in our simulations. To use it, call",
-      "cmrss() with tied_share = %s."),
-      percent, format(lowest), format(observed))
+      "cmrss() with tied_share = %s. This %s comes from the observed",
+      "outcomes."),
+      percent, format(lowest), format(observed), format(observed))
   }
   msg <- paste(
     what,
-    "If you take tied_share from the observed outcomes, we have proved",
+    # The call offered above is itself the case that this sentence is about.
+    "With such a tied_share, we have proved",
     "P(p <= alpha) <= alpha only if treatment moves no unit onto or off the",
     "lowest outcome. Otherwise P(p <= alpha) can be above alpha. See the",
     "section 'Choosing s' of ?cmrss.")
