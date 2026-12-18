@@ -1,5 +1,5 @@
 ---
-next: Jake says whether Claude should round the degrees in Memos/regret_over_traces_2026-12/computing/test_full.R of combined_stephenson_tests to three decimals. That test stops with an error under CMRSS 0.3.1, because it calls comb_p_val_cre() with the degree 1.59622488272031. The memo is Memos/cmrss_speed_2026-12/deck_rerun_2026-12-18/README.md in combined_stephenson_tests. On 2026-12-18 Jake decided that the paper uses CMRSS 0.3.1, and renv.lock records it in commit 85404ff of that repository. The same day Claude computed the deck sent to Xinran again with CMRSS 0.3.1, on the laptop and on the campus cluster. No number on a slide changed.
+next: Jake says whether Claude should split two test files that are over his limit of about 300 lines: tests/testthat/test-cmrss-default-degrees.R and tests/testthat/test-cmrss-tied-share-highest.R (440 lines). On 2026-12-18 Jake decided that the paper uses CMRSS 0.3.1, and renv.lock records it in commit 85404ff of combined_stephenson_tests. The same day Claude computed the deck sent to Xinran again with CMRSS 0.3.1, on the laptop and on the campus cluster. No number on a slide changed. The memo is Memos/cmrss_speed_2026-12/deck_rerun_2026-12-18/README.md in combined_stephenson_tests.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
