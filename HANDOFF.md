@@ -1,5 +1,5 @@
 ---
-next: Jake says what tied_share and its warning should refer to when cmrss() is asked about the control units (set = "control", and the control half of set = "all"). CMRSS ranks -y there, and both still use the share of units at the lowest value of y. This is open question 2 in the section "The default values of zeta and the warning about ties (2026-12-14)".
+next: Jake says whether Claude may push CMRSS 0.3.1 to GitHub. On 2026-12-17 Claude changed cmrss() so that it builds the values of zeta for control units from tied_share_highest, the share of units at the highest outcome, and those for treated units from tied_share. Jake confirmed the four choices and the warning texts in Memos/xinran_degrees_2026-12/deck/control_ties/implementation_2026-12-17.md in combined_stephenson_tests, and Claude committed 0.3.1 to main on the laptop. devtools::check() of 0.3.1 ended with 0 errors, 0 warnings and 0 notes. The paper stays on 0.3.0. The memo and the simulation files in that folder of the paper's repository are not yet committed.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -221,8 +221,10 @@ Open questions for Jake, one at a time:
    `set = "all"`, CMRSS ranks -y. `tied_share` and the warning still refer
    to the lowest value of the outcome as the user gave it.
    `~/repos/combined_stephenson_tests/Memos/xinran_degrees_2026-12/deck/BRIEF_control_ties.md`
-   describes a simulation that would say which share to use there. Nobody
-   has run it.
+   describes a simulation that would say which share to use there. Claude
+   ran it on 2026-12-17 with CMRSS 0.3.0. The report is `report.md` in
+   `deck/control_ties/` beside that brief. Jake chose A on 2026-12-17: for control units b is
+   the share at the lowest value of -y. CMRSS 0.3.0 does B. Claude changed cmrss() to do A on 2026-12-17, in CMRSS 0.3.1.
 3. Slide 7 itself recommends a b from the observed outcomes. Does Jake
    want to tell Xinran about the two examples?
 4. Should the test file be split? It is over the limit of about 300 lines.

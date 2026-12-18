@@ -83,10 +83,21 @@
 #' blocks keep the full set. `print()` reports the number of values and
 #' names each block whose set does not run from 1.01 to its size.
 #'
-#' `cmrss()` uses the same values of zeta for the treated and the control
-#' units: with `set = "control"`, and in the control half of `set = "all"`,
-#' `tied_share` and the warning still refer to the lowest value of the
-#' outcome as given in the formula.
+#' `tied_share` sets the values of zeta for effects among treated units
+#' only. For effects among control units `cmrss()` calls the control units
+#' treated and ranks the outcomes multiplied by -1, so the units that are
+#' tied at the lowest value of what it ranks are the units at the highest
+#' outcome. The share b for control units is therefore the share of the
+#' units at the highest outcome, and the user gives it in
+#' `tied_share_highest`. Everything above about `tied_share` holds for
+#' `tied_share_highest` with "highest" in place of "lowest": the formula
+#' for the lowest value of zeta, the warning, and the condition under which
+#' we have proved the level. With `set = "all"`, `cmrss()` uses the set from
+#' `tied_share` for the treated units' limits and the set from
+#' `tied_share_highest` for the control units' limits. In a simulation with
+#' 1,000 units, 80 percent of them at the lowest outcome, the test that no
+#' control unit had a positive effect had power 0.576 with the set that
+#' starts at 1.01 and 0.100 with the set that starts at 2.74.
 #'
 #' With `scores = "stephenson"` the default uses three values: 2, s_max,
 #' and their geometric middle, sqrt(2 x s_max) rounded to an integer. s_max

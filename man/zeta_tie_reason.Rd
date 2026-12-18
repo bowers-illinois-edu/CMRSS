@@ -2,12 +2,15 @@
 % Please edit documentation in R/cmrss_print.R
 \name{zeta_tie_reason}
 \alias{zeta_tie_reason}
-\title{Why a set starts above 1.01: the share that the user gave in tied_share}
+\title{Why a set starts above 1.01: the share that the user gave}
 \usage{
-zeta_tie_reason(b)
+zeta_tie_reason(b, argument = "tied_share")
 }
 \arguments{
 \item{b}{The share.}
+
+\item{argument}{The argument that holds it: "tied_share" or
+"tied_share_highest".}
 }
 \description{
 cmrss() does not compute the share from the outcomes, so print() reports

@@ -2,9 +2,9 @@
 % Please edit documentation in R/cmrss_tied_share.R
 \name{warn_tied_share}
 \alias{warn_tied_share}
-\title{Warn that many units sit at the lowest outcome}
+\title{Warn that many units sit at the lowest or at the highest outcome}
 \usage{
-warn_tied_share(y, groups, nb, labels)
+warn_tied_share(y, groups, nb, labels, lowest = TRUE, highest = FALSE)
 }
 \arguments{
 \item{y}{Outcomes.}
@@ -12,15 +12,22 @@ warn_tied_share(y, groups, nb, labels)
 \item{groups}{The block of each unit, or one value for every unit.}
 
 \item{nb, labels}{As in tied_share_for_blocks().}
+
+\item{lowest}{Whether to look at the share at the lowest outcome, which
+sets the values of zeta for treated units.}
+
+\item{highest}{Whether to look at the share at the highest outcome,
+which sets them for control units.}
 }
 \value{
-The observed shares, invisibly. Called for its warning, which
-has class \code{"cmrss_tied_share_warning"}.
+The observed shares at the lowest outcome, invisibly. Called for
+its warning, which has class \code{"cmrss_tied_share_warning"}. One call
+gives at most one warning.
 }
 \description{
-Called by cmrss() when the user gave neither tied_share nor s and the
-scores are polynomial. It warns only when the shares in the observed
-outcomes, given as tied_share, would change the values of zeta: with
+Called by cmrss() when the user gave no s and the scores are polynomial.
+It warns only when the shares in the observed outcomes, given as
+tied_share or tied_share_highest, would change the values of zeta: with
 matched pairs the set is zeta = 2 whatever the shares are.
 }
 \keyword{internal}

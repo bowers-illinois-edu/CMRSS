@@ -4,10 +4,18 @@
 \alias{cmrss_zeta_lines}
 \title{The lines of print.cmrss() that report the values of zeta}
 \usage{
-cmrss_zeta_lines(x)
+cmrss_zeta_lines(x, s = x$s, share = x$tied_share, argument = "tied_share")
 }
 \arguments{
 \item{x}{An object returned by \code{\link[=cmrss]{cmrss()}} with polynomial scores.}
+
+\item{s}{The values of zeta to report: those for treated units, \code{x$s},
+or those for control units, \code{x$s_control}.}
+
+\item{share}{The share that the user gave for those values, one for each
+block: \code{x$tied_share} or \code{x$tied_share_highest}.}
+
+\item{argument}{The name of the argument that holds \code{share}.}
 }
 \value{
 A character vector, one element per line.

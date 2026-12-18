@@ -17,10 +17,13 @@ print.cmrss <- function(x, ...) {
               if (x$blocked) "block-randomized" else "completely randomized",
               x$n, x$m))
   if (x$scores == "stephenson") {
+    # Both groups get the same parameters. With set = "control" they are
+    # in s_control.
+    used <- if (is.null(x$s)) { x$s_control } else { x$s }
     cat(sprintf("Stephenson scores with parameters %s; %d simulated assignments\n",
-                paste(x$s, collapse = ", "), x$nperm))
+                paste(used, collapse = ", "), x$nperm))
   } else {
-    cat(cmrss_zeta_lines(x), sep = "\n")
+    cat(cmrss_zeta_lines_groups(x), sep = "\n")
     cat(sprintf("%d simulated assignments\n", x$nperm))
   }
   # Naming the outcome matters when it is -y: the count is then of units
@@ -49,10 +52,15 @@ print.cmrss <- function(x, ...) {
 #' ", except:" and then those lines.
 #'
 #' @param x An object returned by [cmrss()] with polynomial scores.
+#' @param s The values of zeta to report: those for treated units, `x$s`,
+#'   or those for control units, `x$s_control`.
+#' @param share The share that the user gave for those values, one for each
+#'   block: `x$tied_share` or `x$tied_share_highest`.
+#' @param argument The name of the argument that holds `share`.
 #' @return A character vector, one element per line.
 #' @keywords internal
-cmrss_zeta_lines <- function(x) {
-  s <- x$s
+cmrss_zeta_lines <- function(x, s = x$s, share = x$tied_share,
+                             argument = "tied_share") {
   if (!is.list(s)) {
     # One set for the experiment, or a set given by the user for every block.
     where <- if (x$blocked) { " in every block" } else { "" }
@@ -65,11 +73,11 @@ cmrss_zeta_lines <- function(x) {
     }
     # Without blocks the default starts above 1.01, or is one value, when
     # the user gave a tied_share above 0.375.
-    b <- x$tied_share
+    b <- share
     raised <- !x$blocked && isTRUE(x$default_s) && length(b) == 1 && b > 0 && s[1] != 1.01
     if (raised) {
       what <- if (length(s) == 1) { "one value" } else { "the lowest value above 1.01" }
-      line <- c(line, paste0("  ", what, ", because ", zeta_tie_reason(b)))
+      line <- c(line, paste0("  ", what, ", because ", zeta_tie_reason(b, argument)))
     }
     return(line)
   }
@@ -98,20 +106,47 @@ cmrss_zeta_lines <- function(x) {
     reason <- if (sizes[b] == 1) {
       "it has one unit"
     } else {
-      zeta_tie_reason(x$tied_share[b])
+      zeta_tie_reason(share[b], argument)
     }
     sprintf("  block %s: %s, because %s", x$block_names[b], range, reason)
   }, character(1))
   c(paste0(line, ", except:"), others)
 }
 
-#' Why a set starts above 1.01: the share that the user gave in tied_share
+#' The lines about the values of zeta for the groups in `set`
+#'
+#' With set = "all" cmrss() uses one set of values of zeta for treated
+#' units and one for control units. When the two are the same, print()
+#' reports them once, as CMRSS 0.3.0 did. When they differ, it reports each
+#' under the name of its group.
+#'
+#' @param x An object returned by [cmrss()] with polynomial scores.
+#' @return A character vector, one element per line.
+#' @keywords internal
+cmrss_zeta_lines_groups <- function(x) {
+  for_control <- function() {
+    cmrss_zeta_lines(x, x$s_control, x$tied_share_highest, "tied_share_highest")
+  }
+  if (x$set == "control") {
+    return(for_control())
+  }
+  # A result saved by CMRSS 0.3.0 has no s_control.
+  if (x$set == "treat" || is.null(x$s_control) || identical(x$s, x$s_control)) {
+    return(cmrss_zeta_lines(x))
+  }
+  c("For effects among treated units:", cmrss_zeta_lines(x),
+    "For effects among control units:", for_control())
+}
+
+#' Why a set starts above 1.01: the share that the user gave
 #'
 #' cmrss() does not compute the share from the outcomes, so print() reports
 #' it as the user's argument and not as a fact about the data.
 #'
 #' @param b The share.
+#' @param argument The argument that holds it: "tied_share" or
+#'   "tied_share_highest".
 #' @keywords internal
-zeta_tie_reason <- function(b) {
-  sprintf("tied_share is %s", format(b))
+zeta_tie_reason <- function(b, argument = "tied_share") {
+  sprintf("%s is %s", argument, format(b))
 }

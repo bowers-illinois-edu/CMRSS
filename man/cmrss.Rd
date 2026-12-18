@@ -13,6 +13,7 @@ cmrss(
   scores = c("polynomial", "stephenson"),
   s = NULL,
   tied_share = NULL,
+  tied_share_highest = NULL,
   alpha = 0.05,
   nperm = 10^4,
   tol = 0.01,
@@ -62,7 +63,8 @@ every block. With Stephenson scores, an s above a block's size is
 lowered to that size. Polynomial scores are never 0 and need no change.}
 
 \item{tied_share}{With the default polynomial scores, the share b of the
-units at the lowest outcome that sets the lowest value of zeta: one
+units at the lowest outcome that sets the lowest value of zeta for
+effects among treated units: one
 number from 0 to 1, or, in a block-randomized experiment, one number
 for each block, with the block labels as names, or without names in
 the order of the levels of the block when it is a factor and of its
@@ -72,7 +74,20 @@ warning of class \code{"cmrss_tied_share_warning"}, when the observed share
 would raise the lowest value of zeta, and the warning gives the value
 to copy. See the section "Choosing s" for when the test keeps its
 level with a b taken from the observed outcomes. \code{tied_share} is not
-used when \code{s} is given or with \code{scores = "stephenson"}.}
+used when \code{s} is given, with \code{scores = "stephenson"}, or with
+\code{set = "control"}.}
+
+\item{tied_share_highest}{The share of the units at the highest outcome,
+given in the same form as \code{tied_share}. It sets the lowest value of
+zeta for effects among control units, as \code{tied_share} does for effects
+among treated units, because for control units \code{cmrss()} ranks the
+outcomes multiplied by -1. \code{cmrss()} warns in the same way when the
+observed share at the highest outcome would raise that lowest value.
+\code{tied_share_highest} is not used when \code{s} is given, with
+\code{scores = "stephenson"}, or with \code{set = "treat"}. \code{cmrss()} warns, with
+a warning of class \code{"cmrss_unused_share_warning"}, when the user gives
+\code{tied_share} with \code{set = "control"} or \code{tied_share_highest} with
+\code{set = "treat"}.}
 
 \item{alpha}{One minus the confidence level. With
 \code{scores = "stephenson"} it also enters the default \code{s}.}
@@ -89,11 +104,14 @@ the randomization distribution.}
 An object of class \code{"cmrss"}: a list with \code{bounds}, a data frame
 with one row per sorted effect in \code{set} (columns \code{k}, \code{proportion},
 \code{lower}), \code{test} (when \code{quantile} is given: \code{k}, \code{c}, \code{p.value}), and
-the settings used. Among them \code{s} holds the values of zeta or s, a list
-with one set for each block when the default polynomial scores are
-used in a block-randomized experiment, and \code{tied_share} holds the share
-that \code{cmrss()} used for each block: the argument \code{tied_share}, or 0 in
-every block when the argument is \code{NULL}.
+the settings used. Among them \code{s} holds the values of zeta or s used
+for effects among treated units, a list with one set for each block
+when the default polynomial scores are used in a block-randomized
+experiment. \code{s_control} holds the values used for effects among control
+units. \code{s} is \code{NULL} with \code{set = "control"} and \code{s_control} is \code{NULL}
+with \code{set = "treat"}, because \code{cmrss()} then computes nothing for that
+group. \code{tied_share} and \code{tied_share_highest} hold the shares for each
+block: the arguments, or 0 in every block when an argument is \code{NULL}.
 }
 \description{
 \code{cmrss()} reads an experiment from a formula and a data frame and returns
@@ -186,10 +204,21 @@ the sign test, and \code{cmrss()} uses zeta = 2 alone. Pairs mixed with larger
 blocks keep the full set. \code{print()} reports the number of values and
 names each block whose set does not run from 1.01 to its size.
 
-\code{cmrss()} uses the same values of zeta for the treated and the control
-units: with \code{set = "control"}, and in the control half of \code{set = "all"},
-\code{tied_share} and the warning still refer to the lowest value of the
-outcome as given in the formula.
+\code{tied_share} sets the values of zeta for effects among treated units
+only. For effects among control units \code{cmrss()} calls the control units
+treated and ranks the outcomes multiplied by -1, so the units that are
+tied at the lowest value of what it ranks are the units at the highest
+outcome. The share b for control units is therefore the share of the
+units at the highest outcome, and the user gives it in
+\code{tied_share_highest}. Everything above about \code{tied_share} holds for
+\code{tied_share_highest} with "highest" in place of "lowest": the formula
+for the lowest value of zeta, the warning, and the condition under which
+we have proved the level. With \code{set = "all"}, \code{cmrss()} uses the set from
+\code{tied_share} for the treated units' limits and the set from
+\code{tied_share_highest} for the control units' limits. In a simulation with
+1,000 units, 80 percent of them at the lowest outcome, the test that no
+control unit had a positive effect had power 0.576 with the set that
+starts at 1.01 and 0.100 with the set that starts at 2.74.
 
 With \code{scores = "stephenson"} the default uses three values: 2, s_max,
 and their geometric middle, sqrt(2 x s_max) rounded to an integer. s_max

@@ -44,7 +44,8 @@
 #'   every block. With Stephenson scores, an s above a block's size is
 #'   lowered to that size. Polynomial scores are never 0 and need no change.
 #' @param tied_share With the default polynomial scores, the share b of the
-#'   units at the lowest outcome that sets the lowest value of zeta: one
+#'   units at the lowest outcome that sets the lowest value of zeta for
+#'   effects among treated units: one
 #'   number from 0 to 1, or, in a block-randomized experiment, one number
 #'   for each block, with the block labels as names, or without names in
 #'   the order of the levels of the block when it is a factor and of its
@@ -54,7 +55,19 @@
 #'   would raise the lowest value of zeta, and the warning gives the value
 #'   to copy. See the section "Choosing s" for when the test keeps its
 #'   level with a b taken from the observed outcomes. `tied_share` is not
-#'   used when `s` is given or with `scores = "stephenson"`.
+#'   used when `s` is given, with `scores = "stephenson"`, or with
+#'   `set = "control"`.
+#' @param tied_share_highest The share of the units at the highest outcome,
+#'   given in the same form as `tied_share`. It sets the lowest value of
+#'   zeta for effects among control units, as `tied_share` does for effects
+#'   among treated units, because for control units `cmrss()` ranks the
+#'   outcomes multiplied by -1. `cmrss()` warns in the same way when the
+#'   observed share at the highest outcome would raise that lowest value.
+#'   `tied_share_highest` is not used when `s` is given, with
+#'   `scores = "stephenson"`, or with `set = "treat"`. `cmrss()` warns, with
+#'   a warning of class `"cmrss_unused_share_warning"`, when the user gives
+#'   `tied_share` with `set = "control"` or `tied_share_highest` with
+#'   `set = "treat"`.
 #' @param alpha One minus the confidence level. With
 #'   `scores = "stephenson"` it also enters the default `s`.
 #' @param nperm Number of simulated random assignments used to approximate
@@ -66,11 +79,14 @@
 #' @return An object of class `"cmrss"`: a list with `bounds`, a data frame
 #'   with one row per sorted effect in `set` (columns `k`, `proportion`,
 #'   `lower`), `test` (when `quantile` is given: `k`, `c`, `p.value`), and
-#'   the settings used. Among them `s` holds the values of zeta or s, a list
-#'   with one set for each block when the default polynomial scores are
-#'   used in a block-randomized experiment, and `tied_share` holds the share
-#'   that `cmrss()` used for each block: the argument `tied_share`, or 0 in
-#'   every block when the argument is `NULL`.
+#'   the settings used. Among them `s` holds the values of zeta or s used
+#'   for effects among treated units, a list with one set for each block
+#'   when the default polynomial scores are used in a block-randomized
+#'   experiment. `s_control` holds the values used for effects among control
+#'   units. `s` is `NULL` with `set = "control"` and `s_control` is `NULL`
+#'   with `set = "treat"`, because `cmrss()` then computes nothing for that
+#'   group. `tied_share` and `tied_share_highest` hold the shares for each
+#'   block: the arguments, or 0 in every block when an argument is `NULL`.
 #'
 #' @examples
 #' data(electric_teachers)
@@ -99,7 +115,7 @@
 #' @export
 cmrss <- function(formula, data, quantile = NULL, c = 0, set = "all",
                   scores = c("polynomial", "stephenson"), s = NULL,
-                  tied_share = NULL,
+                  tied_share = NULL, tied_share_highest = NULL,
                   alpha = 0.05, nperm = 10^4, tol = 0.01,
                   opt.method = "ILP_auto") {
   set <- match.arg(set, c("all", "treat", "control"))
@@ -125,63 +141,80 @@ cmrss <- function(formula, data, quantile = NULL, c = 0, set = "all",
 
   nb <- if (is.null(block)) n else as.vector(table(block))
   # The share b of the units at the lowest outcome, within each block, sets
-  # the lowest default value of zeta (R/cmrss_scores.R). cmrss() uses the b
-  # that the user gives and does not compute it from the outcomes, and warns
-  # when the outcomes suggest that the user set it (R/cmrss_tied_share.R).
+  # the lowest default value of zeta for treated units (R/cmrss_scores.R).
+  # For control units cmrss() ranks -y, so their b is the share at the
+  # highest outcome (R/cmrss_two_sets.R). cmrss() uses the shares that the
+  # user gives and does not compute them from the outcomes. It warns when
+  # the outcomes suggest that the user set one (R/cmrss_tied_share.R).
   labels <- if (is.null(block)) { NULL } else { levels(block) }
-  if (is.null(tied_share) && is.null(s) && scores == "polynomial") {
-    groups <- if (is.null(block)) { rep(1, n) } else { block }
-    warn_tied_share(y, groups, nb, labels)
-  }
+  blocked <- !is.null(block)
+  given_lowest <- !is.null(tied_share)
+  given_highest <- !is.null(tied_share_highest)
   tied_share <- tied_share_for_blocks(tied_share, nb, labels)
+  tied_share_highest <- tied_share_for_blocks(tied_share_highest, nb, labels,
+                                              name = "tied_share_highest")
   # print() explains a default set that starts above 1.01.
   default_s <- is.null(s)
-  if (is.null(s)) {
-    if (scores == "stephenson") {
-      s <- default_score_parameters(n, m, alpha)
-    } else if (is.null(block)) {
-      s <- default_degrees(n, tied_share = tied_share)
-    } else {
-      s <- default_degrees_strata(nb, tied_share)
-    }
+  if (default_s && scores == "polynomial") {
+    groups <- if (blocked) { block } else { rep(1, n) }
+    # Each share bears on one group, so the warning is about the groups in
+    # `set` whose share the user did not give.
+    warn_tied_share(y, groups, nb, labels,
+                    lowest = set != "control" && !given_lowest,
+                    highest = set != "treat" && !given_highest)
   }
-  # A list holds one set of values of zeta for each block; a vector is used
-  # in every block.
-  if (scores == "stephenson") {
-    ml_all <- stephenson_methods(s, nb)
-  } else if (is.list(s)) {
-    ml_all <- polynomial_methods_sets(s)
-  } else {
-    ml_all <- polynomial_methods(s, nb)
-  }
-  # The completely randomized functions take one specification per statistic.
-  ml <- if (is.null(block)) lapply(ml_all, `[[`, 1) else ml_all
+  warn_unused_share(set, given_lowest, given_highest)
+  s_treated <- cmrss_score_parameters(s, tied_share, scores, n, m, alpha, nb, blocked)
+  s_control <- cmrss_score_parameters(s, tied_share_highest, scores, n, m, alpha,
+                                      nb, blocked)
+  ml <- cmrss_methods(s_treated, scores, nb, blocked)
+  ml_control <- cmrss_methods(s_control, scores, nb, blocked)
 
   # The test comes before the bounds so that a caller who sets a seed gets
   # the same p-value as a direct call to the underlying function.
   test <- NULL
   if (!is.null(quantile)) {
-    test <- cmrss_test(y, z, block, quantile, c, set, ml, nperm, opt.method,
-                       quietly)
+    test <- cmrss_test(y, z, block, quantile, c, set, ml, ml_control, nperm,
+                       opt.method, quietly)
   }
 
-  lower <- quietly(if (is.null(block)) {
-    com_conf_quant_larger_cre(z, y, ml, nperm = nperm, set = set,
-                              alpha = alpha, tol = tol)
-  } else {
-    com_block_conf_quant_larger(z, y, block, set = set,
-                                methods.list.all = ml,
-                                opt.method = opt.method, null.max = nperm,
-                                tol = tol, alpha = alpha)
-  })
+  # Limits for the effects among one group, from that group's statistics.
+  limits <- function(group, methods, level) {
+    if (blocked) {
+      com_block_conf_quant_larger(z, y, block, set = group,
+                                  methods.list.all = methods,
+                                  opt.method = opt.method, null.max = nperm,
+                                  tol = tol, alpha = level)
+    } else {
+      com_conf_quant_larger_cre(z, y, methods, nperm = nperm, set = group,
+                                alpha = level, tol = tol)
+    }
+  }
+  # For set = "all" the lower-level functions compute the treated units'
+  # limits and then the control units', each at alpha / 2, from one list of
+  # statistics, and sort them together. cmrss() does the same steps in the
+  # same order with a list for each group, so with equal lists it draws
+  # the same assignments and returns the same limits as those functions.
+  lower <- quietly(switch(set,
+    treat = limits("treat", ml, alpha),
+    control = limits("control", ml_control, alpha),
+    all = sort(c(limits("treat", ml, alpha / 2),
+                 limits("control", ml_control, alpha / 2)))
+  ))
   size <- length(lower)
 
   structure(list(
     bounds = data.frame(k = seq_len(size), proportion = seq_len(size) / size,
                         lower = lower),
-    test = test, set = set, scores = scores, s = s, c = c, alpha = alpha,
-    nperm = nperm, n = n, m = m, blocked = !is.null(block),
-    block_sizes = nb, tied_share = tied_share, default_s = default_s,
+    test = test, set = set, scores = scores,
+    # A set that cmrss() did not use is NULL, so that code which reads it
+    # stops and does not go on with values that gave none of the results.
+    s = if (set == "control") { NULL } else { s_treated },
+    s_control = if (set == "treat") { NULL } else { s_control },
+    c = c, alpha = alpha,
+    nperm = nperm, n = n, m = m, blocked = blocked,
+    block_sizes = nb, tied_share = tied_share,
+    tied_share_highest = tied_share_highest, default_s = default_s,
     block_names = if (is.null(block)) { NULL } else { levels(block) },
     outcome = paste(deparse(formula[[2]]), collapse = " "), call = match.call()
   ), class = "cmrss")
@@ -219,12 +252,13 @@ parse_cmrss_formula <- function(formula, data) {
 # p-value for H: the k-th smallest effect in `set` is at most c, with k set
 # by `quantile`. Each underlying function counts k its own way:
 # comb_p_val_cre over all n units, pval_comb_block over the treated only.
-cmrss_test <- function(y, z, block, quantile, c, set, ml, nperm, opt.method,
-                       quietly) {
+cmrss_test <- function(y, z, block, quantile, c, set, ml, ml_control, nperm,
+                       opt.method, quietly) {
   n <- length(y)
   # One side: effects among the units coded 1 in zz, with k counted among
   # them (k_treated) or, when that k is not a treated quantile, p = 1.
-  one_side <- function(zz, yy, k_treated) {
+  # `ml` is the list of statistics for that group.
+  one_side <- function(zz, yy, k_treated, ml) {
     m <- sum(zz)
     if (k_treated < 1) return(1)
     quietly(if (is.null(block)) {
@@ -242,15 +276,15 @@ cmrss_test <- function(y, z, block, quantile, c, set, ml, nperm, opt.method,
                  format(quantile), size))
   }
   p <- switch(set,
-    treat = one_side(z, y, k),
-    control = one_side(1 - z, -y, k),
+    treat = one_side(z, y, k, ml),
+    control = one_side(1 - z, -y, k, ml_control),
     # The k-th smallest of all n effects is at most c only if at most n - k
     # treated and at most n - k control effects exceed c. Each side is tested
     # and the smaller p-value doubled, the Bonferroni step that
     # com_conf_quant_larger_cre and com_block_conf_quant_larger use for
     # set = "all".
-    all = min(1, 2 * min(one_side(z, y, k - (n - sum(z))),
-                         one_side(1 - z, -y, k - sum(z))))
+    all = min(1, 2 * min(one_side(z, y, k - (n - sum(z)), ml),
+                         one_side(1 - z, -y, k - sum(z), ml_control)))
   )
   list(k = k, c = c, p.value = p)
 }

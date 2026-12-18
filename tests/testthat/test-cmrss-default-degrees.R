@@ -95,7 +95,9 @@
 #      is, so cmrss() gives no warning there.
 #
 # Every test here uses set = "treat", except the test of one warning with
-# set = "all".
+# set = "all". tied_share sets the values of zeta for treated units. Since
+# 2026-12-17 the share at the highest outcome, tied_share_highest, sets
+# them for control units: see test-cmrss-tied-share-highest.R.
 
 largest_ratio <- ((1 + sqrt(1 - 0.98^2)) / 0.98)^4
 
@@ -624,7 +626,8 @@ test_that("with the default set = 'all' cmrss() gives its warning about tied_sha
   # Decision G (2026-12-14). With set = "all" cmrss() computes bounds for
   # the effects among the treated units and among the control units. The
   # user called cmrss() once, so the user gets one warning. The same 18
-  # tied units of 30 as above.
+  # tied units of 30 as above. No units tie at the highest outcome, so the
+  # one warning is about the treated units alone.
   d <- default_cre()
   d$y <- c(rep(0, 18), seq_len(12))
   sent <- tied_share_warnings(fit <- cmrss(y ~ z, data = d, nperm = 200, tol = 0.1))
