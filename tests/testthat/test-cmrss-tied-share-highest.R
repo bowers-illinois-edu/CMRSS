@@ -29,7 +29,7 @@
 # the NULL.
 
 # Catch the warnings about tied_share and drop the warning about tied
-# outcomes, as the helper in test-cmrss-default-degrees.R does.
+# outcomes, as tied_share_warnings() in helper-default-degrees.R does.
 highest_share_warnings <- function(expr) {
   caught <- list()
   withCallingHandlers(
