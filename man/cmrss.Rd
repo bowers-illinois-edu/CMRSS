@@ -93,7 +93,9 @@ a warning of class \code{"cmrss_unused_share_warning"}, when the user gives
 \code{scores = "stephenson"} it also enters the default \code{s}.}
 
 \item{nperm}{Number of simulated random assignments used to approximate
-the randomization distribution.}
+the randomization distribution. For blocked experiments CMRSS
+uses fastRI's \code{"cpp_pairs"} sampler with R's default
+\code{sample.kind = "Rejection"}. See \code{\link[=assign_block]{assign_block()}} for details.}
 
 \item{tol}{Precision of the confidence bounds.}
 

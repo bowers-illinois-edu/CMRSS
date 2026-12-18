@@ -1,7 +1,7 @@
 Package: CMRSS
 Type: Package
 Title: Combining Multiple Rank Sum Statistics
-Version: 0.3.1
+Version: 0.3.1.9000
 Description: Randomization inference for quantiles of individual treatment
     effects using combined rank sum statistics. Supports both completely
     randomized experiments (CRE) and stratified randomized experiments (SRE).
@@ -12,8 +12,9 @@ URL: https://bowers-illinois-edu.github.io/CMRSS/, https://github.com/davidk9191
 BugReports: https://github.com/davidk91919/CMRSS/issues
 Encoding: UTF-8
 LazyData: true
-Depends: R (>= 2.10)
+Depends: R (>= 4.1.0)
 Imports:
+    fastRI (>= 0.1.0),
     stats,
     utils,
     Matrix,
@@ -30,6 +31,7 @@ Suggests:
     knitr,
     rmarkdown
 Remotes:
+    bowers-illinois-edu/fastRI@v0.1.0,
     jwbowers/RIQITE@9fb3074c022c9937b2207caf4ced769e716065ee
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3

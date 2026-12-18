@@ -12,9 +12,13 @@ assign_block(block.sum, null.max = 10^4)
 \item{null.max}{Number of permutations to generate.}
 }
 \value{
-An n x null.max matrix of permuted treatment assignments.
+A double matrix with one row per unit in the original order
+and one column per assignment.
 }
 \description{
-Generates permuted treatment assignments that respect the block structure
-of a stratified randomized experiment.
+For each assignment fastRI draws independently within blocks and
+keeps the observed number treated in each block. CMRSS uses the
+\code{"cpp_pairs"} sampler, including for designs with larger blocks.
+Random draws require R's default \code{sample.kind = "Rejection"}.
+A seed used with the previous sampler can give different assignments.
 }

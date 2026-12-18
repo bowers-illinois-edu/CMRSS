@@ -9,6 +9,14 @@ waiting_for:
 
 # HANDOFF: CMRSS paper-vs-code audit
 
+## Blocked draws in CMRSS 0.3.1.9000 (2026-12-18)
+
+CMRSS now uses fastRI 0.1.0 for blocked assignments. A fixed seed
+can give different p-values and limits after this change. The paper's
+lockfile still records CMRSS 0.3.1 at fc70e55. Use that version
+to reproduce analyses run with its sampler. Complete randomization
+still uses the CMRSS sampler.
+
 ## `min-stat-breakpoints` is on `main` as CMRSS 0.3.0 (2026-12-15)
 
 On 2026-09-09 Jake decided to keep this branch off `main` until the paper is

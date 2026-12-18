@@ -47,7 +47,7 @@ test_that("assign_block generates valid block-randomized permutations", {
   expect_true(all(colSums(z_perm) == sum(Z)))
 })
 
-test_that(".generate_Z_chunk_block generates valid block-randomized chunks", {
+test_that(".blocked_draws generates valid block-randomized chunks", {
   set.seed(101)
 
   n <- 50
@@ -56,7 +56,10 @@ test_that(".generate_Z_chunk_block generates valid block-randomized chunks", {
 
   block_sum <- CMRSS:::summary_block(Z, block)
   size <- 200
-  z_chunk <- CMRSS:::.generate_Z_chunk_block(block_sum$units.block, block_sum$mb, n, size)
+  draw <- CMRSS:::.blocked_draws(Z, block, size, size)
+  z_chunk <- draw()
+  expect_type(z_chunk, "integer")
+  expect_null(draw())
 
   expect_equal(dim(z_chunk), c(n, size))
   expect_true(all(z_chunk %in% c(0, 1)))

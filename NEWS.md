@@ -1,3 +1,12 @@
+# CMRSS development version
+
+- CMRSS now requires R 4.1 or newer and fastRI 0.1.0 or newer.
+  For blocked experiments CMRSS uses fastRI's `"cpp_pairs"` sampler
+  with R's default `sample.kind = "Rejection"`. At the same seed you
+  can get different assignments, p-values and confidence limits.
+  To reproduce an earlier analysis use the recorded package versions.
+  CMRSS still uses its own sampler for complete randomization.
+
 # CMRSS 0.3.1
 
 ## New argument `tied_share_highest` of `cmrss()`

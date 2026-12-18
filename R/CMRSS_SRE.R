@@ -38,101 +38,39 @@ summary_block <- function(Z, block){
 
 #' Generate block-randomized treatment assignments
 #'
-#' Generates permuted treatment assignments that respect the block structure
-#' of a stratified randomized experiment.
+#' For each assignment fastRI draws independently within blocks and
+#' keeps the observed number treated in each block. CMRSS uses the
+#' `"cpp_pairs"` sampler, including for designs with larger blocks.
+#' Random draws require R's default `sample.kind = "Rejection"`.
+#' A seed used with the previous sampler can give different assignments.
 #'
 #' @param block.sum A block summary object from \code{summary_block}.
 #' @param null.max Number of permutations to generate.
 #'
-#' @return An n x null.max matrix of permuted treatment assignments.
+#' @return A double matrix with one row per unit in the original order
+#'   and one column per assignment.
 #'
 #' @export
-assign_block <- function(block.sum, null.max = 10^4){
-  block = block.sum$block
-  B = block.sum$B
-  nb = block.sum$nb
-  mb = block.sum$mb
-  mb_ctrl = block.sum$mb_ctrl
-  units.block = block.sum$units.block
-  block.levels = block.sum$block.levels
-
-  n = sum(nb)
-
-  Z.perm = matrix(0, nrow = n, ncol = null.max)
-
-  # Vectorized: for each block, generate all null.max permutations at once
-  for(i in 1:B){
-    block_vec = c(rep(1, mb[i]), rep(0, mb_ctrl[i]))
-    # Generate null.max permutations for this block (nb[i] x null.max matrix)
-    block_perms = replicate(null.max, sample(block_vec))
-    # Assign to the appropriate rows
-    Z.perm[units.block[[i]], ] = block_perms
+assign_block <- function(block.sum, null.max = 10^4) {
+  # The summary retains the counts but not the original labels. Any
+  # labeling with these counts gives the same conditional distribution.
+  Z <- integer(length(block.sum$block))
+  for (i in seq_along(block.sum$units.block)) {
+    rows <- block.sum$units.block[[i]]
+    Z[rows[seq_len(block.sum$mb[i])]] <- 1L
   }
-
-  return(Z.perm)
+  draw <- .blocked_draws(Z, block.sum$block, null.max, max(1L, null.max),
+                         storage = "double")
+  draw(null.max)
 }
 
-# Internal helper: generate a chunk of block-randomized assignments without
-# materializing the full n x null.max permutation matrix.
-.generate_Z_chunk_block <- function(units.block, mb, n, size, combo_cache = NULL, max_ncomb = 1e5){
-  B = length(units.block)
-  Z.chunk = matrix(0L, nrow = n, ncol = size)
-
-  if(is.null(combo_cache)){
-    combo_cache = new.env(parent = emptyenv())
-  }
-
-  for(i in 1:B){
-    units = units.block[[i]]
-    nbi = length(units)
-    mi = as.integer(mb[i])
-
-    if(mi <= 0L){
-      next
-    }
-    if(mi >= nbi){
-      Z.chunk[units, ] = 1L
-      next
-    }
-
-    if(mi == 1L){
-      treated = sample.int(nbi, size, replace = TRUE)
-      Z.chunk[cbind(units[treated], seq_len(size))] = 1L
-      next
-    }
-    if(mi == (nbi - 1L)){
-      Z.chunk[units, ] = 1L
-      ctrl = sample.int(nbi, size, replace = TRUE)
-      Z.chunk[cbind(units[ctrl], seq_len(size))] = 0L
-      next
-    }
-
-    key = paste0(nbi, ":", mi)
-    comb = NULL
-    if(exists(key, envir = combo_cache, inherits = FALSE)){
-      comb = get(key, envir = combo_cache, inherits = FALSE)
-    } else {
-      log_ncomb = lchoose(nbi, mi)
-      if(is.finite(log_ncomb) && log_ncomb <= log(max_ncomb)){
-        comb = utils::combn(nbi, mi)
-        assign(key, comb, envir = combo_cache)
-      }
-    }
-
-    if(!is.null(comb)){
-      ncomb = ncol(comb)
-      picks = sample.int(ncomb, size, replace = TRUE)
-      idx = comb[, picks, drop = FALSE]
-    } else {
-      idx = replicate(size, sample.int(nbi, mi, replace = FALSE), simplify = "matrix")
-    }
-
-    row_idx = units[as.vector(idx)]
-    col_idx = rep(seq_len(size), each = mi)
-    Z.chunk[cbind(row_idx, col_idx)] = 1L
-  }
-
-  return(Z.chunk)
+# Keep one generator per null distribution. Its state persists across
+# batches so the batch width cannot change the seeded assignments.
+.blocked_draws <- function(Z, block, null.max, chunk_size, storage = "integer") {
+  fastRI::blocked_randomization_batches(
+    Z, block, nperm = null.max, batch_size = chunk_size,
+    storage = storage, sampler = "cpp_pairs"
+  )
 }
 
 #' Compute block weights
@@ -398,11 +336,11 @@ com_null_dist_block <- function(Z, block,
   }
   chunk_size = max(1L, min(null.max, as.integer(chunk_size)))
 
-  combo_cache = new.env(parent = emptyenv())
+  draw <- .blocked_draws(Z, block, null.max, chunk_size)
   test.stat.max = numeric(null.max)
   for(offset in seq.int(1L, null.max, by = chunk_size)){
     size = min(chunk_size, null.max - offset + 1L)
-    Z.chunk = .generate_Z_chunk_block(units.block = units.block, mb = mb, n = n, size = size, combo_cache = combo_cache)
+    Z.chunk <- draw(size)
     test.stat.raw = crossprod(reordered_scores, Z.chunk)
     test.stat.all = (test.stat.raw - mu_vec) / sig_vec
     test.stat.max[offset:(offset + size - 1L)] = apply(test.stat.all, 2, max)
@@ -895,13 +833,15 @@ com_null_dist_block_stratum <- function(Z, block, methods.list.all,
   }
   chunk_size = max(1L, min(null.max, as.integer(chunk_size)))
 
-  combo_cache = new.env(parent = emptyenv())
+  if (is.null(Z.perm)) {
+    draw <- .blocked_draws(Z, block, null.max, chunk_size)
+  }
   for(offset in seq.int(1L, null.max, by = chunk_size)){
     size = min(chunk_size, null.max - offset + 1L)
     if(!is.null(Z.perm)){
       Z.chunk = Z.perm[, offset:(offset + size - 1L), drop = FALSE]
     } else {
-      Z.chunk = .generate_Z_chunk_block(units.block = units.block, mb = mb, n = n, size = size, combo_cache = combo_cache)
+      Z.chunk <- draw(size)
     }
 
     result = numeric(size)

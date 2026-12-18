@@ -54,6 +54,21 @@ CI_TREAT_BASELINE <- c(-Inf, -Inf, -Inf, -Inf, -Inf, -Inf, -Inf, -Inf,
                        -1.400000, -0.700000, -0.450000, 0.150000)
 
 
+# Replay the historical draws at 455f72f. In each block CMRSS sampled
+# 500 times from the 70 subsets of four of eight, in combn() order.
+# A different sampler at the same seed can change the confidence limits.
+baseline_assignments <- function(d) {
+  subsets <- utils::combn(8L, 4L)
+  patterns <- apply(subsets, 2L, function(treated) {
+    as.integer(seq_len(8L) %in% treated)
+  })
+  blocks <- lapply(levels(d$block), function(b) {
+    picks <- sample.int(ncol(patterns), d$null.max, replace = TRUE)
+    patterns[, picks, drop = FALSE]
+  })
+  do.call(rbind, blocks)
+}
+
 test_that("the treated-unit confidence limits stay within tol of the baseline", {
   skip_if_not(solver_available("highs"), "HiGHS not available")
 
@@ -63,6 +78,7 @@ test_that("the treated-unit confidence limits stay within tol of the baseline", 
     d$Z, d$Y, d$block, set = "treat",
     methods.list.all = d$methods.list.all,
     opt.method = "ILP_highs",
+    Z.perm = baseline_assignments(d),
     null.max = d$null.max, tol = d$tol, alpha = d$alpha
   )
 
