@@ -1,5 +1,5 @@
 ---
-next: When Jake has finished integrating fastRI into CMRSS with ChatGPT, Claude computes the deck sent to Xinran again with that version, as a check on the code and its speed. Jake said so on 2026-12-18. The memo on the rerun with CMRSS 0.3.1 is Memos/cmrss_speed_2026-12/deck_rerun_2026-12-18/README.md in combined_stephenson_tests. None of the deck's scripts calls CMRSS's stratified functions, so fastRI cannot change their numbers. The paper's stratified simulations and the teachers' application do call them. On 2026-12-18 Claude also split tests/testthat/test-cmrss-default-degrees.R into four test files and helper-default-degrees.R, with every test unchanged.
+next: Rerun the deck sent to Xinran with CMRSS 0.3.1.9001. Compare results and run times with the CMRSS 0.3.1 rerun in combined_stephenson_tests at Memos/cmrss_speed_2026-12/deck_rerun_2026-12-18/README.md.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -9,13 +9,27 @@ waiting_for:
 
 # HANDOFF: CMRSS paper-vs-code audit
 
+## Complete randomization in CMRSS 0.3.1.9001 (2026-12-18)
+
+CMRSS now uses fastRI 0.1.0 to draw assignments under complete
+randomization. The deck scripts use no stratified functions, but
+we can now get different results at the same seed under complete
+randomization too. The paper's stratified simulations and the
+teachers' application also use the change in 0.3.1.9000.
+
+To repeat the earlier calculations, use the paper's recorded
+CMRSS 0.3.1 at fc70e55. For the version just before
+this change, use 8d2b82a. At that
+commit Claude had already split the default degree tests into four
+files and a helper without changing the tests.
+
 ## Blocked draws in CMRSS 0.3.1.9000 (2026-12-18)
 
 CMRSS now uses fastRI 0.1.0 for blocked assignments. A fixed seed
 can give different p-values and limits after this change. The paper's
 lockfile still records CMRSS 0.3.1 at fc70e55. Use that version
-to reproduce analyses run with its sampler. Complete randomization
-still uses the CMRSS sampler.
+to reproduce analyses run with its sampler. At that point we still used the CMRSS sampler
+for complete randomization.
 
 ## `min-stat-breakpoints` is on `main` as CMRSS 0.3.0 (2026-12-15)
 

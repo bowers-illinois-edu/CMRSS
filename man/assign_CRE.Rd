@@ -20,3 +20,10 @@ An n x nperm matrix where each column is a permuted treatment assignment.
 Generates a matrix of permuted treatment assignments for completely
 randomized experiments.
 }
+\details{
+For finite samples CMRSS uses fastRI's \code{"cpp_rule"} sampler.
+Random draws require R's default \code{sample.kind = "Rejection"}.
+A fixed seed can give different assignments from CMRSS 0.3.1.9000.
+With \code{nperm = Inf} CMRSS still lists every assignment in
+\code{utils::combn()} order without sampling.
+}

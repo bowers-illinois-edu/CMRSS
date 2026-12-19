@@ -5,7 +5,11 @@
   with R's default `sample.kind = "Rejection"`. At the same seed you
   can get different assignments, p-values and confidence limits.
   To reproduce an earlier analysis use the recorded package versions.
-  CMRSS still uses its own sampler for complete randomization.
+- For complete randomization CMRSS now uses fastRI's `"cpp_rule"`
+  sampler with the same requirement on `sample.kind`. This changes
+  draws at a fixed seed compared with CMRSS 0.3.1.9000. Supplied
+  assignments and exhaustive enumeration are unchanged.
+  When no one is treated, `assign_CRE()` now returns columns of zeros.
 
 # CMRSS 0.3.1
 

@@ -123,6 +123,9 @@ test_that("cmrss() warns when the user gives a share for the group that set leav
 
 test_that("the limits and the p-value for control units are those of the set that starts at 1.48, not of the set that starts at 1.01", {
   d <- tied_cre()
+  # Keep the original draws that distinguish these confidence limits.
+  # test-fastRI-cre-results.R checks the same settings on fastRI draws.
+  local_historical_cre_draws()
   run <- function(...) {
     set.seed(11)
     suppressWarnings(cmrss(y_cont ~ z, data = d, set = "control", quantile = 0.9,
@@ -181,6 +184,9 @@ test_that("with set = 'all' the treated units get the set for tied_share and the
   # the second set.seed() draw the same assignments in the same order as
   # the one call with set = "all" does.
   d <- tied_cre()
+  # Keep the original draws that distinguish these confidence limits.
+  # test-fastRI-cre-results.R checks the same settings on fastRI draws.
+  local_historical_cre_draws()
   both <- function(...) {
     set.seed(13)
     suppressWarnings(cmrss(y_cont ~ z, data = d, alpha = 0.10, nperm = 300,
