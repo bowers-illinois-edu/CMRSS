@@ -20,9 +20,9 @@ CMRSS's R code changed in this session.
 
 ### What the rerun found
 
-- Claude built a second copy of the 6f6e050 source in which `cre_draws()`
-  in `R/cre_draws.R` asks fastRI for `sampler = "R"` in place of
-  `"cpp_rule"`. That sampler calls `sample.int(n, m)` once per assignment,
+- Claude built a second copy of CMRSS from the source at 6f6e050 and
+  changed one line. In that copy, `cre_draws()` in `R/cre_draws.R` asks
+  fastRI for `sampler = "R"` instead of `"cpp_rule"`. That sampler calls `sample.int(n, m)` once per assignment,
   as CMRSS 0.3.1 did. In 30 checks (10 to 70,000 units, two seeds) this
   copy drew the same assignments as 0.3.1 and left the random number
   generator in the same state. With this copy every p-value and table of
@@ -30,8 +30,9 @@ CMRSS's R code changed in this session.
   `slide21_reproduce.R`, 96 starting-point settings, and the p-values and
   tables of slides 2, 3, 7, 10 and 21. So fastRI changed none of the deck's
   p-values computed from the same assignments.
-- With Jake's build (`"cpp_rule"`) the assignments differ, because the
-  deck's simulations treat half of the units. In Claude's tests fastRI's
+- Jake's build uses `"cpp_rule"`. The deck's simulations treat half of
+  the units, so with Jake's build they draw other assignments than 0.3.1
+  drew at the same seed. In Claude's tests fastRI's
   `"cpp_rule"` drew the same assignments as `sample.int` when m was well
   below n/2 (n = 1000 with m = 1 or 300; n = 200 with m = 60). It drew
   different ones for n = 1000 with m = 499, 500, 501 and 999, and for
@@ -44,8 +45,9 @@ CMRSS's R code changed in this session.
   assignments:
   `deck/slide21_reproduce.R`, test T6 of `rule/tests_starting_points.R`,
   `deck/tests_slide3_power.R` and `deck/tests_tied_start.R`. All pass with
-  the replay copy. They will need new stored numbers whenever the paper's
-  `renv.lock` moves past CMRSS 0.3.1.
+  the replay copy. When the paper's
+  `renv.lock` moves past CMRSS 0.3.1, someone will have to store new
+  numbers for these four checks.
 - Without supplied assignments, 0.3.1.9001 adds each assignment's treated
   scores in the order of the units (`cre_draw_sums()`), where 0.3.1 added
   them in the order drawn. With the same draws the null statistics of
@@ -67,35 +69,38 @@ CMRSS's R code changed in this session.
 
 ### Files and folders this session left
 
-- In `combined_stephenson_tests` (75f5071): the memo folder with
-  `README.md`, the job scripts for keeling and the campus cluster
-  (`starting_points_*.sbatch`), `laptop_run.sh`, `check_versions_cluster.R`,
-  the comparison scripts (`compare_*.R`, `cluster_timing.R`,
-  `no_zperm_check.R`) and `records/` with the cluster's accounting. Copies
+- Commit 75f5071 in `combined_stephenson_tests` adds the memo folder. It
+  holds `README.md`, the job scripts for keeling and the campus cluster
+  (`starting_points_*.sbatch`), `laptop_run.sh` and
+  `check_versions_cluster.R`. It also holds the scripts that compare the
+  runs (`compare_*.R`, `cluster_timing.R`, `no_zperm_check.R`) and, in
+  `records/`, the campus cluster's record of each job's node and time. Copies
   of the 0.3.1 logs are in `baseline_cmrss_0.3.1_logs/` on the laptop only,
   because the repository's `.gitignore` excludes `*.log`.
-- New, git-ignored p-value folders in the paper's
-  `data/simulations/zeta_regret/`: `starting_points_cmrss_0.3.1.9001`
-  (campus cluster, `"cpp_rule"`), `starting_points_cmrss_0.3.1.9001_replay`
-  (campus cluster, `"R"`) and `starting_points_cmrss_0.3.1.9001_keeling`
-  (13 settings). No earlier data folder was written to.
-- Run folders `cst_cmrss_0.3.1.9001/` on keeling
-  (`/data/keeling/a/jwbowers/repos/`) and on the campus cluster
-  (`/projects/illinois/las/pol/jwbowers/repos/`) still hold the installed
-  libraries and Slurm logs. The session's scratch folder under
-  `/private/tmp/claude-503/` and Jake's library
-  `/private/tmp/cmrss-complete.vK2uYe22/published/lib` will vanish at the
-  next reboot.
+- The runs wrote p-values to three new folders in the paper's
+  `data/simulations/zeta_regret/`, which Git ignores. The campus cluster
+  wrote `starting_points_cmrss_0.3.1.9001` with `"cpp_rule"` and
+  `starting_points_cmrss_0.3.1.9001_replay` with `"R"`. Keeling wrote 13
+  settings with `"cpp_rule"` to `starting_points_cmrss_0.3.1.9001_keeling`. No earlier data folder was written to.
+- Keeling and the campus cluster each have a folder
+  `cst_cmrss_0.3.1.9001/` for these runs, in
+  `/data/keeling/a/jwbowers/repos/` and
+  `/projects/illinois/las/pol/jwbowers/repos/`. Each holds the R packages
+  that Claude installed for the runs and the log of each job. macOS deletes folders under `/private/tmp/` when
+  the laptop restarts. So the next restart will delete Claude's working
+  folder under `/private/tmp/claude-503/` and Jake's library at
+  `/private/tmp/cmrss-complete.vK2uYe22/published/lib`.
 
 ### Open
 
 - Jake has not said whether to keep or delete the three new p-value
   folders and the two remote run folders.
-- Whether NEWS should say that `"cpp_rule"` matches the draws of 0.3.1 when
-  fewer than about half of the units are treated. Nobody has proposed it to
-  Jake.
-- The `.gitignore` change in `combined_stephenson_tests` (a PDF kept off
-  GitHub, Jake, 2026-12-14) is Jake's and stays uncommitted.
+- Jake has not decided whether NEWS should add a sentence. It would say
+  that at the same seed `"cpp_rule"` draws the assignments 0.3.1 drew when
+  well under half of the units are treated.
+- In `combined_stephenson_tests`, Jake added a line to `.gitignore` on
+  2026-12-14 that keeps `besicovitch1940_linear_independence.pdf` off
+  GitHub. Claude did not commit that line.
 
 ## Complete randomization in CMRSS 0.3.1.9001 (2026-12-18)
 
