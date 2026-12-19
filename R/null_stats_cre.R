@@ -14,9 +14,8 @@
 #     Stephenson s above n, and any score when a supplied matrix of
 #     assignments has columns with unequal numbers of treated units.
 #
-# All routes use the same assignments. Without Z.perm they are drawn as
-# CMRSS 0.2.24 drew them: one call of sample.int(n, m) for each assignment,
-# in chunks of chunk_size, so that a seed gives the same assignments.
+# Use each fastRI draw for every score. A supplied matrix or a request
+# for every possible assignment bypasses random sampling.
 
 #' Null statistics for several rank scores from the same assignments
 #'
@@ -102,10 +101,8 @@ null_stats_cre <- function(n, m, methods.list, nperm = 10^5, Z.perm = NULL,
   if (is.null(Z.perm) && !is.finite(nperm)) {
     Z.perm <- assign_CRE(n, m, nperm)
   }
-  # With no unit or every unit treated there is one assignment, and
-  # sample.int() cannot draw it in the form used below.
-  if (is.null(Z.perm) && (m == 0 || m == n)) {
-    Z.perm <- matrix(as.numeric(m == n), nrow = n, ncol = nperm)
+  if (is.null(Z.perm)) {
+    chunk_size <- cre_batch_size(n, chunk_size)
   }
   D <- if (is.null(Z.perm)) { nperm } else { ncol(Z.perm) }
   store <- NULL
@@ -126,32 +123,25 @@ null_stats_cre <- function(n, m, methods.list, nperm = 10^5, Z.perm = NULL,
     }))
   }
 
-  # Draw the assignments a chunk at a time, so that the matrix of all of
-  # them is never held (0.2.5), and use each chunk for every score. The
-  # matrix of 0s and 1s for one chunk is built only for scores added as
-  # whole numbers: at 100,000 units it takes 800 MB.
+  # Whole-number sums need doubles. For polynomial scores alone we can
+  # keep the labels as integers until we extract the ranks.
+  storage <- if (any(route == "whole")) { "double" } else { "integer" }
+  draw <- cre_draws(n, m, nperm, chunk_size, storage)
   keep_seeds <- !is.null(store) && store$K < store$mm
   chunks <- lapply(seq_len(H), function(h) { list() })
   for (offset in seq.int(1L, nperm, by = chunk_size)) {
-    size <- min(chunk_size, nperm - offset + 1L)
     seed <- if (keep_seeds) { exact_rng_state() } else { NULL }
-    indices <- replicate(size, sample.int(n, m, replace = FALSE), simplify = "matrix")
-    if (any(route == "whole")) {
-      Z.chunk <- matrix(0, nrow = n, ncol = size)
-      Z.chunk[cbind(as.vector(indices), rep(seq_len(size), each = m))] <- 1
-    }
+    A <- draw()
     for (h in seq_len(H)) {
       if (route[h] == "double") {
-        # The same sum, in the same order, as null_dist_multiple() takes.
-        stats <- colSums(matrix(scores[[h]][as.vector(indices)], nrow = m))
-        chunks[[h]][[length(chunks[[h]]) + 1L]] <- stats
+        chunks[[h]][[length(chunks[[h]]) + 1L]] <- cre_draw_sums(scores[[h]], A, m)
       }
       if (route[h] == "whole") {
-        chunks[[h]][[length(chunks[[h]]) + 1L]] <- from_matrix(h, Z.chunk)
+        chunks[[h]][[length(chunks[[h]]) + 1L]] <- RIQITE::whole_sums(A, whole.scores[[h]])
       }
     }
-    if (!is.null(store)) {
-      exact_store_add(store, exact_sets_from_indices(indices, store), offset, seed)
+    if (!is.null(store) && store$mm > 0) {
+      exact_store_add(store, exact_sets_from_matrix(A, store), offset, seed)
     }
   }
   lapply(seq_len(H), function(h) {

@@ -140,16 +140,11 @@ test_that("pval_cre() gives 73/1770 with 60 units and polynomial scores of degre
 })
 
 test_that("CMRSS gives the reference p-value when it draws the assignments itself", {
-  # Without Z.perm, CMRSS draws the treated units of each assignment and
-  # adds their scores without building a matrix of 0s and 1s. That is a
-  # second route through the code, and it needs sums without rounding too.
-  # That route and assign_CRE() both call sample.int(n, m) once for each
-  # assignment, so from one seed they draw the same 5000 assignments, and
-  # the reference can be computed from assign_CRE()'s matrix. The paper's
-  # simulations of completely randomized experiments set a seed and pass no
-  # Z.perm. So this test also requires that the corrected code draws the
-  # same assignments from a seed as CMRSS 0.2.23 does. With this seed CMRSS 0.2.23 gives 233/5000 where the reference
-  # is 207/5000, and 348/5000 where the reference is 305/5000.
+  # Keep the draws of CMRSS 0.2.23 for the historical counts below.
+  # With these draws 0.2.23 gave 233/5000 and 348/5000. The correct
+  # p-values are 207/5000 and 305/5000. We also check the current
+  # sampler against the independent reference in test-fastRI-cre.R.
+  local_historical_cre_draws()
   skip_if_not_installed("gmp")
   e <- sixty_units()
   seed <- 20261213

@@ -13,7 +13,7 @@ row per rank.}
 \item{store}{From exact_store_new().}
 }
 \value{
-As exact_sets_from_indices().
+One column of ranks per assignment, largest first.
 }
 \description{
 The kept group's ranks from a matrix of assignments

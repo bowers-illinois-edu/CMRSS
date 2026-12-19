@@ -187,8 +187,8 @@ test_that("few treated units with assignments that CMRSS draws itself give the p
   # The reference takes several seconds here, so CRAN does not run this test.
   skip_on_cran()
   # 1000 units, 5 treated, degree 500.5, and 2000 assignments that CMRSS
-  # draws from a seed. assign_CRE() calls sample.int(n, m) once for each
-  # assignment, as CMRSS does when it draws, so from one seed it gives the
+  # draws from a seed. assign_CRE() uses the same fastRI sampler
+  # as the p-value functions, so from one seed it gives the
   # same assignments, and the reference can use its matrix. Most drawn
   # assignments treat no unit among the top few hundred ranks, so their
   # statistics differ only in scores far below 10^-60 of the largest score.

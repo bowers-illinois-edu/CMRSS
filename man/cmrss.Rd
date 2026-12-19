@@ -93,9 +93,10 @@ a warning of class \code{"cmrss_unused_share_warning"}, when the user gives
 \code{scores = "stephenson"} it also enters the default \code{s}.}
 
 \item{nperm}{Number of simulated random assignments used to approximate
-the randomization distribution. For blocked experiments CMRSS
-uses fastRI's \code{"cpp_pairs"} sampler with R's default
-\code{sample.kind = "Rejection"}. See \code{\link[=assign_block]{assign_block()}} for details.}
+the randomization distribution. CMRSS uses fastRI's \code{"cpp_rule"}
+sampler for complete randomization and \code{"cpp_pairs"} for blocked
+experiments. Both require R's default \code{sample.kind = "Rejection"}
+for random draws. See \code{\link[=assign_CRE]{assign_CRE()}} and \code{\link[=assign_block]{assign_block()}}.}
 
 \item{tol}{Precision of the confidence bounds.}
 

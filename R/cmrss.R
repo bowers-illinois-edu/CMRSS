@@ -71,9 +71,10 @@
 #' @param alpha One minus the confidence level. With
 #'   `scores = "stephenson"` it also enters the default `s`.
 #' @param nperm Number of simulated random assignments used to approximate
-#'   the randomization distribution. For blocked experiments CMRSS
-#'   uses fastRI's `"cpp_pairs"` sampler with R's default
-#'   `sample.kind = "Rejection"`. See [assign_block()] for details.
+#'   the randomization distribution. CMRSS uses fastRI's `"cpp_rule"`
+#'   sampler for complete randomization and `"cpp_pairs"` for blocked
+#'   experiments. Both require R's default `sample.kind = "Rejection"`
+#'   for random draws. See [assign_CRE()] and [assign_block()].
 #' @param tol Precision of the confidence bounds.
 #' @param opt.method Solver for block-randomized experiments; see
 #'   [pval_comb_block()].

@@ -28,6 +28,12 @@ sort_treat <- function(Y, Z){
 #' Generates a matrix of permuted treatment assignments for completely
 #' randomized experiments.
 #'
+#' For finite samples CMRSS uses fastRI's `"cpp_rule"` sampler.
+#' Random draws require R's default `sample.kind = "Rejection"`.
+#' A fixed seed can give different assignments from CMRSS 0.3.1.9000.
+#' With `nperm = Inf` CMRSS still lists every assignment in
+#' `utils::combn()` order without sampling.
+#'
 #' @param n Total number of units.
 #' @param m Number of treated units.
 #' @param nperm Number of permutations. If Inf, generates all possible assignments.
@@ -36,16 +42,10 @@ sort_treat <- function(Y, Z){
 #'
 #' @export
 assign_CRE <- function(n, m, nperm){
-  if(is.finite(nperm)){
-    # Vectorized: generate all sample indices at once
-    indices <- replicate(nperm, sample.int(n, m, replace = FALSE))
-    # indices is m x nperm matrix
-
-    # Create Z.perm using matrix indexing
-    Z.perm <- matrix(0, nrow = n, ncol = nperm)
-    col_indices <- rep(1:nperm, each = m)
-    row_indices <- as.vector(indices)
-    Z.perm[cbind(row_indices, col_indices)] <- 1
+  if (is.finite(nperm)) {
+    # Unlike the scoring functions, this call returns all columns at once.
+    draw <- cre_draws(n, m, nperm, max(1, nperm))
+    return(draw(nperm))
   }
 
   if(is.infinite(nperm)){
@@ -225,12 +225,13 @@ null_dist <- function(n, m, method.list = NULL, score = NULL,
     return(rep(sum(score), nperm))
   }
 
-  stat.null = numeric(nperm)
-  chunk_size = max(1L, as.integer(chunk_size))
-  for(offset in seq.int(1L, nperm, by = chunk_size)){
-    size = min(chunk_size, nperm - offset + 1L)
-    indices = replicate(size, sample.int(n, m, replace = FALSE), simplify = "matrix")
-    stat.null[offset:(offset + size - 1L)] = colSums(matrix(score[as.vector(indices)], nrow = m))
+  stat.null <- numeric(nperm)
+  chunk_size <- cre_batch_size(n, chunk_size)
+  draw <- cre_draws(n, m, nperm, chunk_size, storage = "integer")
+  for (offset in seq.int(1L, nperm, by = chunk_size)) {
+    A <- draw()
+    cols <- offset - 1L + seq_len(ncol(A))
+    stat.null[cols] <- cre_draw_sums(score, A, m)
   }
 
   return(stat.null)
@@ -297,12 +298,13 @@ null_dist_multiple <- function(n, m, methods.list = NULL, nperm = 10^5, Z.perm =
   scores = lapply(scores, as.numeric)
   stat.null.mult = matrix(NA, nrow = H, ncol = nperm)
 
-  chunk_size = max(1L, as.integer(chunk_size))
-  for(offset in seq.int(1L, nperm, by = chunk_size)){
-    size = min(chunk_size, nperm - offset + 1L)
-    indices = replicate(size, sample.int(n, m, replace = FALSE), simplify = "matrix")
-    for(h in 1:H){
-      stat.null.mult[h, offset:(offset + size - 1L)] = colSums(matrix(scores[[h]][as.vector(indices)], nrow = m))
+  chunk_size <- cre_batch_size(n, chunk_size)
+  draw <- cre_draws(n, m, nperm, chunk_size, storage = "integer")
+  for (offset in seq.int(1L, nperm, by = chunk_size)) {
+    A <- draw()
+    cols <- offset - 1L + seq_len(ncol(A))
+    for (h in seq_len(H)) {
+      stat.null.mult[h, cols] <- cre_draw_sums(scores[[h]], A, m)
     }
   }
 

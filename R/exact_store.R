@@ -20,7 +20,7 @@
 # of assignments when there is one, or else the state of the random number
 # generator before each chunk of draws, from which the chunk is drawn again
 # exactly as before. A redraw puts the generator's state back afterwards,
-# so the draws that follow are those of CMRSS 0.2.24. At 50,000 treated
+# so subsequent draws are unaffected. At 50,000 treated
 # units and 10,000 assignments whole sets would take 2 GB. The transformed
 # ranks themselves are never stored: at zeta = 50,000 one of them has
 # 250,000 digits.
@@ -132,42 +132,12 @@ exact_power_double <- function(x, a) {
   out
 }
 
-#' The kept group's ranks from drawn treated ranks
-#'
-#' @param indices A matrix with one column of m treated ranks for each
-#'   assignment, as replicate() of sample.int() returns it.
-#' @param store From exact_store_new().
-#' @return A matrix with one column per assignment, sorted from largest to
-#'   smallest.
-#' @keywords internal
-exact_sets_from_indices <- function(indices, store) {
-  indices <- matrix(as.integer(indices), nrow = store$m)
-  size <- ncol(indices)
-  if (!store$flip) {
-    by_column <- order(rep(seq_len(size), each = store$m), -indices, method = "radix")
-    return(matrix(indices[by_column], nrow = store$m))
-  }
-  # The control units of each assignment, a few columns at a time, so that
-  # the logical matrix stays near 5e6 entries at 100,000 units.
-  X <- matrix(0L, store$mm, size)
-  per <- max(1L, as.integer(5e6 %/% store$n))
-  for (start in seq.int(1L, size, by = per)) {
-    cols <- start:min(size, start + per - 1L)
-    control <- matrix(TRUE, nrow = store$n, ncol = length(cols))
-    control[cbind(as.vector(indices[, cols, drop = FALSE]),
-                  rep(seq_along(cols), each = store$m))] <- FALSE
-    rows <- (which(control) - 1L) %% store$n + 1L
-    X[, cols] <- matrix(as.integer(rows), nrow = store$mm)[rev(seq_len(store$mm)), , drop = FALSE]
-  }
-  X
-}
-
 #' The kept group's ranks from a matrix of assignments
 #'
 #' @param Z A matrix of 0s and 1s with one column per assignment and one
 #'   row per rank.
 #' @param store From exact_store_new().
-#' @return As exact_sets_from_indices().
+#' @return One column of ranks per assignment, largest first.
 #' @keywords internal
 exact_sets_from_matrix <- function(Z, store) {
   n <- store$n
@@ -250,11 +220,10 @@ exact_store_full <- function(store, ids) {
       assign(".Random.seed", store$seeds[[ci]], envir = globalenv())
       first <- (ci - 1L) * cs + 1L
       size <- min(cs, store$D - first + 1L)
-      # The same call as in null_stats_cre(), so the same assignments.
-      indices <- replicate(size, sample.int(store$n, store$m, replace = FALSE), simplify = "matrix")
+      draw <- cre_draws(store$n, store$m, size, cs, storage = "integer")
       wanted <- need[chunk_of == ci]
-      X <- exact_sets_from_indices(matrix(indices, nrow = store$m)[, wanted - first + 1L, drop = FALSE],
-                                   store)
+      columns <- draw()[, wanted - first + 1L, drop = FALSE]
+      X <- exact_sets_from_matrix(columns, store)
       # The cache keeps rebuilt sets up to the budget, and starts again
       # when it is full.
       if (store$cached + length(X) > exact_store_budget) {
