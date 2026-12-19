@@ -1,5 +1,5 @@
 ---
-next: Rerun the deck sent to Xinran with CMRSS 0.3.1.9001. Compare results and run times with the CMRSS 0.3.1 rerun in combined_stephenson_tests at Memos/cmrss_speed_2026-12/deck_rerun_2026-12-18/README.md.
+next: Read the memo in combined_stephenson_tests at Memos/cmrss_speed_2026-12/deck_rerun_fastri_2026-12-18/README.md (commit 75f5071). It compares the numbers of the deck sent to Xinran under CMRSS 0.3.1.9001 and CMRSS 0.3.1. No decision waits on it.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -8,6 +8,94 @@ waiting_for:
 ---
 
 # HANDOFF: CMRSS paper-vs-code audit
+
+## The deck sent to Xinran, computed again with CMRSS 0.3.1.9001 (2026-12-18 and 19)
+
+Jake asked Claude to compute the numbers of the deck `slides_q.pdf` again
+with CMRSS 0.3.1.9001 (6f6e050), fastRI 0.1.0 and RIQITE 1.0.2, and to
+compare results and run times with the CMRSS 0.3.1 rerun of the same day.
+The memo is `Memos/cmrss_speed_2026-12/deck_rerun_fastri_2026-12-18/README.md`
+in `combined_stephenson_tests`, committed as 75f5071 and pushed. Nothing in
+CMRSS's R code changed in this session.
+
+### What the rerun found
+
+- Claude built a second copy of the 6f6e050 source in which `cre_draws()`
+  in `R/cre_draws.R` asks fastRI for `sampler = "R"` in place of
+  `"cpp_rule"`. That sampler calls `sample.int(n, m)` once per assignment,
+  as CMRSS 0.3.1 did. In 30 checks (10 to 70,000 units, two seeds) this
+  copy drew the same assignments as 0.3.1 and left the random number
+  generator in the same state. With this copy every p-value and table of
+  the deck equals the 0.3.1 rerun: 46,800 p-values of
+  `slide21_reproduce.R`, 96 starting-point settings, and the p-values and
+  tables of slides 2, 3, 7, 10 and 21. So fastRI changed none of the deck's
+  p-values computed from the same assignments.
+- With Jake's build (`"cpp_rule"`) the assignments differ, because the
+  deck's simulations treat half of the units. In Claude's tests fastRI's
+  `"cpp_rule"` drew the same assignments as `sample.int` when m was well
+  below n/2 (n = 1000 with m = 1 or 300; n = 200 with m = 60). It drew
+  different ones for n = 1000 with m = 499, 500, 501 and 999, and for
+  n = 11 at every m tested. In the 69 of 96 settings where the effect-size search found the
+  same size, a single degree's power changed by at most 0.0051 (1.2
+  standard errors). Slide 21's combined test has power 0.374 to 0.698
+  against 0.373 to 0.699.
+- R stops at four checks in the paper's code when it runs them with
+  Jake's build, because they compare with numbers stored from 0.3.1's
+  assignments:
+  `deck/slide21_reproduce.R`, test T6 of `rule/tests_starting_points.R`,
+  `deck/tests_slide3_power.R` and `deck/tests_tied_start.R`. All pass with
+  the replay copy. They will need new stored numbers whenever the paper's
+  `renv.lock` moves past CMRSS 0.3.1.
+- Without supplied assignments, 0.3.1.9001 adds each assignment's treated
+  scores in the order of the units (`cre_draw_sums()`), where 0.3.1 added
+  them in the order drawn. With the same draws the null statistics of
+  `null_dist_multiple()` differ from 0.3.1's by up to 5e-14. In 90 p-values
+  of `comb_p_val_cre()` without `Z.perm`, the replay copy and 0.3.1 agreed
+  exactly (`no_zperm_check.R` in the memo folder). Nobody has checked the
+  other functions that draw their own assignments.
+- On keeling, the 13 settings rerun on the same four nodes took a
+  median 0.90 of their 0.3.1 time. On the laptop the timings are noisier,
+  and the campus cluster's shared nodes make its times useless for this.
+
+### Decisions
+
+- On 2026-12-18 Jake decided that the paper uses CMRSS 0.3.1 (fc70e55).
+  This session left `renv.lock`, the paper's tables and its stored p-values
+  unchanged.
+- On 2026-12-19 Jake asked Claude to commit the memo folder, to point this
+  file's `next:` line at the memo, and then to commit and push both.
+
+### Files and folders this session left
+
+- In `combined_stephenson_tests` (75f5071): the memo folder with
+  `README.md`, the job scripts for keeling and the campus cluster
+  (`starting_points_*.sbatch`), `laptop_run.sh`, `check_versions_cluster.R`,
+  the comparison scripts (`compare_*.R`, `cluster_timing.R`,
+  `no_zperm_check.R`) and `records/` with the cluster's accounting. Copies
+  of the 0.3.1 logs are in `baseline_cmrss_0.3.1_logs/` on the laptop only,
+  because the repository's `.gitignore` excludes `*.log`.
+- New, git-ignored p-value folders in the paper's
+  `data/simulations/zeta_regret/`: `starting_points_cmrss_0.3.1.9001`
+  (campus cluster, `"cpp_rule"`), `starting_points_cmrss_0.3.1.9001_replay`
+  (campus cluster, `"R"`) and `starting_points_cmrss_0.3.1.9001_keeling`
+  (13 settings). No earlier data folder was written to.
+- Run folders `cst_cmrss_0.3.1.9001/` on keeling
+  (`/data/keeling/a/jwbowers/repos/`) and on the campus cluster
+  (`/projects/illinois/las/pol/jwbowers/repos/`) still hold the installed
+  libraries and Slurm logs. The session's scratch folder under
+  `/private/tmp/claude-503/` and Jake's library
+  `/private/tmp/cmrss-complete.vK2uYe22/published/lib` will vanish at the
+  next reboot.
+
+### Open
+
+- Jake has not said whether to keep or delete the three new p-value
+  folders and the two remote run folders.
+- Whether NEWS should say that `"cpp_rule"` matches the draws of 0.3.1 when
+  fewer than about half of the units are treated. Nobody has proposed it to
+  Jake.
+- The `.gitignore` change in `combined_stephenson_tests` (a PDF kept off
+  GitHub, Jake, 2026-12-14) is Jake's and stays uncommitted.
 
 ## Complete randomization in CMRSS 0.3.1.9001 (2026-12-18)
 
