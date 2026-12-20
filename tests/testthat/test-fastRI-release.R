@@ -9,5 +9,5 @@ test_that("CMRSS requests the released fastRI sampler from GitHub", {
   # An existing installation of 0.1.0 can still reproduce earlier draws.
   expect_true("fastRI (>= 0.1.0)" %in% imports)
   expect_identical(grep("/fastRI(@|$)", remotes, value = TRUE),
-                   "bowers-illinois-edu/fastRI@v0.1.1")
+                   "bowers-illinois-edu/fastRI@v0.1.2")
 })

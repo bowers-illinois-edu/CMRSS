@@ -31,7 +31,7 @@ Suggests:
     knitr,
     rmarkdown
 Remotes:
-    bowers-illinois-edu/fastRI@v0.1.1,
+    bowers-illinois-edu/fastRI@v0.1.2,
     jwbowers/RIQITE@9fb3074c022c9937b2207caf4ced769e716065ee
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
