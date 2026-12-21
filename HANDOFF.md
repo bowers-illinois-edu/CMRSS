@@ -1,5 +1,5 @@
 ---
-next: Decide whether Claude changes the expected percentages in tests/testthat/test-bonferroni-bounds.R of combined_stephenson_tests from 28, 27, 23, 34, 31 to 27, 24, 20, 31, 29, which the stored results and main.tex have had since 186b1f7. It is the one failing test of the paper's `make test`.
+next: No action or decision waits on Jake in CMRSS. bwmini can now run CMRSS's tests and the paper's scripts with Gurobi and HiGHS.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -69,7 +69,10 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   percentages of the submitted paper. The stored results and `main.tex`
   have had 27, 24, 20, 31 and 29 since commit 186b1f7. So nobody
   updated the test's expected values when the paper's numbers changed. The
-  test uses no solver and no random draws, so it should fail on any machine. `renv::status()`
+  test uses no solver and no random draws, so it should fail on any machine. With
+  Jake's consent Claude changed the expected values to 27, 24, 20, 31 and
+  29 in commit 3ed21bf of `combined_stephenson_tests`. `make test` then gave 406
+  passes and 0 failures. `renv::status()`
   also says that scripts in the paper's repository use devtools and fastRI,
   which `renv.lock` does not record.
 - bwmini's highs is 1.15.1.2 and the laptop's is 1.12.0-3.
