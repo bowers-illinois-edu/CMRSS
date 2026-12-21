@@ -1,5 +1,5 @@
 ---
-next: To run the paper's scripts on bwmini, install the renv library of combined_stephenson_tests there. Then install Gurobi's R package in that library, with the two commands that the section on bwmini below gives for CMRSS's library. No decision waits on Jake.
+next: Decide whether Claude changes the expected percentages in tests/testthat/test-bonferroni-bounds.R of combined_stephenson_tests from 28, 27, 23, 34, 31 to 27, 24, 20, 31, 29, which the stored results and main.tex have had since 186b1f7. It is the one failing test of the paper's `make test`.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -42,8 +42,7 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   signed the file again with `codesign -f -s -`, which macOS requires after
   such a change.
   Anyone who reinstalls the R package must repeat both commands. R now loads
-  gurobi. The installer is in `~/Downloads`. The paper's renv library on
-  bwmini does not have gurobi yet.
+  gurobi. The installer is in `~/Downloads`.
 - Gurobi's licence server gives an academic licence only to a request from
   a university network. bwmini is not on one. So Jake ran
   `grbgetkey --input` on koelsch with the description of bwmini that
@@ -55,6 +54,22 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   and accept a relative difference of 2 percent, or 5 percent in one
   comparison. R skipped only the 4 tests of the Phipson and
   Smyth correction.
+- On 2026-12-21 Jake asked Claude to set up the paper's renv library on
+  bwmini. Most of it was already installed. `renv::restore()` in
+  `combined_stephenson_tests` installed CMRSS 0.3.1 (fc70e55), RIQITE 1.0.2
+  and gmp. renv had already installed gurobi 13.0-3 from `renv/cellar/`, in
+  renv's cache. Claude changed the path in that copy of `libs/gurobi.so`
+  with the same two commands as for CMRSS's library. Claude then repeated
+  the first Gurobi call of `code/sre_elec_teacher_run.R` with the paper's
+  seed. Its 164 limits equal row 1 of the stored results. `make test` gave
+  405 passes and 1 failure. The failing test, at line 83 of
+  `tests/testthat/test-bonferroni-bounds.R`, expects the percentages of
+  teachers who benefited to be 28, 27, 23, 34 and 31. Those are the
+  percentages of the submitted paper. The stored results and `main.tex`
+  have had 27, 24, 20, 31 and 29 since commit 186b1f7. So the test needs
+  new expected values, and it would fail on any machine. `renv::status()`
+  also says that scripts in the paper's repository use devtools and fastRI,
+  which `renv.lock` does not record.
 - bwmini's highs is 1.15.1.2 and the laptop's is 1.12.0-3.
   On 2026-12-21 Claude ran the paper's stratified teacher analysis on bwmini
   with CMRSS 0.3.1 under each version of highs. All 4,660 lower
