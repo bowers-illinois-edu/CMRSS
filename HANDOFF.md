@@ -1,5 +1,5 @@
 ---
-next: Read the memo in combined_stephenson_tests at Memos/cmrss_speed_2026-12/deck_rerun_fastri_2026-12-18/README.md (commit 75f5071). It compares the numbers of the deck sent to Xinran under CMRSS 0.3.1.9001 and CMRSS 0.3.1. No decision waits on it.
+next: Decide whether David's repository gets the three commits of 2026-12-20 that require fastRI 0.2.0 (it is at db2149b, Jake's fork is ahead). Then install fastRI 0.2.0 in CMRSS's renv library on bwmini and run the tests. The memo on the highs versions is in combined_stephenson_tests at Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -17,17 +17,23 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
 
 - `main` was at db2149b on both machines. On bwmini `devtools::test()` gave
   0 failures, 2547 passes, and 9 skipped tests.
-- Later on 2026-12-20 three commits on bwmini moved `main` to fbaa181
-  (CMRSS 0.3.1.9002), which requires fastRI 0.2.0. They are on Jake's fork,
-  where GitHub's checks succeeded. On 2026-12-21 David's repository was still
+- Later on 2026-12-20 someone made three commits on bwmini under Jake's
+  name. `main` is now at fbaa181 (CMRSS 0.3.1.9002) and requires fastRI
+  0.2.0. The three commits are on Jake's fork, where GitHub's checks
+  succeeded. On 2026-12-21 David's repository was still
   at db2149b. CMRSS's renv library on bwmini still had fastRI 0.1.1, so
   nobody has run the tests on bwmini at fbaa181.
 - The CMRSS folder uses renv. Claude installed the packages that `renv.lock`
   records, and then fastRI 0.1.1, highs, devtools, testthat, randomizr, and
   RItools, which `renv.lock` does not record. `renv.lock` is unchanged.
-- bwmini has no Gurobi. Its highs is 1.15.1.2 and the laptop's is 1.12.0-3,
-  so a p-value or a limit for a stratified experiment could differ slightly
-  between the machines. Nobody has compared them.
+- bwmini has no Gurobi. Its highs is 1.15.1.2 and the laptop's is 1.12.0-3.
+  On 2026-12-21 Claude ran the paper's stratified teacher analysis on bwmini
+  with CMRSS 0.3.1 under each version of highs. All 4,660 lower limits were
+  equal, and they equal the Gurobi limits that the paper reports. Claude did
+  not compare the values that the solvers return for each optimization
+  problem. The memo is in `combined_stephenson_tests` at
+  `Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md`. It is
+  not committed there.
 - Over ssh, git on bwmini cannot use the ssh key for GitHub. Claude pulled
   with the `gh` login:
   `git -c credential.helper= -c credential.helper='!gh auth git-credential' -c url.https://github.com/.insteadOf=git@github.com: pull --ff-only`.
