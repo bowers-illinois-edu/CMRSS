@@ -45,14 +45,14 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   gurobi. The installer is in `~/Downloads`. The paper's renv library on
   bwmini does not have gurobi yet.
 - Gurobi's licence server gives an academic licence only to a request from
-  a university network, and bwmini is not on one. So Jake ran
+  a university network. bwmini is not on one. So Jake ran
   `grbgetkey --input` on koelsch with the description of bwmini that
-  `grbprobe` printed. The licence is at `~/gurobi.lic` on bwmini. It names
-  host bwmini.local and expires on 2027-12-21. With it Gurobi solved
+  `grbprobe` printed. The licence is at `~/gurobi.lic` on bwmini. In that
+  file the host is bwmini.local and the expiration date is 2027-12-21. With it Gurobi solved
   Claude's small test problem. `devtools::test()` at CMRSS 0.3.1.9002 then
   gave 0 failures, 2561 passes and 4 skipped tests. The five tests that
-  need Gurobi ran and passed. The 4 skipped tests are those of the Phipson
-  and Smyth correction.
+  need Gurobi ran and passed. R skipped only the 4 tests of the Phipson and
+  Smyth correction.
 - bwmini's highs is 1.15.1.2 and the laptop's is 1.12.0-3.
   On 2026-12-21 Claude ran the paper's stratified teacher analysis on bwmini
   with CMRSS 0.3.1 under each version of highs. All 4,660 lower
