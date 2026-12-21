@@ -25,7 +25,8 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   consent Claude then installed fastRI 0.2.0 in CMRSS's renv library on
   bwmini. `devtools::test()` at CMRSS 0.3.1.9002 gave 0 failures, 2547
   passes and 9 skipped tests. Five of the 9 need Gurobi. The other four
-  test the Phipson and Smyth correction, which is held off `main`.
+  test the Phipson and Smyth correction of the p-value. Jake holds that
+  correction off `main` until the paper is published.
 - The CMRSS folder uses renv. Claude installed the packages that `renv.lock`
   records, and then fastRI 0.1.1, highs, devtools, testthat, randomizr, and
   RItools, which `renv.lock` does not record. `renv.lock` is unchanged.
