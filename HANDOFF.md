@@ -1,5 +1,5 @@
 ---
-next: Tell Claude whether to commit or delete the memo that compares two versions of the R package highs. It is uncommitted in combined_stephenson_tests at Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md. No CMRSS code waits on it.
+next: Nothing waits on Jake. If the paper's scripts should run on bwmini, set up the renv library of combined_stephenson_tests there and install Gurobi's R package in it, as HANDOFF's section on bwmini describes for CMRSS's library.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -62,8 +62,8 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   Gurobi limits that the paper reports. Claude did
   not compare the values that the two versions of highs return for each
   optimization problem. The memo is in `combined_stephenson_tests` at
-  `Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md`. It is
-  not committed there.
+  `Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md`, committed
+  as 56ed7ad and pushed.
 - Over ssh, git on bwmini cannot use the ssh key for GitHub. Claude pulled
   with the `gh` login:
   `git -c credential.helper= -c credential.helper='!gh auth git-credential' -c url.https://github.com/.insteadOf=git@github.com: pull --ff-only`.
