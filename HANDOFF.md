@@ -1,5 +1,5 @@
 ---
-next: Install fastRI 0.2.0 in CMRSS's renv library on bwmini, with Jake's consent. Then run devtools::test() at CMRSS 0.3.1.9002. That library still has fastRI 0.1.1. The memo that compares two versions of the R package highs is uncommitted in combined_stephenson_tests at Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md.
+next: Tell Claude whether to commit or delete the memo that compares two versions of the R package highs. It is uncommitted in combined_stephenson_tests at Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md. No CMRSS code waits on it.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -21,9 +21,11 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   name. `main` is now at fbaa181 (CMRSS 0.3.1.9002) and requires fastRI
   0.2.0. The three commits are on Jake's fork, where GitHub's checks
   succeeded. On 2026-12-21 Jake asked Claude to push `main` to David's
-  repository. David's repository now has the three commits too. CMRSS's
-  renv library on bwmini still had fastRI 0.1.1 on 2026-12-21, so nobody
-  has run the tests on bwmini with fastRI 0.2.0.
+  repository. David's repository now has the three commits too. With Jake's
+  consent Claude then installed fastRI 0.2.0 in CMRSS's renv library on
+  bwmini. `devtools::test()` at CMRSS 0.3.1.9002 gave 0 failures, 2547
+  passes and 9 skipped tests. Five of the 9 need Gurobi. The other four
+  test the Phipson and Smyth correction, which is held off `main`.
 - The CMRSS folder uses renv. Claude installed the packages that `renv.lock`
   records, and then fastRI 0.1.1, highs, devtools, testthat, randomizr, and
   RItools, which `renv.lock` does not record. `renv.lock` is unchanged.
