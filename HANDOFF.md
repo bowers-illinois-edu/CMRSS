@@ -56,8 +56,8 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   Smyth correction.
 - On 2026-12-21 Jake asked Claude to set up the paper's renv library on
   bwmini. Most of it was already installed. In `combined_stephenson_tests`
-  Claude ran `renv::restore()`, and renv installed CMRSS 0.3.1 (fc70e55), RIQITE 1.0.2
-  and gmp. renv had already installed gurobi 13.0-3 from `renv/cellar/`, in
+  Claude ran `renv::restore()`. renv then installed CMRSS 0.3.1 (fc70e55),
+  RIQITE 1.0.2 and gmp. renv had already installed gurobi 13.0-3 from `renv/cellar/`, in
   renv's cache. Claude changed the path in that copy of `libs/gurobi.so`
   with the same two commands as for CMRSS's library. Claude then repeated
   the first Gurobi call of `code/sre_elec_teacher_run.R` with the paper's
