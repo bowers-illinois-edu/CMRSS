@@ -1,5 +1,5 @@
 ---
-next: Get a Gurobi academic licence for bwmini from portal.gurobi.com and put the licence file at ~/gurobi.lic on bwmini. Then Claude runs devtools::test(), which will run the five tests that need Gurobi. The memo that compares two versions of the R package highs is uncommitted in combined_stephenson_tests at Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md.
+next: Tell Claude whether to commit or delete the memo that compares two versions of the R package highs. It is uncommitted in combined_stephenson_tests at Memos/cmrss_speed_2026-12/highs_versions_2026-12-21/README.md. No CMRSS code waits on it.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
@@ -42,10 +42,17 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   signed the file again with `codesign -f -s -`, which macOS requires after
   such a change.
   Anyone who reinstalls the R package must repeat both commands. R now loads
-  gurobi. A solve stops with "No Gurobi license found", because bwmini has
-  no licence file. In that error message the host is bwmini.local and the
-  hostid is 7764c4c9. The installer is in `~/Downloads`. The paper's renv library on
+  gurobi. The installer is in `~/Downloads`. The paper's renv library on
   bwmini does not have gurobi yet.
+- Gurobi's licence server gives an academic licence only to a request from
+  a university network, and bwmini is not on one. So Jake ran
+  `grbgetkey --input` on koelsch with the description of bwmini that
+  `grbprobe` printed. The licence is at `~/gurobi.lic` on bwmini. It names
+  host bwmini.local and expires on 2027-12-21. With it Gurobi solved
+  Claude's small test problem. `devtools::test()` at CMRSS 0.3.1.9002 then
+  gave 0 failures, 2561 passes and 4 skipped tests. The five tests that
+  need Gurobi ran and passed. The 4 skipped tests are those of the Phipson
+  and Smyth correction.
 - bwmini's highs is 1.15.1.2 and the laptop's is 1.12.0-3.
   On 2026-12-21 Claude ran the paper's stratified teacher analysis on bwmini
   with CMRSS 0.3.1 under each version of highs. All 4,660 lower
