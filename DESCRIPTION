@@ -14,7 +14,7 @@ Encoding: UTF-8
 LazyData: true
 Depends: R (>= 4.1.0)
 Imports:
-    fastRI (>= 0.1.0),
+    fastRI (>= 0.2.0),
     stats,
     utils,
     Matrix,
@@ -31,7 +31,7 @@ Suggests:
     knitr,
     rmarkdown
 Remotes:
-    bowers-illinois-edu/fastRI@v0.1.2,
+    bowers-illinois-edu/fastRI@v0.2.0,
     jwbowers/RIQITE@9fb3074c022c9937b2207caf4ced769e716065ee
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
