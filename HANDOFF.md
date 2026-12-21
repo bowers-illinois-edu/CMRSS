@@ -9,6 +9,34 @@ waiting_for:
 
 # HANDOFF: CMRSS paper-vs-code audit
 
+## Work moved to bwmini (2026-12-20)
+
+Jake is traveling. CMRSS work continues on bwmini in `~/repos/CMRSS`, which
+is the same repository as `~/repos/CMRSS_jake` on the laptop. Claude set
+bwmini up on 2026-12-20 and changed no CMRSS code.
+
+- `main` was at db2149b on both machines. On bwmini `devtools::test()` gave
+  0 failures, 2547 passes, and 9 skipped tests.
+- Later on 2026-12-20 three commits on bwmini moved `main` to fbaa181
+  (CMRSS 0.3.1.9002), which requires fastRI 0.2.0. They are on Jake's fork,
+  where GitHub's checks succeeded. On 2026-12-21 David's repository was still
+  at db2149b. CMRSS's renv library on bwmini still had fastRI 0.1.1, so
+  nobody has run the tests on bwmini at fbaa181.
+- The CMRSS folder uses renv. Claude installed the packages that `renv.lock`
+  records, and then fastRI 0.1.1, highs, devtools, testthat, randomizr, and
+  RItools, which `renv.lock` does not record. `renv.lock` is unchanged.
+- bwmini has no Gurobi. Its highs is 1.15.1.2 and the laptop's is 1.12.0-3,
+  so a p-value or a limit for a stratified experiment could differ slightly
+  between the machines. Nobody has compared them.
+- Over ssh, git on bwmini cannot use the ssh key for GitHub. Claude pulled
+  with the `gh` login:
+  `git -c credential.helper= -c credential.helper='!gh auth git-credential' -c url.https://github.com/.insteadOf=git@github.com: pull --ff-only`.
+  A plain `git push` will fail. Ask Jake before changing git settings.
+- Codex does the fastRI work on bwmini in `~/repos/fastRI-joint`. Leave
+  `~/repos/fastRI` and `~/repos/fastRI-joint` to Codex. If CMRSS should use
+  a changed fastRI, install it into CMRSS's renv library, with Jake's consent.
+- To push from bwmini, put the same three `-c` options before `push`.
+
 ## The deck sent to Xinran, computed again with CMRSS 0.3.1.9001 (2026-12-18 and 19)
 
 Jake asked Claude to compute the numbers of the deck `slides_q.pdf` again
