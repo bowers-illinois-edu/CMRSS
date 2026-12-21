@@ -55,19 +55,21 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   comparison. R skipped only the 4 tests of the Phipson and
   Smyth correction.
 - On 2026-12-21 Jake asked Claude to set up the paper's renv library on
-  bwmini. Most of it was already installed. `renv::restore()` in
-  `combined_stephenson_tests` installed CMRSS 0.3.1 (fc70e55), RIQITE 1.0.2
+  bwmini. Most of it was already installed. In `combined_stephenson_tests`
+  Claude ran `renv::restore()`, and renv installed CMRSS 0.3.1 (fc70e55), RIQITE 1.0.2
   and gmp. renv had already installed gurobi 13.0-3 from `renv/cellar/`, in
   renv's cache. Claude changed the path in that copy of `libs/gurobi.so`
   with the same two commands as for CMRSS's library. Claude then repeated
   the first Gurobi call of `code/sre_elec_teacher_run.R` with the paper's
-  seed. Its 164 limits equal row 1 of the stored results. `make test` gave
+  seed. The 164 limits from that call equal row 1 of `all.result.sre.trt` in
+  `data/sre_elec_teacher_results.rds`. `make test` gave
   405 passes and 1 failure. The failing test, at line 83 of
   `tests/testthat/test-bonferroni-bounds.R`, expects the percentages of
   teachers who benefited to be 28, 27, 23, 34 and 31. Those are the
   percentages of the submitted paper. The stored results and `main.tex`
-  have had 27, 24, 20, 31 and 29 since commit 186b1f7. So the test needs
-  new expected values, and it would fail on any machine. `renv::status()`
+  have had 27, 24, 20, 31 and 29 since commit 186b1f7. So nobody
+  updated the test's expected values when the paper's numbers changed. The
+  test uses no solver and no random draws, so it should fail on any machine. `renv::status()`
   also says that scripts in the paper's repository use devtools and fastRI,
   which `renv.lock` does not record.
 - bwmini's highs is 1.15.1.2 and the laptop's is 1.12.0-3.
