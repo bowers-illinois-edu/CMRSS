@@ -1,5 +1,5 @@
 ---
-next: No action or decision waits on Jake in CMRSS. bwmini can now run CMRSS's tests and the paper's scripts with Gurobi and HiGHS.
+next: No action or decision waits on Jake in CMRSS. On bwmini, CMRSS's tests and the paper's tests ran with Gurobi and HiGHS installed. Of the paper's scripts Claude ran only the stratified teacher analysis with HiGHS and its first call with Gurobi.
 kind: code
 project_kind: R package
 milestone: CMRSS version released with the AOAS resubmission of the combined Stephenson paper
