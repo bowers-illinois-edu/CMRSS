@@ -35,14 +35,16 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   `renv.lock`. The installer writes to `/Library` and needs an administrator's
   password, which Claude does not have. So Claude unpacked it to
   `~/gurobi1303` and installed Gurobi's R package, gurobi 13.0-3, in CMRSS's
-  renv library. That package looks for Gurobi's library in
-  `/Library/gurobi1303`. Claude changed the path inside the package's
-  `libs/gurobi.so` to `~/gurobi1303/macos_universal2/lib/libgurobi130.dylib`
-  with `install_name_tool` and signed the file again with `codesign -f -s -`.
+  renv library. The package's compiled file, `libs/gurobi.so`,
+  stores the path of Gurobi's library as `/Library/gurobi1303/...`, where
+  nothing is installed. With `install_name_tool` Claude changed that path
+  to `~/gurobi1303/macos_universal2/lib/libgurobi130.dylib`. Claude then
+  signed the file again with `codesign -f -s -`, which macOS requires after
+  such a change.
   Anyone who reinstalls the R package must repeat both commands. R now loads
   gurobi. A solve stops with "No Gurobi license found", because bwmini has
-  no licence file. Gurobi names the machine as host bwmini.local, hostid
-  7764c4c9. The installer is in `~/Downloads`. The paper's renv library on
+  no licence file. In that error message the host is bwmini.local and the
+  hostid is 7764c4c9. The installer is in `~/Downloads`. The paper's renv library on
   bwmini does not have gurobi yet.
 - bwmini's highs is 1.15.1.2 and the laptop's is 1.12.0-3.
   On 2026-12-21 Claude ran the paper's stratified teacher analysis on bwmini
