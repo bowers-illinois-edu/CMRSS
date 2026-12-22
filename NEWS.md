@@ -1,6 +1,6 @@
 # CMRSS development version
 
-- CMRSS now requires R 4.1 or newer and fastRI 0.2.0 or newer.
+- CMRSS now requires R 4.1 or newer and fastRI 0.2.1 or newer.
   For blocked experiments CMRSS uses fastRI's `"cpp_pairs"` sampler
   with R's default `sample.kind = "Rejection"`. At the same seed you
   can get different assignments, p-values and confidence limits.
@@ -654,7 +654,7 @@ paper passes either argument. Tests are in
   - CRE null generation (`null_dist()`, `null_dist_multiple()`) now streams permutations in chunks when `Z.perm` is not supplied (new `chunk_size` argument).
   - SRE null generation (`com_null_dist_block()`, `com_null_dist_block_stratum()`) now generates permutations in chunks when `Z.perm` is not supplied (new `chunk_size` argument).
 - Speed up stratified runs with many blocks:
-  - `summary_block()` now builds `units.block` via `split()` (reduces `O(n·B)` scanning to `O(n)`).
+  - `summary_block()` now builds `units.block` via `split()` (reduces `O(n*B)` scanning to `O(n)`).
   - Block-randomized chunk generation uses fast paths for common small-block cases (e.g., `mb == 1`, `mb == nb - 1`) and an internal cache for small `combn(nb, mb)` patterns.
 - Speed up `comb.method = 2` null distribution:
   - `com_null_dist_block_stratum()` now computes per-block statistics with matrix operations instead of per-permutation nested loops.
