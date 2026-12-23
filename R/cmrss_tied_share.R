@@ -46,7 +46,8 @@ tied_share_for_blocks <- function(tied_share, nb, labels, name = "tied_share") {
     if (anyDuplicated(given_names) || !setequal(given_names, labels)) {
       stop(name, " must have the block labels as its names, each once, or no names.")
     }
-    tied_share <- tied_share[labels]
+    # Empty names and explicit NA levels can only be indexed by position.
+    tied_share <- tied_share[match(labels, given_names)]
   }
   rep_len(unname(tied_share), B)
 }
