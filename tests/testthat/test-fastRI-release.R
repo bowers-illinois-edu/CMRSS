@@ -6,7 +6,7 @@ test_that("CMRSS requests the released fastRI sampler from GitHub", {
   imports <- trimws(strsplit(fields[1, "Imports"], ",", fixed = TRUE)[[1]])
   remotes <- trimws(strsplit(fields[1, "Remotes"], ",", fixed = TRUE)[[1]])
 
-  expect_true("fastRI (>= 0.2.1)" %in% imports)
+  expect_true("fastRI (>= 0.2.2)" %in% imports)
   expect_identical(grep("/fastRI(@|$)", remotes, value = TRUE),
-                   "bowers-illinois-edu/fastRI@v0.2.1")
+                   "bowers-illinois-edu/fastRI@v0.2.2")
 })

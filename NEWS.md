@@ -1,6 +1,6 @@
 # CMRSS development version
 
-- CMRSS now requires R 4.1 or newer and fastRI 0.2.1 or newer.
+- CMRSS now requires R 4.1 or newer and fastRI 0.2.2 or newer.
   For blocked experiments CMRSS uses fastRI's `"cpp_pairs"` sampler
   with R's default `sample.kind = "Rejection"`. At the same seed you
   can get different assignments, p-values and confidence limits.

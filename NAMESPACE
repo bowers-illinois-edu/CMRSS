@@ -23,7 +23,13 @@ export(solver_available)
 export(sort_treat)
 export(summary_block)
 importFrom(Matrix,sparseMatrix)
-importFrom(stats,uniroot)
-importFrom(stats,var)
+importFrom(fastRI,
+  blocked_randomization_batches,
+  complete_randomization_batches
+)
+importFrom(stats,
+  uniroot,
+  var
+)
 importFrom(utils,combn)
 useDynLib(CMRSS, .registration = TRUE, .fixes = "C_")
