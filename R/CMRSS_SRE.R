@@ -18,9 +18,7 @@
 #' @export
 summary_block <- function(Z, block){
   # number of blocks
-  if(!is.factor(block)){
-    block = as.factor(block)
-  }
+  block <- block_factor(block)
   block.levels = levels(block)
   B = length(block.levels)
 

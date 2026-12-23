@@ -248,8 +248,12 @@ parse_cmrss_formula <- function(formula, data) {
     stop("The treatment must be coded 0 and 1, or TRUE and FALSE.")
   }
   if (!is.numeric(y)) stop("The outcome must be numeric.")
-  list(y = as.numeric(y), z = as.numeric(z),
-       block = if (is.null(block)) NULL else factor(block))
+  if (!is.null(block)) {
+    # Drop unused levels as before. An observed NA level has a valid
+    # factor code and must still contribute to the ranks and draws.
+    block <- droplevels(block_factor(block))
+  }
+  list(y = as.numeric(y), z = as.numeric(z), block = block)
 }
 
 # p-value for H: the k-th smallest effect in `set` is at most c, with k set
