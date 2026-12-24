@@ -54,6 +54,13 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   and accept a relative difference of 2 percent, or 5 percent in one
   comparison. R skipped only the 4 tests of the Phipson and
   Smyth correction.
+- On 2026-12-22 and 2026-12-23 `main` moved to be09fcf (CMRSS 0.3.1.9004),
+  which requires fastRI 0.2.2. Commit d7cefbd in that range changed how
+  CMRSS keeps the block labels. On 2026-12-24 Claude brought bwmini's
+  copy of `main` to be09fcf and installed fastRI 0.2.2 in CMRSS's renv
+  library on bwmini. `devtools::test()` then gave 0 failures, 2596 passes
+  and 4 skipped tests, with Gurobi and HiGHS installed. David's repository
+  is still at 598a8fb. Nobody has pushed the four newer commits to it.
 - On 2026-12-21 Jake asked Claude to set up the paper's renv library on
   bwmini. Most of it was already installed. In `combined_stephenson_tests`
   Claude ran `renv::restore()`. renv then installed CMRSS 0.3.1 (fc70e55),
