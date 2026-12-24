@@ -62,8 +62,8 @@ bwmini up on 2026-12-20 and changed no CMRSS code.
   Claude fast-forwarded `main` on bwmini to be09fcf and installed fastRI
   0.2.2 in CMRSS's renv library on bwmini. `devtools::test()` then gave 0
   failures, 2596 passes and 4 skipped tests, with Gurobi and HiGHS
-  installed. David's repository is still at 598a8fb. Nobody has pushed
-  the four commits to David's repository.
+  installed. On Jake's request Claude then pushed `main` to
+  David's repository.
 - On 2026-12-21 Jake asked Claude to set up the paper's renv library on
   bwmini. Most of it was already installed. In `combined_stephenson_tests`
   Claude ran `renv::restore()`. renv then installed CMRSS 0.3.1 (fc70e55),
