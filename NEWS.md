@@ -10,7 +10,7 @@
   group. CMRSS then draws more assignments before computing the limits,
   so simulated limits can change even with the same random seed.
   To reproduce earlier results use the recorded package version.
-- CMRSS now requires R 4.1 or newer and fastRI 0.2.2 or newer.
+- CMRSS now requires R 4.1 or newer and fastRI 0.2.3 or newer.
   For blocked experiments CMRSS uses fastRI's `"cpp_pairs"` sampler
   with R's default `sample.kind = "Rejection"`. At the same seed you
   can get different assignments, p-values and confidence limits.
